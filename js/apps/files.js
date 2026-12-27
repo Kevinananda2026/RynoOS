@@ -2,6 +2,8 @@
  * 文件管理器应用
  */
 const FilesApp = {
+    // 接收 openApp 传入的初始数据（path / fileId 等）
+    handlesInitialOpenData: true,
     // 系统受保护的根级文件夹（不可删除/重命名）
     SYSTEM_ROOT_FOLDERS: ['desktop', 'documents', 'pictures', 'music', 'downloads', 'recycle'],
     // 风险扩展名：禁止通过重命名修改为/修改掉这些扩展名
@@ -205,11 +207,18 @@ const FilesApp = {
         this.addStylesOnce();
 
         // 如果有传入文件ID，导航到该位置
-        if (data.fileId) {
-            this._scheduleTimeout(() => {
-                if (this.container) this.navigateToId(data.fileId);
-            }, 100);
+        if (data && data.fileId) {
+            this.navigateToId(data.fileId);
+            return true;
         }
+
+        // Dock 废纸篓：直接打开回收站（recycle）而非默认桌面/文档
+        if (data && data.path === 'trash') {
+            this.navigateToId('recycle');
+            return true;
+        }
+
+        return false;
     },
 
     beforeClose() {
@@ -393,8 +402,8 @@ const FilesApp = {
         this.selectionBox.className = 'files-selection-box';
         this.selectionBox.style.cssText = `
             position: absolute;
-            border: 2px solid rgba(var(--accent-rgb, 0, 120, 212), 0.8);
-            background: rgba(var(--accent-rgb, 0, 120, 212), 0.1);
+            border: 2px solid rgba(var(--accent-rgb, 103, 80, 164), 0.8);
+            background: rgba(var(--accent-rgb, 103, 80, 164), 0.1);
             pointer-events: none;
             display: none;
             z-index: 1000;
@@ -448,12 +457,12 @@ const FilesApp = {
             
             /* V2 新版外观选中样式 - 圆角浅蓝高亮 */
             body.fluent-v2 .file-item.selected { 
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.25) !important;
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.25) !important;
                 color: inherit !important;
                 border-radius: 12px !important;
             }
             body.fluent-v2 .file-item.selected:hover { 
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.35) !important;
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.35) !important;
             }
             body.fluent-v2.dark-mode .file-item.selected { 
                 background: rgba(var(--accent-rgb, 100, 180, 255), 0.3) !important;
@@ -465,14 +474,14 @@ const FilesApp = {
             
             /* 拖拽放置区域样式 */
             .files-content.drag-over {
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.1);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.1);
                 border: 2px dashed var(--accent);
                 border-radius: 8px;
             }
 
             /* 文件夹条目作为放置目标 */
             .file-item.drag-over {
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.12);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.12);
                 outline: 2px dashed var(--accent);
                 outline-offset: 2px;
             }
@@ -689,7 +698,9 @@ const FilesApp = {
                     <div class="context-menu-separator"></div>
                     <div class="context-menu-item" data-action="${selectAction}"><img src="Theme/Icon/Symbol_icon/stroke/Select Box.svg" alt=""><span>${selectLabel}</span></div>
                     <div class="context-menu-separator"></div>
-                    <div class="context-menu-item${disabledClass}" data-action="properties"><img src="Theme/Icon/Symbol_icon/stroke/Information Circle.svg" alt=""><span>${t('files.properties')}</span></div>`;
+<div class="context-menu-item" data-action="scan"><img src="Theme/Icon/Symbol_icon/stroke/Search.svg" alt=""><span>使用 RynoOS 安全中心扫描</span></div>
+                    <div class="context-menu-separator"></div>
+                                        <div class="context-menu-item${disabledClass}" data-action="properties"><img src="Theme/Icon/Symbol_icon/stroke/Information Circle.svg" alt=""><span>${t('files.properties')}</span></div>`;
             } else {
                 menu.innerHTML = `
                     <div class="context-menu-item" data-action="refresh"><img src="Theme/Icon/Symbol_icon/stroke/Refresh.svg" alt=""><span>${t('files.refresh')}</span></div>
@@ -742,6 +753,9 @@ const FilesApp = {
                     <div class="context-menu-separator"></div>
                     <div class="context-menu-item" data-action="new-folder"><img src="Theme/Icon/Symbol_icon/stroke/Folder.svg" alt=""><span>${t('files.new-folder')}</span></div>
                     <div class="context-menu-item" data-action="new-text"><img src="Theme/Icon/Symbol_icon/stroke/File.svg" alt=""><span>${t('files.new-text')}</span></div>
+                    <div class="context-menu-item" data-action="new-word"><img src="Theme/Icon/Symbol_icon/fill/Book Text.svg" alt=""><span>${t('desktop.new-word-name')}</span></div>
+                    <div class="context-menu-item" data-action="new-excel"><img src="Theme/Icon/Symbol_icon/colour/excel.svg" alt=""><span>${t('desktop.new-excel-name')}</span></div>
+                    <div class="context-menu-item" data-action="new-ppt"><img src="Theme/Icon/Symbol_icon/colour/ppt.svg" alt=""><span>${t('desktop.new-ppt-name')}</span></div>
                     <div class="context-menu-separator"></div>
                     <div class="context-menu-item" data-action="${selectAction}"><img src="Theme/Icon/Symbol_icon/stroke/Select Box.svg" alt=""><span>${selectLabel}</span></div>
                     ${hasSelection ? '<div class="context-menu-separator"></div><div class="context-menu-item" data-action="delete-selected"><img src="Theme/Icon/Symbol_icon/stroke/Trash.svg" alt=""><span>' + t('files.delete-selected') + ' (' + this.selectedItems.length + ')</span></div>' : ''}`;
@@ -770,6 +784,14 @@ const FilesApp = {
             case 'refresh':
                 this.renderFileList();
                 break;
+            case 'scan':
+                if (this.contextTargetId) {
+                    const node = State.findNode(this.contextTargetId);
+                    if (node) {
+                        WindowManager.openApp('security-center', { filePath: node.path || node.name || '' });
+                    }
+                }
+                break;
             case 'open':
                 if (this.contextTargetId) {
                     const node = State.findNode(this.contextTargetId);
@@ -789,6 +811,15 @@ const FilesApp = {
                 break;
             case 'new-text':
                 this.createTextFile();
+                break;
+            case 'new-word':
+                this.createOfficeFile('word');
+                break;
+            case 'new-excel':
+                this.createOfficeFile('excel');
+                break;
+            case 'new-ppt':
+                this.createOfficeFile('ppt');
                 break;
             case 'select-all':
                 this.selectAllItems();
@@ -981,6 +1012,32 @@ const FilesApp = {
         
         // 使用记事本打开
         WindowManager.openApp('notes', { fileId: newNode.id });
+    },
+
+    createOfficeFile(kind) {
+        const extMap = { word: 'docx', excel: 'xlsx', ppt: 'pptx' };
+        const ext = extMap[kind];
+        if (!ext || !this.currentNode) return;
+        const baseNameMap = { word: t('desktop.new-word-name'), excel: t('desktop.new-excel-name'), ppt: t('desktop.new-ppt-name') };
+        const name = this.generateUniqueName(baseNameMap[kind], '.' + ext);
+        const fileId = 'file-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+        this.currentNode.children = this.currentNode.children || [];
+        this.currentNode.children.push({ id: fileId, name, type: 'file', content: '', size: 0, created: new Date().toISOString(), modified: new Date().toISOString() });
+        State.updateFS(State.fs);
+
+        // 重新获取当前节点
+        const currentId = this.currentPath[this.currentPath.length - 1];
+        this.currentNode = State.findNode(currentId);
+
+        this.renderFileList();
+
+        // 在对应的 RynoOSOffice 应用中打开（绑定到该文件）
+        if (window.OfficeCore && OfficeCore.bootstrapOfficeFile) {
+            OfficeCore.bootstrapOfficeFile(fileId, kind);
+        } else {
+            const appId = { word: 'word', excel: 'excel', ppt: 'ppt' }[kind];
+            WindowManager.openApp(appId, { fileId });
+        }
     },
 
     renameNode(id) {
@@ -1232,7 +1289,7 @@ const FilesApp = {
             if (globalThis.FluentOSStorage) await FluentOSStorage.purgeNodes([node]);
         } catch (error) {
             console.error('[FilesApp] Failed to permanently delete payload', error);
-            FluentUI.Toast({ title: t('files.recycle'), message: I18n.currentLang === 'en' ? 'The local payload could not be deleted. The file was kept.' : '无法删除浏览器本地数据，文件已保留。', type: 'error' });
+            FluentUI.Toast({ title: t('files.recycle'), message: I18n.currentLang === 'en' ? 'The local payload could not be deleted. The file was kept.' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('无法删除浏览器本地数据，文件已保留。') : '无法删除浏览器本地数据，文件已保留。'), type: 'error' });
             return;
         }
         recycle.children.splice(idx, 1);
@@ -1260,7 +1317,7 @@ const FilesApp = {
             if (globalThis.FluentOSStorage) await FluentOSStorage.purgeNodes(selectedNodes);
         } catch (error) {
             console.error('[FilesApp] Failed to permanently delete selected payloads', error);
-            FluentUI.Toast({ title: t('files.recycle'), message: I18n.currentLang === 'en' ? 'Some local payloads could not be deleted. The files were kept.' : '部分浏览器本地数据无法删除，文件已保留。', type: 'error' });
+            FluentUI.Toast({ title: t('files.recycle'), message: I18n.currentLang === 'en' ? 'Some local payloads could not be deleted. The files were kept.' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('部分浏览器本地数据无法删除，文件已保留。') : '部分浏览器本地数据无法删除，文件已保留。'), type: 'error' });
             return;
         }
         
@@ -1315,7 +1372,7 @@ const FilesApp = {
             if (globalThis.FluentOSStorage) await FluentOSStorage.purgeNodes(nodes);
         } catch (error) {
             console.error('[FilesApp] Failed to empty recycle bin payloads', error);
-            FluentUI.Toast({ title: t('files.recycle'), message: I18n.currentLang === 'en' ? 'The recycle bin could not be emptied because local data deletion failed.' : '浏览器本地数据删除失败，无法清空回收站。', type: 'error' });
+            FluentUI.Toast({ title: t('files.recycle'), message: I18n.currentLang === 'en' ? 'The recycle bin could not be emptied because local data deletion failed.' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('浏览器本地数据删除失败，无法清空回收站。') : '浏览器本地数据删除失败，无法清空回收站。'), type: 'error' });
             return;
         }
         recycle.children = [];
@@ -1834,8 +1891,24 @@ const FilesApp = {
             WindowManager.openApp('media', { fileId: node.id }, launchOptions);
             return true;
         }
+        if (['mp4', 'webm', 'ogv', 'mov', 'm4v', 'mkv'].includes(ext)) {
+            WindowManager.openApp('media', { fileId: node.id }, launchOptions);
+            return true;
+        }
         if (ext === 'txt' || ext === 'md') {
             WindowManager.openApp('notes', { fileId: node.id }, launchOptions);
+            return true;
+        }
+        if (ext === 'docx') {
+            WindowManager.openApp('word', { fileId: node.id }, launchOptions);
+            return true;
+        }
+        if (ext === 'xlsx') {
+            WindowManager.openApp('excel', { fileId: node.id }, launchOptions);
+            return true;
+        }
+        if (ext === 'pptx') {
+            WindowManager.openApp('ppt', { fileId: node.id }, launchOptions);
             return true;
         }
         return false;
@@ -2209,6 +2282,72 @@ const FilesApp = {
             message: t('files.deleted', {count}),
                 type: 'info'
             });
+    },
+
+    // 查找节点的父节点（用于把任意节点移入回收站）
+    _findParent(id, node = State.fs.root) {
+        if (!node || !node.children) return null;
+        for (const child of node.children) {
+            if (child.id === id) return node;
+            const deeper = this._findParent(id, child);
+            if (deeper) return deeper;
+        }
+        return null;
+    },
+
+    /**
+     * 将指定节点移入回收站（可在回收站文件夹找到，可还原）。
+     * 供 Dock 废纸篓拖放调用：FilesApp.moveNodesToTrash(ids)
+     */
+    async moveNodesToTrash(ids) {
+        const list = (Array.isArray(ids) ? ids : [ids])
+            .map((x) => String(x))
+            .filter(Boolean);
+        if (!list.length) return;
+
+        // 根级系统文件夹不允许删除
+        const targetIds = list.filter((id) => !this.SYSTEM_ROOT_FOLDERS.includes(id));
+        if (!targetIds.length) return;
+
+        // 跳过已经在回收站里的项
+        const recycle = State.findNode('recycle');
+        if (!recycle) return;
+        const alreadyInRecycle = new Set((recycle.children || []).map((c) => c.id));
+        const toMove = targetIds.filter((id) => id !== 'recycle' && !alreadyInRecycle.has(id));
+        if (!toMove.length) return;
+
+        if (!await this.ensureNodesCanBeDeleted(toMove)) return;
+
+        toMove.forEach((nodeId) => {
+            const node = State.findNode(nodeId);
+            if (!node) return;
+            const parent = this._findParent(nodeId);
+            if (!parent || !parent.children) return;
+            // 已经是回收站的直接子节点则跳过
+            if (parent.id === 'recycle') return;
+            const idx = parent.children.findIndex((c) => c.id === nodeId);
+            if (idx === -1) return;
+            const removedNode = parent.children.splice(idx, 1)[0];
+            removedNode._recycle = { originalParentId: parent.id };
+            recycle.children = recycle.children || [];
+            recycle.children.unshift(removedNode);
+        });
+
+        State.updateFS(State.fs);
+
+        // 若当前正在浏览被移出文件的父目录，重新渲染以反映变化
+        const currentId = this.currentPath[this.currentPath.length - 1];
+        if (this.currentNode && this.currentNode.children) {
+            this.currentNode = State.findNode(currentId) || this.currentNode;
+            this.renderFileList();
+            this.updateBreadcrumb();
+        }
+
+        State.addNotification({
+            title: t('files.recycle'),
+            message: t('files.deleted', { count: toMove.length }),
+            type: 'info'
+        });
     },
 
     // 实时搜索处理（全局搜索，排除回收站）

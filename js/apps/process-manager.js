@@ -14,7 +14,7 @@ const ProcessManagerApp = {
     unsubscribers: [],
 
     CORE_PROCESSES: [
-        { id: 'shell-host', name: 'NyouOS Shell Host', icon: 'Home', pid: 104 },
+        { id: 'shell-host', name: 'RynoOS Shell Host', icon: 'Home', pid: 104 },
         { id: 'notification-broker', name: 'Notification Broker Service', icon: 'Notification Bell', pid: 216 },
         { id: 'window-composition', name: 'Window Composition Service', icon: 'Layout Grid', pid: 328 },
         { id: 'state-persistence', name: 'State Persistence Service', icon: 'Database 2', pid: 412 },
@@ -528,11 +528,11 @@ const ProcessManagerApp = {
             .process-table-body .process-row.selected,
             .process-table-body .process-row.selected:hover,
             .process-table-body .process-row.selected:active {
-                background: rgba(var(--accent-rgb, 0, 120, 212), .22) !important;
-                background-color: rgba(var(--accent-rgb, 0, 120, 212), .22) !important;
+                background: rgba(var(--accent-rgb, 103, 80, 164), .22) !important;
+                background-color: rgba(var(--accent-rgb, 103, 80, 164), .22) !important;
                 background-image: none !important;
                 color: var(--text-primary);
-                box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb, 0, 120, 212), .48), 0 5px 16px rgba(var(--accent-rgb, 0, 120, 212), .16);
+                box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb, 103, 80, 164), .48), 0 5px 16px rgba(var(--accent-rgb, 103, 80, 164), .16);
             }
             .process-row.selected > span, .process-row.selected .process-identity { color: var(--text-primary); }
             .process-row.selected .process-shared-memory { color: var(--accent); text-decoration-color: currentColor; }
@@ -541,7 +541,7 @@ const ProcessManagerApp = {
             @keyframes processSearchHighlight {
                 0% { box-shadow: inset 0 0 0 0 rgba(255, 255, 255, .9), 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
                 32% { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .9), 0 0 0 6px color-mix(in srgb, var(--accent) 28%, transparent); }
-                100% { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb, 0, 120, 212), .48), 0 5px 16px rgba(var(--accent-rgb, 0, 120, 212), .16); }
+                100% { box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb, 103, 80, 164), .48), 0 5px 16px rgba(var(--accent-rgb, 103, 80, 164), .16); }
             }
             .process-identity { display: flex; align-items: center; gap: 11px; min-width: 0; font-size: 13px; font-weight: 500; }
             .process-identity img { width: 28px; height: 28px; object-fit: contain; flex: none; }

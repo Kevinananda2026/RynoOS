@@ -214,7 +214,7 @@ const DeveloperCreatedRuntime = {
                     if (typeof FluentUI !== 'undefined' && typeof FluentUI.Toast === 'function') {
                         const english = typeof I18n !== 'undefined' && I18n.currentLang === 'en';
                         FluentUI.Toast({
-                            title: english ? 'Unable to verify permission' : '无法确认权限',
+                            title: english ? 'Unable to verify permission' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('无法确认权限') : '无法确认权限'),
                             message: english
                                 ? 'The App was not opened because its local storage permission could not be verified. Please try again.'
                                 : '由于无法确认本地存储权限，此 App 未打开。请重试。',
@@ -287,21 +287,21 @@ const DeveloperCreatedRuntime = {
         })();
         const domains = permission === 'network.request' ? network.connect : (permission === 'network.image' ? network.image : []);
         const domainHtml = domains.length
-            ? `<div class="app-permission-domains"><strong>${english ? 'Allowed sites' : '允许访问的网站'}</strong><span>${domains.map((domain) => this.escapeHtml(domain)).join('<br>')}</span></div>`
+            ? `<div class="app-permission-domains"><strong>${english ? 'Allowed sites' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('允许访问的网站') : '允许访问的网站')}</strong><span>${domains.map((domain) => this.escapeHtml(domain)).join('<br>')}</span></div>`
             : '';
         const appName = String(app.name || app.title || 'App');
-        const content = `<div class="app-permission-dialog"><p>${this.escapeHtml(info.description)}</p>${domainHtml}<small>${english ? 'Fluent will remember this choice. If denied, this feature stays unavailable while the rest of the App can continue to work.' : 'Fluent 会记住本次选择。拒绝后此项功能将持续不可用，App 的其他功能仍可继续使用。'}</small></div>`;
+        const content = `<div class="app-permission-dialog"><p>${this.escapeHtml(info.description)}</p>${domainHtml}<small>${english ? 'Fluent will remember this choice. If denied, this feature stays unavailable while the rest of the App can continue to work.' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('Fluent 会记住本次选择。拒绝后此项功能将持续不可用，App 的其他功能仍可继续使用。') : 'Fluent 会记住本次选择。拒绝后此项功能将持续不可用，App 的其他功能仍可继续使用。')}</small></div>`;
         if (typeof FluentUI === 'undefined' || typeof FluentUI.Dialog !== 'function') {
             return Promise.reject(new Error('Permission dialog is unavailable'));
         }
         return new Promise((resolve) => FluentUI.Dialog({
             type: 'info',
-            title: english ? `“${this.escapeHtml(appName)}” requests: ${this.escapeHtml(info.name)}` : `“${this.escapeHtml(appName)}”请求${this.escapeHtml(info.name)}`,
+            title: english ? `“${this.escapeHtml(appName)}” requests: ${this.escapeHtml(info.name)}` : (I18n.currentLang === 'zh-TW' ? I18n.zhTw(`“${this.escapeHtml(appName)}”请求${this.escapeHtml(info.name)}`) : `“${this.escapeHtml(appName)}”请求${this.escapeHtml(info.name)}`),
             content,
             closeOnOverlay: false,
             buttons: [
-                { text: english ? 'Deny' : '拒绝', variant: 'secondary', value: 'denied' },
-                { text: english ? 'Allow' : '允许', variant: 'primary', value: 'granted' }
+                { text: english ? 'Deny' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('拒绝') : '拒绝'), variant: 'secondary', value: 'denied' },
+                { text: english ? 'Allow' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('允许') : '允许'), variant: 'primary', value: 'granted' }
             ],
             onClose: (decision) => resolve(decision === 'granted' ? 'granted' : 'denied')
         }));
@@ -394,9 +394,9 @@ const DeveloperCreatedRuntime = {
         const handshakeToken = String(options.handshakeToken || this._createHandshakeToken());
         const baseCss = `
             :root{
-                color-scheme:light;--fluent-accent:#0078d4;--fluent-bg:#f3f3f3;--fluent-control:#fff;--fluent-control-hover:#f9f9f9;
+                color-scheme:light;--fluent-accent:#6750a4;--fluent-bg:#f3f3f3;--fluent-control:#fff;--fluent-control-hover:#f9f9f9;
                 --fluent-text:#1b1b1b;--fluent-subtle:#5d5d5d;--fluent-border:rgba(0,0,0,.16);
-                --accent:#0078d4;--accent-hover:#106ebe;--accent-rgb:0,120,212;--accent-contrast:#fff;
+                --accent:#6750a4;--accent-hover:#106ebe;--accent-rgb:0,120,212;--accent-contrast:#fff;
                 --bg-primary:#f3f3f3;--bg-secondary:rgba(255,255,255,.72);--bg-tertiary:rgba(255,255,255,.5);
                 --text-primary:#1b1b1b;--text-secondary:#5d5d5d;--text-tertiary:#767676;--border-color:rgba(0,0,0,.12);
             }
@@ -410,7 +410,7 @@ const DeveloperCreatedRuntime = {
         `;
         const forceCss = app.forceFluentUI ? `
             :root{
-                font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif;
+                font-family:'Google Sans','Segoe UI Variable','Segoe UI',system-ui,sans-serif;
                 --fluent-shadow:0 1px 2px rgba(0,0,0,.08);
                 --radius-sm:8px;--radius-md:12px;--radius-lg:16px;--transition-fast:.15s ease-out;--transition-normal:.25s ease-out;
                 --shadow-sm:0 1px 2px rgba(0,0,0,.08);--shadow-md:0 4px 12px rgba(0,0,0,.12);--shadow-lg:0 12px 30px rgba(0,0,0,.18);
@@ -486,7 +486,7 @@ const DeveloperCreatedRuntime = {
             (()=>{
             let seq=0,port=null;
             const pending=new Map(),queuedSignals=[],maxPending=64,handshakeToken=${JSON.stringify(handshakeToken)},forceUI=${app.forceFluentUI === true};
-            let hostState={theme:'light',isDark:false,accentColor:'#0078d4',language:'zh',windowBlurEnabled:false,buttonGlowEnabled:true};
+            let hostState={theme:'light',isDark:false,accentColor:'#6750a4',language:'zh',windowBlurEnabled:false,buttonGlowEnabled:true};
             const resolveTargets=target=>typeof target==='string'?[...document.querySelectorAll(target)]:(target instanceof Element?[target]:(target&&typeof target.length==='number'?[...target].filter(item=>item instanceof Element):[]));
             const highlightButton=(target,enabled=true)=>{const items=resolveTargets(target).filter(item=>item.matches('button,[role="button"]'));items.forEach(item=>{item.classList.add('fluent-btn','fluent-btn-medium');item.classList.toggle('fluent-btn-primary',enabled);item.classList.toggle('fluent-btn-secondary',!enabled)});return items.length};
             const enableButtonGlow=(target,enabled=true)=>{const items=resolveTargets(target).filter(item=>item.matches('button,[role="button"],a[href]'));items.forEach(item=>{item.classList.toggle('button-glow-disabled',!enabled);if(!enabled||item.dataset.fluentGlowReady==='true')return;item.dataset.fluentGlowReady='true';item.classList.add('button-glow-target');const edge=document.createElement('span');edge.className='button-edge-glow';edge.setAttribute('aria-hidden','true');item.appendChild(edge);item.addEventListener('pointermove',event=>{const rect=item.getBoundingClientRect();item.style.setProperty('--button-glow-x',event.clientX-rect.left+'px');item.style.setProperty('--button-glow-y',event.clientY-rect.top+'px');item.classList.add('button-glow-hover')});item.addEventListener('pointerleave',()=>item.classList.remove('button-glow-hover'));item.addEventListener('pointerdown',event=>{if(event.button!==0)return;const rect=item.getBoundingClientRect(),size=Math.max(rect.width,rect.height)*2.25,ripple=document.createElement('span');ripple.className='button-glow-ripple';ripple.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(event.clientX-rect.left)+'px;top:'+(event.clientY-rect.top)+'px';item.appendChild(ripple);ripple.addEventListener('animationend',()=>ripple.remove(),{once:true})})});return items.length};
@@ -494,7 +494,7 @@ const DeveloperCreatedRuntime = {
             const rejectPending=message=>[...pending.keys()].forEach(id=>settle(id,false,new Error(message)));
             const send=message=>{if(!port)return false;port.postMessage(message);return true};
             const emit=message=>{if(port){try{return send(message)}catch(_){return false}}if(queuedSignals.length<8)queuedSignals.push(message);return false};
-            const applyHostState=payload=>{hostState={...hostState,...payload};const root=document.documentElement,body=document.body,dark=hostState.isDark===true,blur=Math.max(10,Math.min(70,Number(hostState.blurIntensity)||40)),accent=hostState.accentColor||'#0078d4';root.dataset.fluentTheme=hostState.theme||'light';root.style.setProperty('--fluent-accent',accent);root.style.setProperty('--accent',accent);root.style.setProperty('--accent-hover',hostState.accentHover||accent);root.style.setProperty('--accent-rgb',(hostState.accentRgb||[0,120,212]).join(','));root.style.setProperty('--accent-contrast',hostState.accentContrast||'#fff');root.style.setProperty('--fluent-bg',dark?'#202020':'#f3f3f3');root.style.setProperty('--fluent-control',dark?'#2d2d2d':'#fff');root.style.setProperty('--fluent-control-hover',dark?'#353535':'#f9f9f9');root.style.setProperty('--fluent-text',dark?'#fff':'#1b1b1b');root.style.setProperty('--fluent-subtle',dark?'#c8c8c8':'#5d5d5d');root.style.setProperty('--bg-primary',dark?'#202020':'#f3f3f3');root.style.setProperty('--bg-secondary',dark?'rgba(32,32,32,.72)':'rgba(255,255,255,.72)');root.style.setProperty('--bg-tertiary',dark?'rgba(32,32,32,.5)':'rgba(255,255,255,.5)');root.style.setProperty('--text-primary',dark?'#fff':'#1b1b1b');root.style.setProperty('--text-secondary',dark?'#c8c8c8':'#5d5d5d');root.style.setProperty('--text-tertiary',dark?'#9d9d9d':'#767676');root.style.setProperty('--border-color',dark?'rgba(255,255,255,.12)':'rgba(0,0,0,.12)');root.style.setProperty('--radius-sm','8px');root.style.setProperty('--transition-fast','.15s ease-out');root.style.setProperty('--v2-blur',blur+'px');root.style.setProperty('--v2-blur-light',Math.max(8,Math.round(blur*.5))+'px');root.lang=hostState.language||'zh';body.classList.toggle('dark-mode',dark);body.classList.toggle('fluent-v2',forceUI&&hostState.fluentV2!==false);body.classList.toggle('blur-disabled',hostState.blurEnabled===false);body.classList.toggle('window-blur-enabled',hostState.windowBlurEnabled===true);body.classList.toggle('window-blur-disabled',hostState.windowBlurEnabled!==true);body.classList.toggle('button-glow-enabled',hostState.buttonGlowEnabled!==false);body.classList.toggle('material-mica',hostState.material==='mica');body.classList.toggle('material-gaussian',hostState.material!=='mica');dispatchEvent(new CustomEvent('fluentosstatechange',{detail:{...hostState}}))};
+            const applyHostState=payload=>{hostState={...hostState,...payload};const root=document.documentElement,body=document.body,dark=hostState.isDark===true,blur=Math.max(10,Math.min(70,Number(hostState.blurIntensity)||40)),accent=hostState.accentColor||'#6750a4';root.dataset.fluentTheme=hostState.theme||'light';root.style.setProperty('--fluent-accent',accent);root.style.setProperty('--accent',accent);root.style.setProperty('--accent-hover',hostState.accentHover||accent);root.style.setProperty('--accent-rgb',(hostState.accentRgb||[0,120,212]).join(','));root.style.setProperty('--accent-contrast',hostState.accentContrast||'#fff');root.style.setProperty('--fluent-bg',dark?'#202020':'#f3f3f3');root.style.setProperty('--fluent-control',dark?'#2d2d2d':'#fff');root.style.setProperty('--fluent-control-hover',dark?'#353535':'#f9f9f9');root.style.setProperty('--fluent-text',dark?'#fff':'#1b1b1b');root.style.setProperty('--fluent-subtle',dark?'#c8c8c8':'#5d5d5d');root.style.setProperty('--bg-primary',dark?'#202020':'#f3f3f3');root.style.setProperty('--bg-secondary',dark?'rgba(32,32,32,.72)':'rgba(255,255,255,.72)');root.style.setProperty('--bg-tertiary',dark?'rgba(32,32,32,.5)':'rgba(255,255,255,.5)');root.style.setProperty('--text-primary',dark?'#fff':'#1b1b1b');root.style.setProperty('--text-secondary',dark?'#c8c8c8':'#5d5d5d');root.style.setProperty('--text-tertiary',dark?'#9d9d9d':'#767676');root.style.setProperty('--border-color',dark?'rgba(255,255,255,.12)':'rgba(0,0,0,.12)');root.style.setProperty('--radius-sm','8px');root.style.setProperty('--transition-fast','.15s ease-out');root.style.setProperty('--v2-blur',blur+'px');root.style.setProperty('--v2-blur-light',Math.max(8,Math.round(blur*.5))+'px');root.lang=hostState.language||'zh';body.classList.toggle('dark-mode',dark);body.classList.toggle('fluent-v2',forceUI&&hostState.fluentV2!==false);body.classList.toggle('blur-disabled',hostState.blurEnabled===false);body.classList.toggle('window-blur-enabled',hostState.windowBlurEnabled===true);body.classList.toggle('window-blur-disabled',hostState.windowBlurEnabled!==true);body.classList.toggle('button-glow-enabled',hostState.buttonGlowEnabled!==false);body.classList.toggle('material-mica',hostState.material==='mica');body.classList.toggle('material-gaussian',hostState.material!=='mica');dispatchEvent(new CustomEvent('fluentosstatechange',{detail:{...hostState}}))};
             const onPortMessage=event=>{const message=event.data||{};if(message.type==='fluentos:api-result')settle(message.id,message.ok===true,message.ok===true?message.value:(message.error||'API failed'));else if(message.type==='fluentos:host-state')applyHostState(message.payload||{});else if(message.type==='fluentos:bridge-closed'){rejectPending('FluentOS bridge closed');try{port&&port.close()}catch(_){}port=null}};
             const onConnect=event=>{const message=event.data||{},nextPort=event.ports&&event.ports[0];if(event.source!==parent||message.type!=='fluentos:connect'||message.token!==handshakeToken||!nextPort||port)return;removeEventListener('message',onConnect);port=nextPort;port.onmessage=onPortMessage;port.onmessageerror=()=>rejectPending('FluentOS bridge message failed');port.start&&port.start();pending.forEach((item,id)=>{if(item.sent)return;try{item.sent=send(item.packet)}catch(error){settle(id,false,error)}});queuedSignals.splice(0).forEach(emit)};
             addEventListener('message',onConnect);
@@ -533,7 +533,7 @@ const DeveloperCreatedRuntime = {
             : `default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:${allowedImageSources}; font-src 'self' data:; connect-src 'none'; frame-src 'none'; media-src 'none'; object-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; navigate-to 'none'`;
         const safeJs = String(app.js || '').replace(/<\/script/gi, '<\\/script');
         const safeCss = String(app.css || '').replace(/<\/style/gi, '<\\/style');
-        const html = String(app.html || '<main><h1>Hello, NyouOS!</h1></main>');
+        const html = String(app.html || '<main><h1>Hello, RynoOS!</h1></main>');
         let documentPrefix = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${baseCss}</style><style>${safeCss}</style>${fluentStylesheet}<style>${forceCss}</style></head><body>${html}<script>${bridge}<\/script><script>${fluentRuntime}<\/script><script>`;
         const appLineOffset = documentPrefix.split('\n').length - 1;
         documentPrefix = documentPrefix.replace('__APP_LINE_OFFSET__', String(appLineOffset));
@@ -547,14 +547,14 @@ const DeveloperCreatedRuntime = {
     getHostState(windowId = null) {
         const isDark = document.body.classList.contains('dark-mode');
         const rootStyle = getComputedStyle(document.documentElement);
-        const accentColor = rootStyle.getPropertyValue('--accent').trim() || State.settings.accentColor || '#0078d4';
+        const accentColor = rootStyle.getPropertyValue('--accent').trim() || State.settings.accentColor || '#6750a4';
         const accentHover = rootStyle.getPropertyValue('--accent-hover').trim() || accentColor;
         const accentContrast = rootStyle.getPropertyValue('--accent-contrast').trim() || '#ffffff';
         const hex = String(accentColor).replace('#', '');
         const normalizedHex = hex.length === 3 ? hex.split('').map((part) => part + part).join('') : hex;
         const accentRgb = /^[0-9a-f]{6}$/i.test(normalizedHex)
             ? [0, 2, 4].map((index) => parseInt(normalizedHex.slice(index, index + 2), 16))
-            : [0, 120, 212];
+            : [103, 80, 164];
         return {
             theme: isDark ? 'dark' : 'light',
             mode: isDark ? 'dark' : 'light',
@@ -778,7 +778,7 @@ const DeveloperCreatedRuntime = {
         const profile = registration.profile;
         if (!profile) throw new Error('App capability profile is unavailable');
         if (profile.readOnly && !this.READONLY_METHODS.includes(method)) {
-            throw new Error('This validation session permits read-only NyouOS APIs only');
+            throw new Error('This validation session permits read-only RynoOS APIs only');
         }
         const requirePermission = (permission) => this._ensurePermission(registration, permission);
         const key = (value) => {
@@ -1109,12 +1109,12 @@ const DeveloperCreatedRuntime = {
             .map((rule) => rule.name))];
         if (!names.length) return false;
         const english = typeof I18n !== 'undefined' && I18n.currentLang === 'en';
-        const title = english ? `${app.name} preview warning` : `${app.name} 预览警告`;
+        const title = english ? `${app.name} preview warning` : (I18n.currentLang === 'zh-TW' ? I18n.zhTw(`${app.name} 预览警告`) : `${app.name} 预览警告`);
         const list = names.slice(0, 4).join(', ');
         const extra = names.length > 4 ? ` (+${names.length - 4})` : '';
         const message = english
-            ? `Preview allowed unsupported browser APIs: ${list}${extra}. Replace them with NyouOS APIs or packaging will fail.`
-            : `预览已放行不受支持的浏览器 API：${list}${extra}。请改用 NyouOS API，否则无法通过封装。`;
+            ? `Preview allowed unsupported browser APIs: ${list}${extra}. Replace them with RynoOS APIs or packaging will fail.`
+            : `预览已放行不受支持的浏览器 API：${list}${extra}。请改用 RynoOS API，否则无法通过封装。`;
         State.addNotification({ title, message, type: 'warning', sourceAppId: 'developer-center' });
         if (typeof FluentUI !== 'undefined' && typeof FluentUI.Toast === 'function') {
             FluentUI.Toast({ title, message, type: 'warning', duration: 7000 });

@@ -116,7 +116,7 @@ const State = {
         const id = slot === 'lock' ? 'lock' : 'desktop';
         const key = this.wallpaperSettingKey(id);
         if (typeof WallpaperStore === 'undefined' || WallpaperStore.isBuiltIn(source)) {
-            const fallback = id === 'lock' ? 'Theme/Picture/Fluent-1.png' : 'Theme/Picture/Fluent-2.png';
+            const fallback = 'Theme/Picture/Mountain-water-4K.png';
             const value = String(source || fallback);
             this._resolvedWallpapers[id] = value;
             if (typeof WallpaperStore !== 'undefined') await WallpaperStore.clearSlot(id);
@@ -262,8 +262,16 @@ const State = {
         }
         const processManagerRegistrationVersion = Number(this.settings.processManagerRegistrationVersion || 0);
         const needsProcessManagerRegistration = processManagerRegistrationVersion < 2;
+        // 扩充开始菜单「已固定」：把实用的内置 App 与 Daola 竞技场补进老用户的固定列表（只加不删）。
+        const startPinnedExpandedVersion = Number(this.settings.startPinnedExpandedVersion || 0);
+        const needsStartPinnedExpand = startPinnedExpandedVersion < 1;
         const externalFileImportDefaultVersion = Number(this.settings.externalFileImportDefaultVersion || 0);
         const needsExternalFileImportDefaultMigration = externalFileImportDefaultVersion < 1;
+        // Windows 12 概念视觉升级：把仍在使用旧默认壁纸的用户切到 PPT 沙漠壁纸。
+        // 版本化标记确保只迁移一次，且尊重用户之后自己选的壁纸。
+        const windows12UiVersion = Number(this.settings.windows12UiVersion || 0);
+        const needsWindows12UiMigration = windows12UiVersion < 1;
+        const legacyDefaultWallpapers = ['Theme/Picture/Fluent-1.png', 'Theme/Picture/Fluent-2.png'];
 
         const defaults = {
             strictCspEnabled: false,
@@ -278,20 +286,24 @@ const State = {
             autoEnterFullscreen: true,
             enableExternalFileImport: true,
             externalFileImportDefaultVersion: 1,
+            windows12UiVersion: 1,
             enableSystemInteractionAudio: false,
             enableCrossAppDragDrop: false,
             enableAppMultiWindow: true,
             forceRealtimeBlur: false,
             enableWindowBlur: false,
             enableFluentV2: true,
+            // 老用户设置里若缺少这两个开关，不能当成「关闭」——否则整套系统动画/模糊会突然消失。
+            enableBlur: true,
+            enableAnimation: true,
             materialType: 'gaussian',
             blurIntensity: 40,
-            accentColor: '#0078d4',
+            accentColor: '#6750a4',
             accentColorAuto: false,
             accentColorExpanded: false,
             accentColorReadability: false,
-            wallpaperAccentColor: '#0078d4',
-            recentAccentColors: ['#d83b01', '#0078d4', '#00b7c3', '#4c4a48', '#e81123'],
+            wallpaperAccentColor: '#6750a4',
+            recentAccentColors: ['#d83b01', '#6750a4', '#00b7c3', '#4c4a48', '#e81123'],
             enableButtonGlowEffect: true,
             userName: 'Owner',
             userEmail: 'owner@sample.com',
@@ -300,14 +312,18 @@ const State = {
             tombstoneBackgroundEnabled: true,
             tombstoneFreezeDelayMs: 60 * 1000,
             tombstoneDimFrozenAppsEnabled: false,
+            // RynoOS for Car (BETA)
+            carModeEnabled: false,
+            carModeChildEnabled: false,
+            carModeLaunchOnDesktop: false,
             windowEdgeSnapEnabled: true,
             windowHoverSnapEnabled: true,
             windowTopMaximizeEnabled: false,
             processManagerRefreshInterval: 3000,
-            startPinnedApps: ['files', 'settings', 'calculator', 'notes', 'browser', 'clock', 'weather', 'appshop', 'camera', 'photos', 'media'],
+            startPinnedApps: ['files', 'settings', 'calculator', 'notes', 'browser', 'clock', 'weather', 'appshop', 'camera', 'photos', 'media', 'terminal', 'whiteboard', 'daola', 'daola-arena', 'focus-timer', 'typing-practice', 'office'],
             developerModeUnlocked: false,
             debugModeEnabled: false,
-            hideDeveloperCenter: true,
+            hideDeveloperCenter: false,
             windowBoundsMemory: {}
         };
 
@@ -323,6 +339,18 @@ const State = {
         if (needsExternalFileImportDefaultMigration) {
             this.settings.enableExternalFileImport = true;
             this.settings.externalFileImportDefaultVersion = 1;
+            changed = true;
+        }
+
+        // Windows 12 概念视觉升级：旧默认壁纸 -> PPT 沙漠壁纸（只迁移一次）
+        if (needsWindows12UiMigration) {
+            if (legacyDefaultWallpapers.includes(this.settings.wallpaperDesktop)) {
+                this.settings.wallpaperDesktop = 'Theme/Picture/Mountain-water-4K.png';
+            }
+            if (legacyDefaultWallpapers.includes(this.settings.wallpaperLock)) {
+                this.settings.wallpaperLock = 'Theme/Picture/Mountain-water-4K.png';
+            }
+            this.settings.windows12UiVersion = 1;
             changed = true;
         }
 
@@ -344,6 +372,23 @@ const State = {
 
         if (Array.isArray(this.settings.startPinnedApps) && this.settings.startPinnedApps.includes('settingsnew')) {
             this.settings.startPinnedApps = this.settings.startPinnedApps.filter(appId => appId !== 'settingsnew');
+            changed = true;
+        }
+
+        // 老用户的「已固定」补齐：只追加缺失的内置 App，不删除用户自己固定的任何项。
+        if (needsStartPinnedExpand) {
+            const recommendedPins = ['files', 'settings', 'calculator', 'notes', 'browser', 'clock', 'weather',
+                'appshop', 'camera', 'photos', 'media', 'terminal', 'whiteboard', 'daola',
+                'daola-arena', 'focus-timer', 'typing-practice', 'office'];
+            if (!Array.isArray(this.settings.startPinnedApps)) this.settings.startPinnedApps = [];
+            let pinChanged = false;
+            recommendedPins.forEach((id) => {
+                if (!this.settings.startPinnedApps.includes(id)) {
+                    this.settings.startPinnedApps.push(id);
+                    pinChanged = true;
+                }
+            });
+            this.settings.startPinnedExpandedVersion = 1;
             changed = true;
         }
 
@@ -703,7 +748,7 @@ const State = {
         }
     },
 
-    normalizeAccentColor(value, fallback = '#0078d4') {
+    normalizeAccentColor(value, fallback = '#6750a4') {
         const raw = String(value || '').trim();
         const match = raw.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
         if (!match) return fallback;
@@ -714,7 +759,7 @@ const State = {
     },
 
     normalizeRecentAccentColors(colors) {
-        const defaults = ['#d83b01', '#0078d4', '#00b7c3', '#4c4a48', '#e81123'];
+        const defaults = ['#6750a4', '#0061a4', '#006a6a', '#8f4c38', '#7d5260'];
         const source = Array.isArray(colors) && colors.length ? colors : defaults;
         const seen = new Set();
         return source

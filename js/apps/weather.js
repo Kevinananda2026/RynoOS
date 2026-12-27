@@ -272,6 +272,10 @@ const WeatherApp = {
             .weather-widget:empty { display: none; }
             .weather-widget-credit { color: var(--text-tertiary); font-size: 11px; opacity: .72; transition: opacity .28s ease; }
             .weather-widget-credit.is-hiding { opacity: 0; pointer-events: none; }
+            .weather-data-source { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(127,127,127,0.10); color: var(--text-tertiary); font-size: 11px; line-height: 1.4; }
+            .weather-data-source b { font-weight: 600; color: var(--text-secondary); }
+            .weather-data-source-mark { width: 6px; height: 6px; border-radius: 50%; background: #4b7cff; flex: none; }
+            .dark-mode .weather-data-source { background: rgba(255,255,255,0.07); }
             .weather-hero { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(180deg, #4b7cff 0%, #6790ff 100%); border-radius: 24px; padding: 20px 24px; color: white; box-shadow: 0 10px 30px rgba(75,124,255,0.25); }
             .dark-mode .weather-hero { background: linear-gradient(180deg, #2a2f3a 0%, #3c4252 100%); box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
             .hero-location { font-weight: 600; font-size: 18px; margin-bottom: 6px; }
@@ -355,29 +359,24 @@ const WeatherApp = {
         this.updateSidebarIcons();
     },
 
-    injectWidget(widgetId) {
+    /**
+     * 本地「数据来源」标注卡。
+     * 原先注入 weatherwidget.org 第三方脚本：其异步回调会在窗口关闭后
+     * 往已移除的容器写 innerHTML 导致全局报错，且代码主动隐藏第三方版权
+     * 链接不符合合规要求。现改为纯本地渲染，不加载任何外部脚本。
+     */
+    injectWidget(_widgetId) {
         const host = this.container?.querySelector('#weather-widget');
         if (!host) return;
         clearTimeout(this._widgetCreditTimer);
         clearTimeout(this._widgetCreditCleanupTimer);
-        const wid = `ww_${this.windowId.replace(/[^a-zA-Z0-9_]/g, '')}` + (widgetId ? `_${widgetId}` : '');
-        const aObj = { t: 'horizontal', lang: 'zh', sl_lpl: 1, ids: widgetId ? [widgetId] : [], font: 'Arial', sl_ics: 'one_a', sl_sot: 'celsius', cl_bkg: '#FFFFFF00', cl_font: '#000000', cl_cloud: '#d4d4d4', cl_persp: '#2196F3', cl_sun: '#FFC107', cl_moon: '#FFC107', cl_thund: '#FF5722' };
-        const aStr = JSON.stringify(aObj).replace(/\"/g, '"').replace(/"/g, '&quot;');
+        this._widgetCreditTimer = null;
+        this._widgetCreditCleanupTimer = null;
         host.innerHTML = `
-            <div id="${wid}" v="1.3" loc="id" a="${aStr}"><a class="weather-widget-credit" href="https://weatherwidget.org/" id="${wid}_u" target="_blank" rel="noopener noreferrer">Free weather widget for website</a></div>
-        `;
-        this._widgetCreditTimer = setTimeout(() => {
-            const credit = [...host.querySelectorAll('a')].find((link) =>
-                link.id === `${wid}_u` || String(link.textContent || '').toLowerCase().includes('free weather')
-            );
-            if (!credit) return;
-            credit.classList.add('weather-widget-credit', 'is-hiding');
-            this._widgetCreditCleanupTimer = setTimeout(() => credit.remove(), 300);
-        }, 2200);
-        const s = document.createElement('script');
-        s.async = true;
-        s.src = `https://app3.weatherwidget.org/js/?id=${wid}`;
-        host.appendChild(s);
+            <div class="weather-data-source">
+                <span class="weather-data-source-mark"></span>
+                <span>天气数据来自 <b>Open-Meteo</b> 免费开放数据服务 · 默认城市：北京</span>
+            </div>`;
     },
 
     ensureContextMenu() {
@@ -595,22 +594,9 @@ const WeatherApp = {
             }
         };
 
-        if (!navigator.geolocation) {
-            applyCoords(fallback, true);
-            return;
-        }
-
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                const coords = {
-                    lat: position.coords.latitude,
-                    lon: position.coords.longitude
-                };
-                applyCoords(coords, false);
-            },
-            () => applyCoords(fallback, true),
-            { enableHighAccuracy: false, timeout: 7000, maximumAge: 30 * 60 * 1000 }
-        );
+        // 默认展示北京天气：不请求浏览器定位、不弹原生确认框。
+        // 用户可通过侧栏切换或搜索城市查看其他地区天气。
+        applyCoords(fallback, false);
     },
 
     /* ===== 天气数据缓存（App 与小组件共用） =====

@@ -116,6 +116,11 @@ const AppShop = {
         return app?.isNative === true || app?.appType === 'native';
     },
 
+    /* 需要用户在官网手动下载安装包的第三方应用（系统不内置、不自动下载） */
+    isManualDownloadApp(app) {
+        return app?.manualDownload === true;
+    },
+
     getDesktopAppEntry(app) {
         const icon = this.getIconPath(app.icon);
         const entry = {
@@ -594,6 +599,26 @@ const AppShop = {
                 font-size: 13px;
                 line-height: 1.25;
             }
+            .appshop-app-developer,
+            .appshop-list-developer,
+            .appshop-detail-developer {
+                background: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                font: inherit !important;
+                color: inherit !important;
+                cursor: pointer !important;
+                text-align: left !important;
+                display: inline-block !important;
+                line-height: inherit !important;
+            }
+            .appshop-app-developer:hover,
+            .appshop-list-developer:hover,
+            .appshop-detail-developer:hover {
+                text-decoration: underline !important;
+                color: var(--accent, #6750a4) !important;
+            }
             .appshop-action-btn {
                 min-width: 78px;
             }
@@ -664,6 +689,13 @@ const AppShop = {
             .appshop-list-row:hover { background: rgba(255,255,255,0.06); }
             .appshop-list-row .appshop-list-icon { width: 54px; height: 54px; border-radius: 13px; }
             .appshop-list-meta { color: rgba(255,255,255,0.46); font-size: 11px; margin-top: 3px; }
+            .appshop-app-devices { opacity: 0.8; }
+            .appshop-app-install.appshop-device-blocked,
+            .appshop-detail-btn.appshop-device-blocked {
+                opacity: 0.55;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
             .appshop-category-strip,
             .appshop-discover-grid {
                 display: grid;
@@ -1006,7 +1038,7 @@ const AppShop = {
                 color: var(--text-primary, #1d1d1f) !important;
             }
             .appshop-story-about-label {
-                color: var(--accent, #0078d4) !important;
+                color: var(--accent, #6750a4) !important;
                 font-size: 12px;
                 font-weight: 800;
                 letter-spacing: 0.04em;
@@ -1150,7 +1182,10 @@ const AppShop = {
     },
 
     getCurrentLanguage() {
-        return typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'en' : 'zh';
+        if (typeof I18n === 'undefined') return 'zh';
+        const l = I18n.currentLang;
+        if (l === 'en' || l === 'th' || l === 'ja') return l;
+        return 'zh';
     },
 
     getFeatureStoryIntros() {
@@ -1158,160 +1193,224 @@ const AppShop = {
             [
                 {
                     zh: 'Office 是今天这组推荐的起点：它适合把灵感、资料和待办快速整理成可交付的文档。无论你是在写课程报告、整理会议纪要，还是准备一份给朋友看的计划，它都能和后面的学习、视频、工具类 App 串起来，让桌面从打开应用开始就进入工作状态。',
+                    th: 'Office คือจุดเริ่มต้นของชุดคำแนะนำวันนี้: เหมาะสำหรับการรวบรวมไอเดีย เอกสาร และงานที่ต้องทำให้เป็นเอกสารที่พร้อมส่งมอบอย่างรวดเร็ว ไม่ว่าคุณจะเขียนรายงานในชั้นเรียน สรุปการประชุม หรือเตรียมแผนให้เพื่อน มันเชื่อมต่อกับแอปการเรียนรู้ วิดีโอ และเครื่องมือด้านล่าง ทำให้เดสก์ท็อปเข้าสู่โหมดทำงานตั้งแต่เปิดแอป',
+                    ja: 'Office は今日のセットの起点。アイデアや資料、やるべきことをすぐに成果物の文書にまとめられます。レポート、会議メモ、友人向けの計画など、学習・動画・ツール系アプリと自然につながり、デスクトップがアプリを開いた瞬間から仕事モードに入ります。',
                     en: 'Office leads today\'s set because it turns notes, sources, and plans into documents quickly. It pairs naturally with the learning, video, and utility apps below, so the desktop can move from an idea to something ready to share.'
                 },
                 {
                     zh: '哔哩哔哩负责给这期精选加入灵感和休息时间。它不只是娱乐平台，也能找到教程、科技内容、创作经验和许多轻松的兴趣频道。把它放在 Office 旁边，是希望你在完成任务之后，也能顺手打开一个窗口，用内容给下一段学习或创作补一点能量。',
+                    th: 'Bilibili เพิ่มแรงบันดาลใจและเวลาพักให้กับคอลเลกชันนี้ ไม่ใช่แค่แพลตฟอร์มบันเทิง แต่ยังมีบทเรียน เนื้อหาเทคโนโลยี ประสบการณ์สร้างสรรค์ และช่องความสนใจผ่อนคลายอีกมากมาย การวางไว้ข้าง Office หมายถึงหลังจากทำงานเสร็จ คุณสามารถเปิดหน้าต่างขึ้นมาและเติมพลังให้กับการเรียนหรือการสร้างสรรค์ช่วงถัดไป',
+                    ja: 'Bilibili はこのセットにひらめきと休息をプラス。エンタメだけでなく、チュートリアルやテック系、創作のコツ、気軽なチャンネルも豊富。Office の隣に置くことで、仕事の後に気軽に窓を開いて、次の学びや創作のエネルギーを補給できます。',
                     en: 'Bilibili adds inspiration and breathing room to this collection. Beyond entertainment, it carries tutorials, technology stories, creator tips, and light channels that help you recharge before the next task.'
                 }
             ],
             [
                 {
                     zh: '石墨文档适合多人协作的效率日。它把文档、表格和轻量资料整理放在浏览器里完成，适合课堂小组、工作汇报和临时项目。放在主推位，是因为它能减少来回传文件的时间，让编辑、评论、同步更新这些动作都集中在同一个工作空间。',
+                    th: 'Shimo Office เหมาะกับวันทำงานที่ต้องร่วมมือกันหลายคน มันทำงานเอกสาร สเปรดชีต และการจัดระเบียบข้อมูลเบา ๆ ในเบราว์เซอร์ เหมาะกับงานกลุ่มในห้องเรียน รายงานในที่ทำงาน และโปรเจกต์ชั่วคราว ที่วางในตำแหน่งหลักเพราะลดเวลาในการส่งไฟล์ไปมา ทำให้การแก้ไข คอมเมนต์ และการอัปเดตซิงก์อยู่ร่วมกันในพื้นที่ทำงานเดียว',
+                    ja: 'Shimo Office はコラボ効率の日向け。文書・シート・コメント・更新がすべてブラウザのワークスペースに集まり、ファイルの受け渡しを減らしてグループ作業をスムーズにします。',
                     en: 'Shimo Office is built for collaborative workdays. Documents, sheets, comments, and updates stay in one browser workspace, reducing file handoffs and keeping group work moving.'
                 },
                 {
                     zh: '待办清单是效率爆发日里的节拍器。它不抢走注意力，只帮你把今天要完成的事拆成清楚的下一步。和文档、翻译、AI 工具放在一起时，它能让资料收集、写作和交付形成闭环，避免打开很多 App 后忘记真正要做的事。',
+                    th: 'Todo เป็นจังหวะของวันแห่งประสิทธิภาพ มันไม่แย่งความสนใจ แต่ช่วยแบ่งงานวันนี้เป็นขั้นตอนถัดไปที่ชัดเจน เมื่ออยู่ร่วมกับเอกสาร การแปล และเครื่องมือ AI มันทำให้การรวบรวม เขียน และส่งมอบเป็นวงจรที่สมบูรณ์ ไม่หลงลืมงานที่แท้จริงหลังเปิดแอปหลายตัว',
+                    ja: 'Todo は効率の日のメトロノーム。注意を奪わず、今日のやるべきことを明確な次の一手に分解。文書・翻訳・AI ツールと並ぶと、収集→執筆→納品のループが完成し、たくさんアプリを開いても本当の作業を忘れません。',
                     en: 'Todo keeps the rhythm of a productive day. It breaks work into clear next steps and ties documents, translation, and AI tools into a simple loop of collect, write, and finish.'
                 }
             ],
             [
                 {
                     zh: '组卷网面向备课和复习场景，适合需要快速组织题目、查找知识点和搭建练习材料的用户。它在这期里承担“把知识变成训练”的角色：先确定范围，再组合题目，最后配合文档或阅读工具沉淀成一份可重复使用的学习资料。',
+                    th: 'Zujuan เหมาะกับสถานการณ์เตรียมสอนและทบทวน ช่วยจัดคำถาม ค้นหาจุดความรู้ และสร้างสื่อฝึกหัดได้อย่างรวดเร็ว ในเซ็ตนี้มันทำหน้าที่ "เปลี่ยนความรู้ให้เป็นการฝึก": กำหนดขอบเขตก่อน จากนั้นประกอบคำถาม และใช้เครื่องมือเอกสารหรือการอ่านตกตะกอนเป็นสื่อการเรียนรู้ที่ใช้ซ้ำได้',
+                    ja: 'Zujuan は授業準備と復習向け。知識領域を練習問題に変え、文書・読書ツールと組み合わせて再利用可能な学習資料を作ります。',
                     en: 'Zujuan is for lesson prep and focused review. It helps turn knowledge areas into practice material, then pairs with document and reading tools to make reusable study resources.'
                 },
                 {
-                    zh: '驾照宝典是更具体、更生活化的学习工具。它把考试准备拆成题库、练习和模拟，让碎片时间也能推进进度。放在考试和备课专场中，是因为它代表了 NyouOS 里的另一种学习方式：目标明确、反馈直接、打开就能继续。',
+                    zh: '驾照宝典是更具体、更生活化的学习工具。它把考试准备拆成题库、练习和模拟，让碎片时间也能推进进度。放在考试和备课专场中，是因为它代表了 RynoOS 里的另一种学习方式：目标明确、反馈直接、打开就能继续。',
+                    th: 'Jiazhaoba เป็นเครื่องมือการเรียนรู้ที่เฉพาะเจาะจงและใกล้ชีวิตมากขึ้น มันแบ่งการเตรียมสอบเป็นคลังข้อสอบ แบบฝึก และข้อสอบจำลอง ทำให้เวลาว่าง ๆ พัฒนาความคืบหน้าได้ ที่อยู่ในคอลเลกชันสอบและเตรียมสอน เพราะมันแสดงถึงการเรียนรู้แบบหนึ่งใน RynoOS: เป้าหมายชัดเจน ผลตอบรับตรง และเปิดมาก็ทำต่อได้เลย',
+                    ja: 'Jiazhaoba は実用的な学習ツール。問題集・ドリル・模試に分解して、すき間時間でも進められます。目標明確・フィードバック即時・再開も簡単という RynoOS の学び方の代表です。',
                     en: 'Jiazhaoba brings a practical kind of studying: question banks, drills, and mock exams that fit into short sessions. It is goal-oriented and easy to resume.'
                 }
             ],
             [
                 {
                     zh: '哔哩哔哩在视频娱乐周末里负责“看见更多”。长视频、短内容、直播切片和创作教程都能在这里交汇，既能放松，也能找到下一次剪辑或表达的灵感。它适合放在周末第一屏，因为打开后很容易按兴趣继续探索。',
+                    th: 'Bilibili ทำหน้าที่ "เห็นมากขึ้น" ในสุดสัปดาห์วิดีโอ วิดีโอยาว เนื้อหาสั้น คลิปไลฟ์ และบทเรียนสร้างสรรค์มาบรรจบกันที่นี่ ทั้งผ่อนคลายและหาแรงบันดาลใจสำหรับการตัดต่อหรือการแสดงออกครั้งต่อไป เหมาะกับจอแรกของสุดสัปดาห์ เพราะเปิดแล้วสำรวจต่อตามความสนใจได้ง่าย',
+                    ja: 'Bilibili は動画週末の「もっと見る」を担当。長編、ショート、ライブのハイライト、創作レッスンが交わり、リラックスしながら次の編集やアイデアのきっかけにも。',
                     en: 'Bilibili anchors video weekend with long-form shows, short clips, live highlights, and creator lessons. It is relaxed, but it can also spark the next edit or idea.'
                 },
                 {
                     zh: '视频编辑器让这期不只停留在观看。它适合把素材剪成片段、整理节奏、做出可以分享的小作品。和视频平台、直播内容放在一起，形成从观看到创作的路径：看到灵感，收集素材，再用工具把它变成自己的表达。',
+                    th: 'Video Editor ทำให้เซ็ตนี้ไม่จบแค่การรับชม เหมาะสำหรับตัดคลิป จัดจังหวะ และสร้างผลงานชิ้นเล็กที่แชร์ได้ เมื่ออยู่กับแพลตฟอร์มวิดีโอและไลฟ์ มันสร้างเส้นทางจากการชมสู่การสร้าง: เห็นแรงบันดาลใจ เก็บ素材 แล้วใช้เครื่องมือเปลี่ยนเป็นเสียงของคุณเอง',
+                    ja: 'Video Editor は「見る」を「作る」に変えます。クリップのトリム、リズム調整、共有できる作品作りに。周りの動画アプリから得たひらめきを形にできます。',
                     en: 'Video Editor turns watching into making. It helps trim clips, shape rhythm, and prepare small pieces worth sharing after inspiration comes from the video apps around it.'
                 }
             ],
             [
                 {
-                    zh: '网易云音乐适合给系统铺一层情绪背景。它的歌单、评论和发现机制很适合陪伴写作、整理文件或夜间放松。放在这期第一张卡，是因为音乐能快速改变桌面的节奏，让 NyouOS 不只是工具集合，也像一个可以进入状态的空间。',
+                    zh: '网易云音乐适合给系统铺一层情绪背景。它的歌单、评论和发现机制很适合陪伴写作、整理文件或夜间放松。放在这期第一张卡，是因为音乐能快速改变桌面的节奏，让 RynoOS 不只是工具集合，也像一个可以进入状态的空间。',
+                    th: 'NetEase Cloud Music ช่วยวางบรรยากาศทางอารมณ์ให้กับระบบ เพลย์ลิสต์ คอมเมนต์ และกลไกการค้นพบเหมาะกับการเขียน การจัดไฟล์ หรือการผ่อนคลายยามค่ำคืน ที่อยู่ในการ์ดแรกเพราะเพลงเปลี่ยนจังหวะของเดสก์ท็อปได้เร็ว ทำให้ RynoOS ไม่ใช่แค่ชุดเครื่องมือ แต่เป็นพื้นที่ที่เข้าโหมดได้',
+                    ja: 'NetEase Cloud Music はデスクトップに「気分」を与えます。プレイリスト、コメント、発見機能は、執筆やファイル整理、夜のリラックスに最適。',
                     en: 'NetEase Cloud Music gives the desktop a mood. Playlists, comments, and discovery make it useful for writing, sorting files, or winding down.'
                 },
                 {
                     zh: 'QQ 音乐更像一座稳定的大曲库，适合想快速找到熟悉歌曲、热门专辑或常听歌单的用户。它与网易云音乐形成互补：一个偏发现和氛围，一个偏完整和顺手。两者一起，让声音成为今天桌面体验的一部分。',
+                    th: 'QQ Music เหมือนคลังเพลงใหญ่ที่มั่นคง เหมาะกับผู้ใช้ที่ต้องการหาเพลงคุ้นเคย อัลบั้มยอดนิยม หรือเพลย์ลิสต์ที่ฟังเป็นประจำ มันเสริมกับ NetEase Cloud Music: ฝั่งหนึ่งเน้นค้นพบและบรรยากาศ อีกฝั่งเน้นความครบถ้วนและสะดวก ทั้งสองทำให้เสียงกลายเป็นส่วนหนึ่งของประสบการณ์เดสก์ท็อปวันนี้',
+                    ja: 'QQ Music は安定の大規模ライブラリ。おなじみの曲、人気アルバム、日常プレイリストへ素早くアクセス。NetEase とは「発見」と「充実」で補完し合います。',
                     en: 'QQ Music is the dependable large library in this set. It complements NetEase Cloud Music with familiar tracks, albums, and quick access to everyday playlists.'
                 }
             ],
             [
                 {
                     zh: '美团把附近的餐饮、电影、酒店和生活服务压缩进一个入口，适合安排一天里的现实行动。它在这期里承担“离开桌面也能继续”的角色：先在系统里查找和计划，再把选择落到城市里的具体地点和服务。',
+                    th: 'Meituan รวมอาหาร หนัง โรงแรม และบริการชีวิตใกล้เคียงไว้ในทางเข้าเดียว เหมาะสำหรับวางแผนการเคลื่อนไหวจริงในหนึ่งวัน ในเซ็ตนี้มันทำหน้าที่ "ทำต่อได้แม้ไม่อยู่หน้าจอ": ค้นหาและวางแผนในระบบก่อน แล้วนำตัวเลือกไปสู่สถานที่และบริการจริงในเมือง',
+                    ja: 'Meituan は近くの食事・映画・ホテル・生活サービスをひとつの入口に。画面上で調べて計画し、実際の街の場所やサービスに落とし込むお手伝いをします。',
                     en: 'Meituan connects the desktop to nearby food, movies, hotels, and city services. It helps turn a plan made on screen into something to do nearby.'
                 },
                 {
                     zh: '高德地图负责这期的方向感。无论是通勤、约会、办事还是临时找店，它都能把路线、时间和位置整理清楚。和美团、支付、购物工具放在一起时，它让本地生活不只是“找服务”，也包括怎样更顺地到达那里。',
+                    th: 'Amap รับผิดชอบทิศทางในเซ็ตนี้ ไม่ว่าจะเดินทางไปทำงาน นัดพบ ทำธุระ หรือหาร้าน มันจัดเส้นทาง เวลา และตำแหน่งให้ชัดเจน เมื่ออยู่กับ Meituan กระเป๋าเงิน และเครื่องมือช้อปปิ้ง มันทำให้ชีวิตท้องถิ่นไม่ใช่แค่ "หาบริการ" แต่รวมถึงวิธีไปถึงที่นั่นอย่างราบรื่น',
+                    ja: 'Amap はローカル生活に方向性を。通勤、待ち合わせ、用事、店探し——ルート・時間・場所をクリアに。フード・決済・ショッピング系と合わせて「どう辿り着くか」まで面倒を見ます。',
                     en: 'Amap adds direction to local life. Routes, timing, and places become clearer, especially when paired with food, payment, and shopping apps.'
                 }
             ],
             [
                 {
                     zh: 'ChatGPT 是 AI 助手轮换中的通用入口，适合头脑风暴、总结资料、写作润色和代码问题。它的价值不在于替你完成所有事，而在于把模糊想法变成可继续推进的步骤。放在首位，是因为它能连接本期几乎所有工作流。',
+                    th: 'ChatGPT เป็นทางเข้าทั่วไปในการหมุนเวียนผู้ช่วย AI เหมาะกับ brainstorm สรุปข้อมูล แต่งภาษา และคำถามโค้ด คุณค่าของมันไม่ใช่การทำทุกอย่างแทนคุณ แต่คือการเปลี่ยนไอเดียคลุมเครือเป็นขั้นตอนที่เดินหน้าต่อได้ ที่อยู่ตำแหน่งแรกเพราะเชื่อมต่องานเกือบทุกรูปแบบในเซ็ตนี้',
+                    ja: 'ChatGPT はブレスト・要約・文章・コーディング質問の汎用エントリー。曖昧なアイデアを次のステップに変え、このセットのほぼすべてのワークフローをつなぎます。',
                     en: 'ChatGPT is the general entry point for brainstorming, summarizing, writing, and coding questions. It turns vague ideas into next steps and connects many workflows in this set.'
                 },
                 {
                     zh: 'DeepSeek 更偏向推理、分析和中文语境下的长问题处理。它适合拆解复杂需求、对比方案、整理资料脉络，也适合在写作前先把结构想清楚。与 ChatGPT 并列推荐，是为了给 AI 使用保留不同风格的选择。',
+                    th: 'DeepSeek เน้นการให้เหตุผล การวิเคราะห์ และการจัดการปัญหายาวในบริบทภาษาจีน เหมาะสำหรับแยกย่อยความต้องการซับซ้อน เปรียบเทียบตัวเลือก จัดเรียงโครงสร้างข้อมูล และคิดโครงสร้างให้ชัดก่อนเขียน วางคู่กับ ChatGPT เพื่อให้มีตัวเลือกสไตล์ต่าง ๆ สำหรับการใช้ AI',
+                    ja: 'DeepSeek は推論・分析・長文の中国語コンテキスト処理が得意。複雑な要件の分解、案の比較、構造整理に。ChatGPT と並べて AI のスタイルを選べるようにしています。',
                     en: 'DeepSeek is strong for reasoning, analysis, and long Chinese-context tasks. It is useful for breaking down requirements and comparing options before writing or building.'
                 }
             ],
             [
                 {
                     zh: 'Photopea 是视觉创作里最像专业工具的一环。它适合处理 PSD、修图、做封面和快速改素材，不需要离开浏览器就能完成很多设计动作。把它放在这期，是为了让图片编辑从“临时找工具”变成桌面里的稳定能力。',
+                    th: 'Photopea เป็นตัวที่ใกล้เคียงเครื่องมือมืออาชีพที่สุดในการสร้างสรรค์ภาพ เหมาะกับไฟล์ PSD แต่งรูป ทำปก และแก้素材อย่างรวดเร็ว โดยไม่ต้องออกจากเบราว์เซอร์ การวางไว้ในเซ็ตนี้เพื่อให้การแก้ไขภาพกลายเป็นความสามารถที่มั่นคงบนเดสก์ท็อป แทนที่จะ "หามือถือใช้ชั่วคราว"',
+                    ja: 'Photopea はブラウザでプロ級の編集を。PSD、レタッチ、カバー、素材の手直しをデスクトップから離れずに。',
                     en: 'Photopea brings a professional editing feel to the browser. PSD files, image fixes, covers, and quick asset changes can happen without leaving the desktop.'
                 },
                 {
                     zh: 'Canva 更适合从模板和排版开始，把想法快速做成海报、简报、社交图或视觉资料。它和 Photopea 的关系很自然：一个偏精细编辑，一个偏快速成稿。两者并排时，创作可以从修图一路走到发布。',
+                    th: 'Canva เหมาะกับการเริ่มจากเทมเพลตและเลย์เอาต์ เปลี่ยนไอเดียเป็นโปสเตอร์ สไลด์ ภาพโซเชียล หรือสื่อภาพได้เร็ว ความสัมพันธ์กับ Photopea เป็นธรรมชาติ: หนึ่งเน้นการแก้ไขละเอียด หนึ่งเน้นการทำเสร็จเร็ว เมื่ออยู่ด้วยกัน การสร้างสรรค์เดินทางจากการแต่งภาพถึงการเผยแพร่ได้ตลอดเส้นทาง',
+                    ja: 'Canva はテンプレートとレイアウトから、アイデアをポスター・スライド・SNS 画像に素早く。Photopea の「精密編集」と「高速作成」の相棒で、作成から公開まで一気通貫。',
                     en: 'Canva starts from templates and layout, helping ideas become posters, slides, social graphics, or visual notes quickly. It pairs well with Photopea for a full create-to-publish flow.'
                 }
             ],
             [
                 {
                     zh: '中国日报适合用来获得更正式、更国际化的新闻视角。它在阅读专场里承担信息入口的角色，适合早晨浏览重点新闻、练习英文阅读，或者为写作收集背景材料。和书籍、社区内容搭配后，信息会更有层次。',
+                    th: 'China Daily เหมาะกับการรับมุมมองข่าวที่จริงจังและเป็นสากล ในคอลเลกชันการอ่าน มันเป็นทางเข้าของข้อมูล เหมาะกับการอ่านข่าวสำคัญยามเช้า ฝึกอ่านภาษาอังกฤษ หรือรวบรวมข้อมูลพื้นฐานสำหรับการเขียน เมื่อจับคู่กับหนังสือและเนื้อหาชุมชน ข้อมูลจะมีมิติมากขึ้น',
+                    ja: 'China Daily はフォーマルで国際的なニュースの視点を。朝のヘッドライン、英語リーディング練習、文章の背景資料に。',
                     en: 'China Daily offers a formal, international news angle. It is useful for morning headlines, English reading practice, and background material for writing.'
                 },
                 {
                     zh: '微信读书给这期增加安静的长阅读空间。它适合在碎片时间继续一本书，也适合把想法、划线和笔记慢慢积累起来。和新闻 App 放在一起，是希望你既能快速了解外部变化，也能留出沉下来的阅读节奏。',
+                    th: 'Weread เพิ่มพื้นที่อ่านหนังสือยาว ๆ ที่เงียบสงบให้กับเซ็ตนี้ เหมาะกับการอ่านหนังสือต่อในช่วงเวลาว่าง และค่อย ๆ สะสมไอเดีย ไฮไลต์ และโน้ต การอยู่กับแอปข่าวคือการที่คุณรับรู้การเปลี่ยนแปลงภายนอกและยังมีจังหวะการอ่านที่สงบลง',
+                    ja: 'Weread は静かな長読書スペース。すき間時間に本を続け、ハイライトやメモを積み上げられます。',
                     en: 'Weread adds a quieter long-reading space. It helps continue books in short sessions and collect highlights or notes over time.'
                 }
             ],
             [
                 {
                     zh: 'MeTool 像一个随手打开的小工具抽屉，适合处理编码、格式、转换和各种临时需求。它在工具箱专场中负责快速解决小问题：不用安装复杂软件，也不用到处搜索网页，打开后直接找到对应能力就能继续工作。',
+                    th: 'MeTool เหมือนลิ้นชักเครื่องมือเล็ก ๆ ที่เปิดใช้ได้ทันที เหมาะกับงานโค้ด รูปแบบ การแปลง และความต้องการชั่วคราวต่าง ๆ ในคอลเลกชันเครื่องมือ มันแก้ปัญหาเล็ก ๆ ได้เร็ว: ไม่ต้องติดตั้งซอฟต์แวร์ซับซ้อน ไม่ต้องค้นหาเว็บไปมา เปิดแล้วเจอความสามารถที่ใช่ก็ทำงานต่อได้',
+                    ja: 'MeTool はすぐ開ける小道具の引き出し。エンコード、フォーマット、変換、臨時の作業に。大きなソフト不要、検索不要で小さな問題を素早く解決。',
                     en: 'MeTool is a small drawer of quick utilities for encoding, formatting, conversion, and temporary chores. It keeps small problems from interrupting work.'
                 },
                 {
                     zh: 'PDF 工具适合处理办公里最常见也最容易卡住的文件格式。合并、拆分、转换、压缩这些动作一旦顺手，很多交付流程都会轻松不少。放在这期主推位，是因为它能补上文档工作最后一公里。',
+                    th: 'PDF Tools เหมาะกับรูปแบบไฟล์ที่พบบ่อยที่สุดและติดขัดง่ายที่สุดในที่ทำงาน การรวม แยก แปลง บีบอัด เมื่อทำได้คล่อง กระบวนการส่งมอบหลายอย่างจะง่ายขึ้น วางในตำแหน่งหลักเพราะช่วยปิดท้ายงานเอกสารในกิโลเมตรสุดท้าย',
+                    ja: 'PDF Tools はオフィスでよく止まるファイル処理を。結合・分割・変換・圧縮がスムーズなら、納品の最後の一マイルも楽になります。',
                     en: 'PDF Tools handles the common file tasks that often slow office work: merge, split, convert, and compress. It helps finish the last mile of document delivery.'
                 }
             ],
             [
                 {
                     zh: 'Techie Delight 适合把编程学习变成可查询、可运行、可复盘的过程。它提供算法、数据结构和示例内容，适合在遇到概念卡点时快速补一段知识。和 AI 编程助手搭配时，它能提供更可靠的基础材料。',
+                    th: 'Techie Delight ช่วยเปลี่ยนการเรียนรู้การเขียนโค้ดเป็นกระบวนการที่ค้นหาได้ รันได้ และทบทวนได้ มันมีอัลกอริทึม โครงสร้างข้อมูล และตัวอย่างเนื้อหา เหมาะกับการเติมความรู้สั้น ๆ เมื่อเจอจุดติดขัดของแนวคิด เมื่อใช้กับผู้ช่วยเขียนโค้ด AI มันให้วัสดุพื้นฐานที่เชื่อถือได้',
+                    ja: 'Techie Delight はアルゴリズム・データ構造・サンプルでプログラミング学習を支えます。概念で詰まったときの頼れる参照に。',
                     en: 'Techie Delight supports programming study with algorithms, data structures, and examples. It is a helpful reference when concepts need a clear refresh.'
                 },
                 {
                     zh: '通义千问在编程学习日里适合做解释、改写和辅助推理。你可以把问题、代码片段或学习目标交给它，让它帮你拆成更容易理解的步骤。它不是替代练习，而是让练习过程少一点卡顿。',
+                    th: 'Qwen เหมาะกับการอธิบาย เขียนใหม่ และช่วยให้เหตุผลในวันเรียนรู้การเขียนโค้ด คุณสามารถส่งปัญหา โค้ด หรือเป้าหมายการเรียนรู้ให้มัน ช่วยแยกย่อยเป็นขั้นตอนที่เข้าใจง่าย ไม่ใช่แทนการฝึกฝน แต่ทำให้การฝึกฝนติดขัดน้อยลง',
+                    ja: 'Qwen はプログラミング学習の説明・書き換え・推論支援に。コードや学習目標をステップに分解。練習の代わりではなく、練習をスムーズに。',
                     en: 'Qwen helps explain, rewrite, and reason through programming study. It can break a code question or learning goal into steps without replacing practice.'
                 }
             ],
             [
                 {
                     zh: '交管 12123 面向办事场景，适合处理车辆、驾驶证和交通相关服务。它在出行和政务专场里代表“必须准确完成”的任务：少一些花哨，多一些清楚入口。放在主推位，是为了让日常事务也能在桌面中被快速找到。',
+                    th: 'Traffic 12123 面向งานธุระ เหมาะกับการจัดการบริการรถยนต์ ใบขับขี่ และการจราจร ในคอลเลกชันการเดินทางและภาครัฐ มันแทนงานที่ "ต้องทำอย่างแม่นยำ": น้อยเรื่องปรุงแต่ง มากทางเข้าที่ชัดเจน การวางในตำแหน่งหลักเพื่อให้ธุระประจำวันถูกค้นหาได้เร็วบนเดสก์ท็อป',
+                    ja: 'Traffic 12123 は車・免許・交通の実用的サービス。正確な完了が求められるタスクの代表で、クリアな入口を提供します。',
                     en: 'Traffic 12123 is for practical vehicle, license, and traffic services. It represents tasks that need clear entry points and accurate completion.'
                 },
                 {
                     zh: '滴滴适合解决城市移动里的临时决定。无论是去办事、赶时间还是从一个地点切到另一个地点，它都能补上公共交通之外的选择。和地图、政务、支付 App 组合后，这期推荐从路线规划延伸到真正出发。',
+                    th: 'Didi เหมาะกับการตัดสินใจชั่วคราวในการเดินทางในเมือง ไม่ว่าจะไปธุระ เร่งรีบ หรือย้ายจากที่หนึ่งไปอีกที่ มันเติมตัวเลือกนอกเหนือจากระบบขนส่งสาธารณะ เมื่อรวมกับแผนที่ ภาครัฐ และแอปชำระเงิน เซ็ตนี้ขยายจากการวางแผนเส้นทางสู่การออกเดินทางจริง',
+                    ja: 'Didi は都市移動の柔軟な選択肢。急ぎの用事や地点間移動に。地図・行政・決済アプリと合わせて「計画」から「実際に移動」まで広げます。',
                     en: 'Didi covers the flexible side of city movement, from urgent trips to point-to-point travel. It extends route planning into actually getting there.'
                 }
             ],
             [
                 {
                     zh: '淘宝适合从明确购买到随意逛逛的多种购物场景。它在这期里提供丰富商品和灵感入口，可以查价格、找替代、收藏想法，也可以快速完成日常采购。和京东并列时，一个偏广度和发现，一个偏效率和稳定。',
+                    th: 'Taobao เหมาะกับหลายสถานการณ์ช้อปปิ้ง ตั้งแต่การซื้อที่ชัดเจนไปจนถึงการเดินช้อปแบบสบาย ๆ ในเซ็ตนี้มันให้ทางเข้าสินค้าและแรงบันดาลใจมากมาย ตรวจราคา หาตัวแทน เก็บไอเดีย และซื้อของใช้ประจำวันได้เร็ว เมื่ออยู่คู่กับ JD ฝั่งหนึ่งเน้นความกว้างและการค้นพบ อีกฝั่งเน้นประสิทธิภาพและความมั่นคง',
+                    ja: 'Taobao は明確な購入から気軽なブラウジングまで。価格比較、代替品探し、アイデア保存、日用品購入に。JD と並ぶと「探索」と「確実」の補完に。',
                     en: 'Taobao covers both targeted shopping and casual discovery. It is useful for price checks, alternatives, collections, and everyday purchases.'
                 },
                 {
                     zh: '京东更强调确定性：正品、自营、物流和售后让它适合购买数码、家电和急需用品。放在购物专场的第二张精选卡，是为了和淘宝形成清晰互补，让用户可以根据“想探索”或“要稳妥”快速选择。',
+                    th: 'JD เน้นความแน่นอน: สินค้าของแท้ ระบบโลจิสติกส์ และบริการหลังการขาย ทำให้เหมาะกับการซื้ออุปกรณ์ดิจิทัล เครื่องใช้ไฟฟ้า และของที่ต้องใช้ด่วน วางเป็นการ์ดคัดสรรใบที่สองของคอลเลกชันช้อปปิ้ง เพื่อเสริมกับ Taobao ให้ผู้ใช้เลือกได้ตาม "อยากสำรวจ" หรือ "อยากมั่นใจ"',
+                    ja: 'JD は「確実さ」が売り。正規品・物流・アフターサポートで、デジタル家電や急ぎの買い物に。Taobao の「探索」と「確実」で明確に使い分けられます。',
                     en: 'JD emphasizes certainty: reliable goods, logistics, and support. It complements Taobao when the goal is less browsing and more confident purchasing.'
                 }
             ],
             [
                 {
                     zh: '纸牌游戏适合在轻松游戏时间里做一个低压力入口。它不需要复杂规则，也不要求长时间投入，打开后就能开始一局。放在主推位，是因为它能给桌面留一点放松空间，让短暂休息也有明确边界。',
+                    th: 'Solitaire เหมาะกับการเป็นทางเข้าความเครียดต่ำในเวลาเล่นเกมเบา ๆ ไม่ต้องรู้กฎซับซ้อน ไม่ต้องใช้เวลานาน เปิดมาก็เริ่มเกมได้ทันที วางในตำแหน่งหลักเพราะให้พื้นที่ผ่อนคลายบนเดสก์ท็อป และการพักสั้น ๆ มีขอบเขตชัดเจน',
+                    ja: 'Solitaire は低プレッシャーの休憩入口。複雑なルールも長時間のコミットも不要ですぐ始められ、休憩に明確な区切りを与えます。',
                     en: 'Solitaire is a low-pressure way to take a short break. It starts quickly, needs no heavy setup, and gives downtime a clear boundary.'
                 },
                 {
                     zh: '经典贪吃蛇带来更直接的反应和节奏感。它简单、熟悉、容易重开，适合在工作或学习间隙换一下脑子。和纸牌一起推荐，是为了让轻量游戏既有安静思考，也有一点快速操作的乐趣。',
+                    th: 'Snake คลาสสิกเพิ่มการตอบสนองและจังหวะที่ตรงไปตรงมา ง่าย คุ้นเคย เริ่มใหม่ได้ทันที เหมาะกับการเปลี่ยนสมองระหว่างทำงานหรือเรียน เมื่อแนะนำคู่กับ Solitaire เกมเบา ๆ จึงมีทั้งการคิดเงียบ ๆ และความสนุกที่ต้องตอบสนองเร็ว',
+                    ja: 'Classic Snake は素早い反応とリズム。慣れ親しんだ操作ですぐ再開でき、仕事や勉強の合間のリセットに最適。ソリティアと合わせて「静かな思考」と「軽快な操作」の両方を。',
                     en: 'Classic Snake adds quick reaction and rhythm. It is familiar, easy to restart, and works well as a brief reset between tasks.'
                 }
             ],
             [
                 {
-                    zh: '相机是系统原生精选里最直接的创作入口。它适合快速预览摄像头、拍照、保存素材，也适合测试设备状态。作为默认预装 App，它展示了 NyouOS 原生体验的一面：功能明确、打开迅速、需要时就在那里。',
+                    zh: '相机是系统原生精选里最直接的创作入口。它适合快速预览摄像头、拍照、保存素材，也适合测试设备状态。作为默认预装 App，它展示了 RynoOS 原生体验的一面：功能明确、打开迅速、需要时就在那里。',
+                    th: 'Camera เป็นทางเข้าสร้างสรรค์ที่ตรงที่สุดในแอปเนทีฟคัดสรร เหมาะกับการดูกล้อง ถ่ายรูป บันทึก素材 และทดสอบสถานะอุปกรณ์อย่างรวดเร็ว ในฐานะแอปติดตั้งล่วงหน้า มันแสดงด้านประสบการณ์เนทีฟของ RynoOS: ฟังก์ชันชัดเจน เปิดเร็ว และพร้อมเมื่อต้องการ',
+                    ja: 'Camera はネイティブの直接的な創作入口。Webカメラの確認、撮影、素材保存、デバイステストを素早く。標準搭載アプリとして RynoOS のネイティブ体験を示します。',
                     en: 'Camera is the direct native capture tool: preview the webcam, take photos, save material, or test device state quickly.'
                 },
                 {
                     zh: '照片应用负责把本地图片和每日壁纸整理成可浏览、可编辑的空间。它适合查看素材、做轻量调整，也适合把系统视觉内容重新带回桌面。和相机放在一起，形成从拍摄到浏览再到编辑的原生闭环。',
+                    th: 'Photos จัดระเบียบรูปภาพในเครื่องและวอลเปเปอร์รายวันให้เป็นพื้นที่ที่เรียกดูและแก้ไขได้ เหมาะกับการดู素材 ปรับแต่งเบา ๆ และนำเนื้อหาภาพของระบบกลับมาที่เดสก์ท็อป อยู่กับ Camera กลายเป็นวงจรเนทีฟตั้งแต่ถ่ายถึงดูและแก้ไข',
+                    ja: 'Photos はローカル画像と毎日壁紙を閲覧・編集できる空間に。Camera と合わせて「撮る→見る→編集」のネイティブループを形成。',
                     en: 'Photos organizes local images and daily wallpapers into a browse-and-edit space. Together with Camera, it forms a native capture-to-review loop.'
                 }
             ],
             [
                 {
                     zh: 'Kimi 适合处理长文本、资料阅读和写作前的材料整理。它在新鲜感轮换中承担“把复杂内容读薄”的角色：把一大段信息拆成摘要、提纲和下一步。适合今天想试试新工具，又希望它马上派上用场的用户。',
+                    th: 'Kimi เหมาะกับข้อความยาว การอ่าน資料 และการจัดระเบียบก่อนเขียน ในการหมุนเวียนความสดใหม่ มันทำหน้าที่ "อ่านเนื้อหาซับซ้อนให้บางลง": แยกข้อมูลก้อนใหญ่เป็นสรุป โครงร่าง และขั้นตอนถัดไป เหมาะกับผู้ใช้ที่อยากลองเครื่องมือใหม่แล้วได้ใช้จริงทันที',
+                    ja: 'Kimi は長文・資料読解・執筆前の整理に。大きな情報を要約・アウトライン・次のステップへ。「今日は新しいツールを試したい、しかもすぐ役立てたい」人向け。',
                     en: 'Kimi is useful for long text, reading material, and pre-writing organization. It helps turn large information blocks into summaries, outlines, and next steps.'
                 },
                 {
                     zh: '白板应用给这期带来更自由的空间。它适合画流程、列想法、做临时结构，也适合把 AI 或阅读产生的内容重新摆成视觉关系。放在每天一点新鲜感里，是因为它能让桌面从线性任务变成开放思考。',
+                    th: 'Whiteboard เพิ่มพื้นที่อิสระให้กับเซ็ตนี้ เหมาะกับการวาด流程 ระดมไอเดีย ทำโครงสร้างชั่วคราว และจัดเรียงเนื้อหาจาก AI หรือการอ่านให้เป็นความสัมพันธ์ที่มองเห็นได้ อยู่ในความสดใหม่ประจำวันเพราะมันเปลี่ยนเดสก์ท็อปจากงานเชิงเส้นเป็นการคิดแบบเปิด',
+                    ja: 'Whiteboard はフロー、アイデア、ラフな構造のための自由な空間。AI や読書の成果を視覚的な関係に。デスクトップを「直線的なタスク」から「開かれた思考」に変えます。',
                     en: 'Whiteboard adds open space for flows, ideas, and rough structures. It helps turn AI or reading output into visible relationships.'
                 }
             ]
@@ -1320,7 +1419,7 @@ const AppShop = {
 
     getFallbackStoryColors(feature, app, storyIndex) {
         const colors = feature.colors || ['#1d2b64', '#0f1022'];
-        const primary = app?.themeColor || colors[storyIndex * 2] || colors[0] || '#0078d4';
+        const primary = app?.themeColor || colors[storyIndex * 2] || colors[0] || '#6750a4';
         const secondary = colors[storyIndex * 2 + 1] || colors[1] || this.shiftHexColor(primary, -22);
         return { primary, secondary };
     },
@@ -1434,7 +1533,7 @@ const AppShop = {
 
     shiftHexColor(hex, lightnessShift = 0) {
         const rgb = this.hexToRgb(hex);
-        if (!rgb) return hex || '#0078d4';
+        if (!rgb) return hex || '#6750a4';
         const hsl = this.rgbToHsl(rgb.r, rgb.g, rgb.b);
         hsl.l = Math.max(16, Math.min(78, hsl.l + lightnessShift));
         hsl.s = Math.max(34, Math.min(92, hsl.s + 8));
@@ -1556,7 +1655,8 @@ const AppShop = {
     },
 
     getFeatureTemplates() {
-        if (this.getCurrentLanguage() === 'en') {
+        const lang = this.getCurrentLanguage();
+        if (lang === 'en') {
             return [
                 { title: 'Apps Worth Opening Today', subtitle: 'From study and creation to entertainment, these apps make the desktop feel more alive.', section: 'The Biggest Apps and Tools', hero: ['office', 'bilibili'], groups: [['essentials', 'Create and Productivity'], ['focus', 'Study Mode'], ['fresh', 'Take a Break']], colors: ['#08213f', '#061129', '#18816f', '#10281d'] },
                 { title: 'Productivity Burst', subtitle: 'Bring documents, planning, translation, and utilities into the same rhythm.', section: 'Work Smarter', hero: ['shimo-office', 'todo'], groups: [['office', 'Document Collaboration'], ['tools', 'Productivity Tools'], ['ai', 'AI Assistants']], colors: ['#1d2b64', '#0f1022', '#3f5efb', '#1a1f71'] },
@@ -1572,11 +1672,50 @@ const AppShop = {
                 { title: 'Travel and Services', subtitle: 'Maps, traffic, payment, and public services for practical errands.', section: 'Move Around', hero: ['traffic-12123', 'didi'], groups: [['travel', 'Route Planning'], ['service', 'Public Services'], ['pay', 'Payment and Shopping']], colors: ['#1e3c72', '#2a5298', '#1e63b6', '#0b2d5c'] },
                 { title: 'Shopping and Inspiration', subtitle: 'From price checks to second-hand finds, from discovery to checkout.', section: 'Shop Better', hero: ['taobao', 'jd'], groups: [['shopping', 'Shopping'], ['life', 'Local Services'], ['discover', 'Interest Communities']], colors: ['#3a1c71', '#d76d77', '#ff5000', '#7f1d1d'] },
                 { title: 'Light Game Time', subtitle: 'Web games you can open and play without installing a large client.', section: 'Play Now', hero: ['solitaire', 'snake-classic'], groups: [['games', 'Casual Games'], ['video', 'Game Content'], ['tools', 'Player Tools']], colors: ['#134e5e', '#71b280', '#236b4f', '#064e3b'] },
-                { title: 'Native Essentials', subtitle: 'Camera, Photos, and Media are preinstalled but still removable.', section: 'Native Essentials', hero: ['camera', 'photos'], groups: [['native', 'Native Apps'], ['media', 'Media Experience'], ['tools', 'Common Tools']], colors: ['#0f0c29', '#302b63', '#0078d4', '#0f172a'] },
+                { title: 'Native Essentials', subtitle: 'Camera, Photos, and Media are preinstalled but still removable.', section: 'Native Essentials', hero: ['camera', 'photos'], groups: [['native', 'Native Apps'], ['media', 'Media Experience'], ['tools', 'Common Tools']], colors: ['#0f0c29', '#302b63', '#6750a4', '#0f172a'] },
                 { title: 'A Fresh Mix Today', subtitle: 'A mixed rotation of apps worth exploring today.', section: 'Fresh Rotation', hero: ['kimi', 'whiteboard'], groups: [['fresh', 'Worth Trying'], ['focus', 'Work and Study'], ['relax', 'Relax']], colors: ['#16222a', '#3a6073', '#111827', '#374151'] }
             ];
         }
-        return [
+        if (lang === 'th') {
+            return [
+                { title: 'แอปที่ควรเปิดวันนี้', subtitle: 'จากการเรียน การสร้างสรรค์ ไปจนถึงความบันเทิง แอปเหล่านี้ทำให้เดสก์ท็อปมีชีวิตชีวามากขึ้น', section: 'แอปและเครื่องมือยอดนิยม', hero: ['office', 'bilibili'], groups: [['essentials', 'สร้างสรรค์และประสิทธิภาพ', 'สร้างสรรค์'], ['focus', 'ช่วงเวลาเรียน', 'โฟกัส'], ['fresh', 'พักผ่อน', 'สดใหม่']], colors: ['#08213f', '#061129', '#18816f', '#10281d'] },
+                { title: 'วันแห่งประสิทธิภาพ', subtitle: 'นำเอกสาร แผน การแปล และกล่องเครื่องมือมาอยู่ในจังหวะเดียวกัน', section: 'ทำงานอย่างชาญฉลาด', hero: ['shimo-office', 'todo'], groups: [['office', 'การทำงานเอกสารร่วมกัน', 'ออฟฟิศ'], ['tools', 'เครื่องมือเพิ่มประสิทธิภาพ', 'เครื่องมือ'], ['ai', 'ผู้ช่วย AI', 'AI']], colors: ['#1d2b64', '#0f1022', '#3f5efb', '#1a1f71'] },
+                { title: 'คอลเลกชันสอบและเตรียมสอน', subtitle: 'คลังข้อสอบ สร้างชุดข้อสอบ ข้อสอบขับรถ และค้นหาความรู้ ครบในที่เดียว', section: 'คัดเลือกเพื่อการเรียนรู้', hero: ['zujuan', 'jiazhaoba'], groups: [['learn', 'เครื่องมือการเรียนรู้', 'เรียนรู้'], ['office', 'เตรียมสอนและสำนักงาน', 'ออฟฟิศ'], ['news', 'แหล่งความรู้', 'ข่าว']], colors: ['#093028', '#237a57', '#0f2027', '#2c5364'] },
+                { title: 'สุดสัปดาห์วิดีโอ', subtitle: 'วิดีโอยาว วิดีโอสั้น ถ่ายทอดสด และเครื่องมือตัดต่อ รวมอยู่ที่นี่', section: 'สุดสัปดาห์วิดีโอ', hero: ['bilibili', 'video-editor'], groups: [['watch', 'วิดีโอยอดนิยม', 'วิดีโอ'], ['live', 'ถ่ายทอดสด', 'สด'], ['create', 'สร้างวิดีโอ', 'สร้าง']], colors: ['#200122', '#6f0000', '#0f0c29', '#302b63'] },
+                { title: 'เสียงเพลงและเสียง', subtitle: 'เล่น ค้นพบ และสะสมเพลง ให้ระบบของคุณมีเพลงประกอบเป็นของตัวเอง', section: 'เปิดเสียง', hero: ['netease-music', 'qq-music'], groups: [['music', 'แพลตฟอร์มเพลง', 'เพลง'], ['media', 'เล่นในเครื่อง', 'สื่อ'], ['life', 'เนื้อหาเสียง', 'ชีวิต']], colors: ['#240b36', '#c31432', '#141e30', '#243b55'] },
+                { title: 'ไอเดียชีวิตใกล้ตัว', subtitle: 'การเดินทาง ฟู้ดเดลิเวอรี จ่ายเงิน และแผนที่ ดูแลทุกเส้นทางในหนึ่งวัน', section: 'ชีวิตใกล้เคียง', hero: ['meituan', 'amap'], groups: [['city', 'บริการเมือง', 'เมือง'], ['travel', 'นำทาง', 'เดินทาง'], ['shopping', 'ช้อปปิ้งและชำระเงิน', 'ช้อปปิ้ง']], colors: ['#42275a', '#734b6d', '#f7971e', '#ffd200'] },
+                { title: 'หมุนเวียนผู้ช่วย AI', subtitle: 'ทำให้การแชท การคิด การเขียน และการจัดระเบียบข้อมูลเบาลง', section: 'เพื่อนคู่ใจ AI', hero: ['chatgpt', 'deepseek'], groups: [['ai', 'ผู้ช่วยสนทนา', 'AI'], ['write', 'เขียนและสำนักงาน', 'เขียน'], ['tools', 'ประมวลผลข้อมูล', 'เครื่องมือ']], colors: ['#0f2027', '#203a43', '#10a37f', '#07594d'] },
+                { title: 'ภาพและการออกแบบ', subtitle: 'คอลเลกชันคัดสรรสำหรับการแก้ไขภาพ การออกแบบ และการจัดการสื่อ', section: 'สร้างสรรค์ภาพ', hero: ['photopea', 'canva'], groups: [['design', 'การออกแบบภาพ', 'ดีไซน์'], ['photos', 'เครื่องมือภาพถ่าย', 'ภาพถ่าย'], ['office', 'เผยแพร่และทำงานร่วมกัน', 'ออฟฟิศ']], colors: ['#1f1c2c', '#928dab', '#00c4cc', '#064e55'] },
+                { title: 'ข่าวสารและการอ่าน', subtitle: 'เข้าใจโลก พร้อมให้เวลาสงบสำหรับการอ่านยาว ๆ', section: 'อ่านเพิ่ม', hero: ['chinadaily', 'weread'], groups: [['news', 'ข่าวสาร', 'ข่าว'], ['books', 'ชั้นหนังสือ', 'หนังสือ'], ['culture', 'เนื้อหาวัฒนธรรม', 'วัฒนธรรม']], colors: ['#141e30', '#243b55', '#8f4f24', '#2b170b'] },
+                { title: 'กล่องเครื่องมือใหม่', subtitle: 'แปลงรูปแบบ PDF คอมไพเลอร์ และเครื่องมือออนไลน์เล็ก ๆ รวมกัน', section: 'ชุดเครื่องมือ', hero: ['metool', 'pdf-tools'], groups: [['tools', 'เครื่องมือออนไลน์', 'เครื่องมือ'], ['dev', 'เรียนรู้การพัฒนา', 'นักพัฒนา'], ['convert', 'แปลงไฟล์', 'แปลง']], colors: ['#232526', '#414345', '#0f172a', '#334155'] },
+                { title: 'วันเรียนรู้การเขียนโค้ด', subtitle: 'คอมไพเลอร์ออนไลน์ ชุมชนเทคโนโลยี และผู้ช่วยเขียนโค้ด AI', section: 'เขียนโค้ดและเรียนรู้', hero: ['techie-delight', 'qwen'], groups: [['code', 'รันโค้ด', 'โค้ด'], ['ai', 'ช่วยเหลือ AI', 'AI'], ['news', 'ข่าวเทคโนโลยี', 'ข่าว']], colors: ['#000428', '#004e92', '#0f172a', '#1e293b'] },
+                { title: 'การเดินทางและบริการภาครัฐ', subtitle: 'แผนที่ การจราจร การชำระเงิน และบริการด้านยานยนต์ สำหรับวันที่ต้องทำธุระ', section: 'เดินทางไปมา', hero: ['traffic-12123', 'didi'], groups: [['travel', 'วางแผนเส้นทาง', 'เดินทาง'], ['service', 'บริการภาครัฐ', 'บริการ'], ['pay', 'ชำระเงินและช้อปปิ้ง', 'จ่าย']], colors: ['#1e3c72', '#2a5298', '#1e63b6', '#0b2d5c'] },
+                { title: 'ช้อปปิ้งและแรงบันดาลใจ', subtitle: 'จากการเทียบราคาไปจนถึงของมือสอง จากไอเดียสู่การสั่งซื้อ', section: 'ช้อปให้ดีขึ้น', hero: ['taobao', 'jd'], groups: [['shopping', 'ช้อปปิ้งรวม', 'ช้อปปิ้ง'], ['life', 'บริการท้องถิ่น', 'ชีวิต'], ['discover', 'ชุมชนความสนใจ', 'ค้นพบ']], colors: ['#3a1c71', '#d76d77', '#ff5000', '#7f1d1d'] },
+                { title: 'เวลาเล่นเกมเบา ๆ', subtitle: 'เกมเว็บที่เปิดเล่นได้ทันที ไม่ต้องติดตั้งโปรแกรมใหญ่', section: 'เล่นเลย', hero: ['solitaire', 'snake-classic'], groups: [['games', 'เกมสบาย ๆ', 'เกม'], ['video', 'เนื้อหาเกม', 'วิดีโอ'], ['tools', 'เครื่องมือผู้เล่น', 'เครื่องมือ']], colors: ['#134e5e', '#71b280', '#236b4f', '#064e3b'] },
+                { title: 'แอปเนทีฟคัดสรร', subtitle: 'กล้อง รูปภาพ มัลติมีเดีย ติดตั้งล่วงหน้าแต่ถอนได้อย่างอิสระ', section: 'แอปเนทีฟสำคัญ', hero: ['camera', 'photos'], groups: [['native', 'แอปเนทีฟ', 'เนทีฟ'], ['media', 'ประสบการณ์สื่อ', 'สื่อ'], ['tools', 'เครื่องมือทั่วไป', 'เครื่องมือ']], colors: ['#0f0c29', '#302b63', '#6750a4', '#0f172a'] },
+                { title: 'ความสดใหม่ในแต่ละวัน', subtitle: 'การหมุนเวียนผสมผสานของแอปที่น่าลองในวันนี้', section: 'หมุนเวียนสดใหม่', hero: ['kimi', 'whiteboard'], groups: [['fresh', 'น่าลอง', 'สดใหม่'], ['focus', 'ทำงานและเรียน', 'โฟกัส'], ['relax', 'พักผ่อน', 'ผ่อนคลาย']], colors: ['#16222a', '#3a6073', '#111827', '#374151'] }
+            ];
+        }
+        if (lang === 'ja') {
+            return [
+                { title: '今日開く価値のあるアプリ', subtitle: '学び、創作、エンタメまで。デスクトップをより生き生きとさせるアプリたち', section: '主要アプリとツール', hero: ['office', 'bilibili'], groups: [['essentials', '創作と効率', '制作と効率'], ['focus', '学習タイム', '集中'], ['fresh', 'リラックス', '新着']], colors: ['#08213f', '#061129', '#18816f', '#10281d'] },
+                { title: '効率爆発の日', subtitle: '文書、計画、翻訳、ツールを同じリズムに乗せる', section: 'スマートに働く', hero: ['shimo-office', 'todo'], groups: [['office', '文書コラボ', 'オフィス'], ['tools', '効率ツール', 'ツール'], ['ai', 'AI アシスタント', 'AI']], colors: ['#1d2b64', '#0f1022', '#3f5efb', '#1a1f71'] },
+                { title: '試験・授業準備特集', subtitle: '問題集、作問、運転免許、知識検索を一気に揃える', section: '学びのピック', hero: ['zujuan', 'jiazhaoba'], groups: [['learn', '学習ツール', '学び'], ['office', '授業準備と仕事', 'オフィス'], ['news', '知識情報', 'ニュース']], colors: ['#093028', '#237a57', '#0f2027', '#2c5364'] },
+                { title: '動画ウィークエンド', subtitle: '長編、ショート、ライブ、編集ツールが勢揃い', section: '動画の週末', hero: ['bilibili', 'video-editor'], groups: [['watch', '人気動画', '動画'], ['live', 'ライブ配信', 'ライブ'], ['create', '動画制作', '制作']], colors: ['#200122', '#6f0000', '#0f0c29', '#302b63'] },
+                { title: '音楽とサウンド', subtitle: '再生、発見、コレクション。システムに自分だけのサウンドトラックを', section: 'サウンドオン', hero: ['netease-music', 'qq-music'], groups: [['music', '音楽プラットフォーム', '音楽'], ['media', 'ローカル再生', 'メディア'], ['life', 'オーディオコンテンツ', '暮らし']], colors: ['#240b36', '#c31432', '#141e30', '#243b55'] },
+                { title: 'ローカル生活のアイデア', subtitle: '移動、出前、決済、地図で一日の動線を整える', section: '身近なくらし', hero: ['meituan', 'amap'], groups: [['city', '都市サービス', '都市'], ['travel', 'ナビ', '移動'], ['shopping', 'ショッピングと決済', 'ショッピング']], colors: ['#42275a', '#734b6d', '#f7971e', '#ffd200'] },
+                { title: 'AI アシスタント交代', subtitle: 'チャット、思考、文章、資料整理をもっと軽やかに', section: 'AI コンパニオン', hero: ['chatgpt', 'deepseek'], groups: [['ai', 'チャットアシスタント', 'AI'], ['write', '文章と仕事', '文書'], ['tools', '資料処理', 'ツール']], colors: ['#0f2027', '#203a43', '#10a37f', '#07594d'] },
+                { title: '画像とデザイン', subtitle: '画像編集、デザイン制作、素材管理の厳選セット', section: 'ビジュアル制作', hero: ['photopea', 'canva'], groups: [['design', 'ビジュアルデザイン', 'デザイン'], ['photos', '写真ツール', '写真'], ['office', '公開とコラボ', 'オフィス']], colors: ['#1f1c2c', '#928dab', '#00c4cc', '#064e55'] },
+                { title: 'ニュースと読書', subtitle: '世界を知りつつ、静かな読書時間も大切に', section: 'もっと読む', hero: ['chinadaily', 'weread'], groups: [['news', 'ニュース', 'ニュース'], ['books', '本棚', '本'], ['culture', 'カルチャー', 'カルチャー']], colors: ['#141e30', '#243b55', '#8f4f24', '#2b170b'] },
+                { title: 'ツールボックス新着', subtitle: '形式変換、PDF、コンパイラ、オンライン小道具の詰め合わせ', section: 'ユーティリティキット', hero: ['metool', 'pdf-tools'], groups: [['tools', 'オンラインツール', 'ツール'], ['dev', '開発学習', '開発'], ['convert', '変換処理', '変換']], colors: ['#232526', '#414345', '#0f172a', '#334155'] },
+                { title: 'プログラミング学習の日', subtitle: 'オンラインコンパイラ、テックコミュニティ、AI コーディング支援', section: 'コードと学び', hero: ['techie-delight', 'qwen'], groups: [['code', 'コード実行', 'コード'], ['ai', 'AI サポート', 'AI'], ['news', 'テックニュース', 'ニュース']], colors: ['#000428', '#004e92', '#0f172a', '#1e293b'] },
+                { title: '移動と行政手続き', subtitle: '地図、交通、決済、車関連サービス。用事のある一日に', section: '移動しよう', hero: ['traffic-12123', 'didi'], groups: [['travel', 'ルート計画', '移動'], ['service', '行政サービス', '行政'], ['pay', '決済とショッピング', '決済']], colors: ['#1e3c72', '#2a5298', '#1e63b6', '#0b2d5c'] },
+                { title: 'ショッピングとひらめき', subtitle: '価格比較から中古品、アイデアから注文まで', section: 'より良い買い物', hero: ['taobao', 'jd'], groups: [['shopping', '総合ショッピング', 'ショッピング'], ['life', '地域サービス', '暮らし'], ['discover', '興味コミュニティ', '発見']], colors: ['#3a1c71', '#d76d77', '#ff5000', '#7f1d1d'] },
+                { title: 'ライトゲームタイム', subtitle: '大型クライアント不要ですぐ遊べる Web ゲーム', section: '今すぐプレイ', hero: ['solitaire', 'snake-classic'], groups: [['games', 'カジュアルゲーム', 'ゲーム'], ['video', 'ゲームコンテンツ', '動画'], ['tools', 'プレイヤーツール', 'ツール']], colors: ['#134e5e', '#71b280', '#236b4f', '#064e3b'] },
+                { title: 'ネイティブ厳選', subtitle: 'カメラ、フォト、メディア。標準搭載でも自由に削除可能', section: 'ネイティブ基本', hero: ['camera', 'photos'], groups: [['native', 'ネイティブアプリ', 'ネイティブ'], ['media', 'メディア体験', 'メディア'], ['tools', '共通ツール', 'ツール']], colors: ['#0f0c29', '#302b63', '#6750a4', '#0f172a'] },
+                { title: '毎日少しの新鮮さ', subtitle: '今日試す価値のあるアプリをミックスして紹介', section: 'フレッシュローテーション', hero: ['kimi', 'whiteboard'], groups: [['fresh', '試す価値', '新着'], ['focus', '仕事と学習', '集中'], ['relax', 'リラックス', 'リラックス']], colors: ['#16222a', '#3a6073', '#111827', '#374151'] }
+            ];
+        }        return [
             { title: '今天值得打开的 App', subtitle: '从学习、创作到娱乐，这些应用让桌面更有生命力。', section: 'The Biggest Apps and Tools', hero: ['office', 'bilibili'], groups: [['essentials', '创意与效率'], ['focus', '学习进行时'], ['fresh', '放松一下']], colors: ['#08213f', '#061129', '#18816f', '#10281d'] },
             { title: '效率爆发日', subtitle: '把文档、计划、翻译和工具箱放在同一个节奏里。', section: 'Work Smarter', hero: ['shimo-office', 'todo'], groups: [['office', '文档协作'], ['tools', '效率工具'], ['ai', 'AI 助手']], colors: ['#1d2b64', '#0f1022', '#3f5efb', '#1a1f71'] },
             { title: '考试和备课专场', subtitle: '题库、组卷、驾考和知识检索，一次配齐。', section: 'Learning Picks', hero: ['zujuan', 'jiazhaoba'], groups: [['learn', '学习工具'], ['office', '备课办公'], ['news', '知识资讯']], colors: ['#093028', '#237a57', '#0f2027', '#2c5364'] },
@@ -1591,7 +1730,7 @@ const AppShop = {
             { title: '出行和政务', subtitle: '地图、交通、支付和交管服务，适合需要办事的今天。', section: 'Move Around', hero: ['traffic-12123', 'didi'], groups: [['travel', '路线规划'], ['service', '政务生活'], ['pay', '支付购物']], colors: ['#1e3c72', '#2a5298', '#1e63b6', '#0b2d5c'] },
             { title: '购物和灵感', subtitle: '从比价到二手交易，从灵感发现到下单。', section: 'Shop Better', hero: ['taobao', 'jd'], groups: [['shopping', '综合购物'], ['life', '本地服务'], ['discover', '兴趣社区']], colors: ['#3a1c71', '#d76d77', '#ff5000', '#7f1d1d'] },
             { title: '轻松游戏时间', subtitle: '不用安装大型客户端，打开就能玩的网页游戏。', section: 'Play Now', hero: ['solitaire', 'snake-classic'], groups: [['games', '休闲游戏'], ['video', '游戏内容'], ['tools', '玩家工具']], colors: ['#134e5e', '#71b280', '#236b4f', '#064e3b'] },
-            { title: '系统原生精选', subtitle: '相机、照片、多媒体，默认预装也能自由卸载。', section: 'Native Essentials', hero: ['camera', 'photos'], groups: [['native', '系统原生'], ['media', '媒体体验'], ['tools', '常用工具']], colors: ['#0f0c29', '#302b63', '#0078d4', '#0f172a'] },
+            { title: '系统原生精选', subtitle: '相机、照片、多媒体，默认预装也能自由卸载。', section: 'Native Essentials', hero: ['camera', 'photos'], groups: [['native', '系统原生'], ['media', '媒体体验'], ['tools', '常用工具']], colors: ['#0f0c29', '#302b63', '#6750a4', '#0f172a'] },
             { title: '每天一点新鲜感', subtitle: '混合推荐今天最适合探索的应用。', section: 'Fresh Rotation', hero: ['kimi', 'whiteboard'], groups: [['fresh', '值得尝试'], ['focus', '工作学习'], ['relax', '娱乐放松']], colors: ['#16222a', '#3a6073', '#111827', '#374151'] }
         ];
     },
@@ -1673,7 +1812,7 @@ const AppShop = {
         const groups = template.groups.map((group, groupIndex) => {
             const apps = this.pickApps(groupPicks[group[0]] || [], index * 7 + groupIndex * 9, 4, used);
             used.push(...apps.map(app => app.id));
-            return { id: group[0], title: group[1], apps };
+            return { id: group[0], title: group[1], kicker: group[2] || group[0], apps };
         });
         return { ...template, index, storyIntros, heroApps, groups };
     },
@@ -1707,10 +1846,52 @@ const AppShop = {
         `;
     },
 
+    deviceType() {
+        return 'desktop';
+    },
+
+    deviceSupportsApp(app) {
+        const value = app && app.supportedDevices;
+        if (!value) return true;
+        if (value === 'all') return true;
+        if (Array.isArray(value)) return value.includes(this.deviceType());
+        return value === this.deviceType();
+    },
+
+    deviceSupportLabel(app) {
+        const value = app && app.supportedDevices;
+        if (Array.isArray(value)) {
+            const hasPhone = value.includes('phone');
+            const hasDesktop = value.includes('desktop');
+            if (hasPhone && hasDesktop) return '全部端';
+            if (hasPhone) return '手机端';
+            if (hasDesktop) return '电脑端';
+            return '全部端';
+        }
+        if (value === 'phone') return '手机端';
+        if (value === 'desktop') return '电脑端';
+        return '全部端';
+    },
+
+    deviceBlockedLabel(app) {
+        return '此应用在电脑版无法下载';
+    },
+
+    renderActionButton(app) {
+        const installed = this.isInstalled(app.id) || app.isSystem === true;
+        if (!this.deviceSupportsApp(app)) {
+            return `<button class="fluent-btn fluent-btn-medium appshop-app-install appshop-action-btn appshop-device-blocked" disabled data-install-app-id="${app.id}" type="button">${this.deviceBlockedLabel(app)}</button>`;
+        }
+        return `<button class="fluent-btn fluent-btn-medium appshop-app-install appshop-action-btn ${installed ? 'installed' : ''}" data-install-app-id="${app.id}" type="button">${this.getActionLabel(app)}</button>`;
+    },
     getActionLabel(app) {
-        return (this.isInstalled(app.id) || app.isSystem === true)
-            ? t('appshop.open')
-            : t('appshop.get');
+        const installed = this.isInstalled(app.id) || app.isSystem === true;
+        if (installed) return t('appshop.open');
+        if (this.isManualDownloadApp(app)) {
+            const en = typeof I18n !== 'undefined' && I18n.currentLang === 'en';
+            return en ? 'Manual download' : '手动下载';
+        }
+        return t('appshop.get');
     },
 
     renderActionButton(app) {
@@ -1724,8 +1905,8 @@ const AppShop = {
                 <img class="appshop-list-icon" src="${this.getIconPath(app.icon)}" alt="">
                 <div class="appshop-list-text">
                     <div class="appshop-list-name">${app.name}</div>
-                    <div class="appshop-list-desc">${app.developer}</div>
-                    <div class="appshop-list-meta">${app.rating} · ${app.downloads}</div>
+                    <button type="button" class="appshop-list-desc appshop-list-developer" data-developer="${this.escapeAttr(app.developer)}">${app.developer}</button>
+                    <div class="appshop-list-meta"><span class="appshop-app-devices">${this.deviceSupportLabel(app)}</span> · ${app.rating} · ${app.downloads}</div>
                 </div>
                 ${this.renderActionButton(app)}
             </div>
@@ -1741,13 +1922,14 @@ const AppShop = {
                 </div>
                 <div class="appshop-app-info">
                     <h4 class="appshop-app-name">${app.name}</h4>
-                    <p class="appshop-app-developer">${app.developer}</p>
+                    <button type="button" class="appshop-app-developer" data-developer="${this.escapeAttr(app.developer)}">${app.developer}</button>
                     <div class="appshop-app-meta">
                         <span class="appshop-app-rating">
                             <img src="Theme/Icon/Symbol_icon/stroke/Star.svg" alt="">
                             ${app.rating}
                         </span>
                         <span class="appshop-app-downloads">${app.downloads}</span>
+                        <span class="appshop-app-devices">${this.deviceSupportLabel(app)}</span>
                     </div>
                 </div>
                 <button class="fluent-btn fluent-btn-medium appshop-app-install ${installed ? 'installed' : ''}" data-install-app-id="${app.id}" type="button">${this.getActionLabel(app)}</button>
@@ -1774,11 +1956,29 @@ const AppShop = {
         `;
     },
 
+    /* 首页固定板块：需要用户自行到官网下载安装的第三方应用 */
+    renderManualDownloadApps() {
+        const apps = this.apps.filter(app => this.isManualDownloadApp(app));
+        if (!apps.length) return '';
+        const en = typeof I18n !== 'undefined' && I18n.currentLang === 'en';
+        return `
+            <h2 class="appshop-section-title">${en ? 'Manual download apps' : '需要手动下载的应用'}</h2>
+            <section class="appshop-editorial-grid">
+                <div class="appshop-editorial-panel">
+                    <span class="appshop-editorial-kicker">${en ? 'DOWNLOAD YOURSELF' : '手动安装'}</span>
+                    <h3 class="appshop-editorial-title">${en ? 'Installed by you, not bundled with RynoOS' : '由你自己下载安装，系统不内置'}</h3>
+                    <p style="font-size:12.5px;line-height:1.8;opacity:.78;margin:0 0 14px">${en ? 'Click “Manual download” to open the official download page, then confirm here to add the launcher to Start and the desktop.' : '点击「手动下载」前往官网获取安装程序，完成后回来确认，即可把入口加入开始菜单与桌面。'}</p>
+                    ${apps.map(app => this.renderAppListRow(app)).join('')}
+                </div>
+            </section>`;
+    },
+
     renderFeaturedPage() {
         const feature = this.getTodayFeature();
         return `
             <h1 class="appshop-page-title">${t('appshop.featured')}</h1>
             <p class="appshop-page-subtitle">${feature.subtitle}</p>
+            ${this.renderManualDownloadApps()}
             <section class="appshop-today-grid">
                 ${this.renderStoryCard(feature, feature.heroApps[0], 0)}
                 ${this.renderStoryCard(feature, feature.heroApps[1], 1, true)}
@@ -1787,7 +1987,7 @@ const AppShop = {
             <section class="appshop-editorial-grid">
                 ${feature.groups.map(group => `
                     <div class="appshop-editorial-panel">
-                        <span class="appshop-editorial-kicker">${group.id}</span>
+                        <span class="appshop-editorial-kicker">${group.kicker || group.id}</span>
                         <h3 class="appshop-editorial-title">${group.title}</h3>
                         ${group.apps.map(app => this.renderAppListRow(app)).join('')}
                     </div>
@@ -1942,6 +2142,30 @@ const AppShop = {
         `;
     },
 
+    renderDeveloperPage() {
+        const dev = String(this.activeDeveloper || '');
+        const devApps = this.apps.filter(app => String(app.developer || '') === dev);
+        const count = devApps.length;
+        return `
+            <h1 class="appshop-page-title">${t('appshop.developer-more')}</h1>
+            <p class="appshop-page-subtitle">${t('appshop.developer-subtitle', { name: dev, count: String(count) })}</p>
+            <section class="appshop-apps">
+                <div class="appshop-apps-grid clean">
+                    ${devApps.map(app => this.renderAppListRow(app)).join('')}
+                </div>
+                ${count === 0 ? `<div class="appshop-empty"><img src="Theme/Icon/Symbol_icon/stroke/Search.svg" alt=""><p>${t('appshop.no-result')}</p></div>` : ''}
+            </section>
+        `;
+    },
+
+    escapeAttr(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    },
+
     init(windowId) {
         this.windowId = windowId;
         this.container = document.getElementById(`${windowId}-content`);
@@ -1995,7 +2219,8 @@ const AppShop = {
             featured: () => this.renderFeaturedPage(),
             search: () => this.renderSearchPage(),
             all: () => this.renderAllAppsPage(),
-            purchased: () => this.renderPurchasedPage()
+            purchased: () => this.renderPurchasedPage(),
+            developer: () => this.renderDeveloperPage()
         };
         if (this.frame && typeof this.frame.destroy === 'function') {
             this.frame.destroy();
@@ -2180,6 +2405,13 @@ const AppShop = {
             });
         });
 
+        this.container.querySelectorAll('[data-developer]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.showDeveloper(btn.dataset.developer);
+            });
+        });
+
         this.container.querySelectorAll('[data-app-id]').forEach(row => {
             row.addEventListener('click', (e) => {
                 if (e.target.closest('[data-install-app-id]')) return;
@@ -2196,9 +2428,43 @@ const AppShop = {
         this.render({ preserveScroll: true });
     },
 
+    showDeveloper(developer) {
+        this.activeDeveloper = String(developer || '');
+        this.activePage = 'developer';
+        this.searchQuery = '';
+        this.currentCategory = 'all';
+        this.isSearchActive = false;
+        this.render();
+    },
+
     installApp(appId) {
         const app = this.apps.find(a => a.id === appId);
         if (!app) return;
+
+        // 儿童模式：下载新应用需家长在场 + 输入家长密码
+        if (typeof ChildMode !== 'undefined' && ChildMode.isEnabled && ChildMode.isEnabled()) {
+            const cfg = ChildMode.getConfig ? ChildMode.getConfig() : null;
+            const requireApproval = !cfg || cfg.requireDownloadApproval !== false;
+            if (requireApproval && !(app.isSystem === true) && !this.isInstalled(appId)) {
+                const proceed = () => {
+                    // 家长授权通过后继续安装
+                    this._startInstall(app);
+                };
+                if (typeof ChildMode.requestParentApproval === 'function') {
+                    ChildMode.requestParentApproval({
+                        title: t('settings.child.app-approval-title'),
+                        message: t('settings.child.app-approval-message')
+                    }).then((ok) => { if (ok) proceed(); });
+                    return;
+                }
+            }
+        }
+
+        // 当前设备不支持该 App 时禁止下载
+        if (!this.deviceSupportsApp(app)) {
+            if (typeof this.toast === "function") this.toast(this.deviceBlockedLabel(app), "warning");
+            return;
+        }
 
         // 系统应用直接打开
         if (app.isSystem) {
@@ -2211,7 +2477,76 @@ const AppShop = {
             this.openApp(app);
             return;
         }
-        
+
+        this._startInstall(app);
+    },
+
+    /* 安装入口：需要手动下载的应用先展示官方下载指引，其余走常规安装 */
+    _startInstall(app) {
+        if (this.isManualDownloadApp(app)) {
+            this.showManualDownload(app);
+            return;
+        }
+        this._continueInstall(app);
+    },
+
+    showManualDownload(app) {
+        const dialog = globalThis.TurboWarpDownload;
+        if (!dialog || typeof dialog.open !== 'function') {
+            this._continueInstall(app);
+            return;
+        }
+        dialog.open(app, () => this._completeManualInstall(app));
+    },
+
+    /* 用户确认「我已下载并安装」后，才把应用写入本地记录 */
+    _completeManualInstall(app) {
+        if (this.isInstalled(app.id)) return;
+        if (!this.ensureAppRegistered(app)) {
+            FluentUI.Toast({
+                title: t('appshop.install-fail'),
+                message: t('appshop.load-fail', { name: app.name }),
+                type: 'error',
+                duration: 4000
+            });
+            return;
+        }
+
+        const installedApps = this.getInstalledApps();
+        installedApps.push(this.createInstalledRecord(app));
+        this.saveInstalledApps(installedApps);
+
+        try {
+            const pinned = Array.isArray(State.settings?.pinnedApps) ? State.settings.pinnedApps.slice() : [];
+            State.updateSettings({
+                installedApps: installedApps.map(a => a.id),
+                pinnedApps: [...new Set([...pinned, app.id])]
+            });
+        } catch (_) { }
+
+        this.addDesktopApp(app);
+        try {
+            if (typeof Desktop !== 'undefined' && typeof Desktop.addAppShortcut === 'function') {
+                Desktop.addAppShortcut(app.id, { silent: true });
+            }
+        } catch (_) { }
+
+        if (typeof StartMenu !== 'undefined' && StartMenu.renderApps) StartMenu.renderApps();
+        if (typeof WinShell !== 'undefined' && WinShell.renderApps) WinShell.renderApps();
+
+        FluentUI.Toast({
+            title: t('appshop.install-success'),
+            message: t('appshop.added-to-start', { name: app.name }),
+            type: 'success',
+            duration: 4000
+        });
+
+        this.updateAppsList(app.id);
+    },
+
+    // 执行安装（家长授权通过后调用）
+    _continueInstall(app) {
+        const appId = app.id;
         FluentUI.Toast({
             title: t('appshop.installing'),
             message: t('appshop.downloading', { name: app.name }),
@@ -2286,7 +2621,7 @@ const AppShop = {
             console.error('[AppShop] Failed to remove application data', error);
             FluentUI.Toast({
                 title: t('appshop.uninstall'),
-                message: I18n.currentLang === 'en' ? 'Application data could not be removed. Uninstall was cancelled.' : '无法彻底删除应用数据，已取消卸载。',
+                message: I18n.currentLang === 'en' ? 'Application data could not be removed. Uninstall was cancelled.' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('无法彻底删除应用数据，已取消卸载。') : '无法彻底删除应用数据，已取消卸载。'),
                 type: 'error'
             });
             return false;
@@ -2305,6 +2640,17 @@ const AppShop = {
 
         // 从 Desktop.apps 移除
         this.removeDesktopApp(appId);
+
+        // 手动下载的第三方应用：同时清掉桌面快捷方式，避免残留无效图标
+        if (this.isManualDownloadApp(app)) {
+            try {
+                const desktopNode = State.findNode('desktop');
+                if (desktopNode && Array.isArray(desktopNode.children)) {
+                    desktopNode.children = desktopNode.children.filter(c => !(c.type === 'app' && c.appId === appId));
+                    State.updateFS(State.fs);
+                }
+            } catch (_) { }
+        }
 
         // 从 PWALoader 注销
         if (!developerApp && !this.isNativeApp(app) && typeof PWALoader !== 'undefined') {
@@ -2427,7 +2773,7 @@ const AppShop = {
         const title = storyIndex === 0 ? feature.title : t('appshop.special-feature-title', { name: app.name });
         const intro = this.getStoryDetailIntro(feature, app, storyIndex);
         const category = this.getCategories().find(item => item.id === app.category)?.name || app.category;
-        const aboutLabel = this.getCurrentLanguage() === 'en' ? 'About this app' : '关于此 App';
+        const aboutLabel = { en: 'About this app', th: 'เกี่ยวกับแอปนี้', ja: 'このアプリについて' }[this.getCurrentLanguage()] || '关于此 App';
         const sourceRect = sourceCard?.isConnected ? sourceCard.getBoundingClientRect() : null;
         const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -2710,10 +3056,12 @@ const AppShop = {
         
         const installed = this.isInstalled(appId);
         const isSystem = app.isSystem === true;
-        const themeColor = app.themeColor || '#0078d4';
+        const themeColor = app.themeColor || '#6750a4';
         const btnAction = (isSystem || installed) ? 'open' : 'install';
-        const btnText = this.getActionLabel(app);
-        const btnClass = (isSystem || installed) ? 'installed' : '';
+        const deviceSupported = this.deviceSupportsApp(app);
+        const btnText = deviceSupported ? this.getActionLabel(app) : this.deviceBlockedLabel(app);
+        const btnClass = deviceSupported ? ((isSystem || installed) ? 'installed' : '') : 'appshop-device-blocked';
+        const btnDisabled = deviceSupported ? '' : 'disabled';
         const isExternal = this.isExternalApp(app);
 
         const overlay = document.createElement('div');
@@ -2736,9 +3084,9 @@ const AppShop = {
                         <img src="Theme/Icon/App_icon/${app.icon}" alt="" class="appshop-detail-small-icon">
                         <div class="appshop-detail-app-info">
                             <h3>${app.name}</h3>
-                            <span>${app.developer}</span>
+                            <button type="button" class="appshop-detail-developer" data-developer="${this.escapeAttr(app.developer)}">${app.developer}</button>
                         </div>
-                        <button class="fluent-btn fluent-btn-medium appshop-detail-btn ${btnClass}" data-action="${btnAction}">
+                        <button class="fluent-btn fluent-btn-medium appshop-detail-btn ${btnClass}" data-action="${btnAction}" ${btnDisabled}>
                             ${btnText}
                         </button>
                     </div>
@@ -2758,6 +3106,10 @@ const AppShop = {
                         <div class="appshop-detail-meta-item">
                             <span class="meta-value">${categories.find(c => c.id === app.category)?.name || app.category}</span>
                             <span class="meta-label">${t('appshop.category')}</span>
+                        </div>
+                        <div class="appshop-detail-meta-item">
+                            <span class="meta-value">${this.deviceSupportLabel(app)}</span>
+                            <span class="meta-label">${t('appshop.devices')}</span>
                         </div>
                         ${isExternal ? `
                         <div class="appshop-detail-meta-item">
@@ -2790,6 +3142,12 @@ const AppShop = {
             }, 300);
         };
         
+        overlay.querySelector('.appshop-detail-developer')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeModal();
+            this.showDeveloper(app.developer);
+        });
+
         overlay.querySelector('.appshop-detail-close').addEventListener('click', closeModal);
         overlay.addEventListener('click', (e) => {
             if (e.target === overlay) closeModal();

@@ -88,6 +88,9 @@ const BrowserApp = {
                             <button class="browser-tool-btn" id="browser-bookmark" title="${t('browser.bookmark')}" aria-pressed="false">
                                 <img src="Theme/Icon/Symbol_icon/stroke/Star.svg" alt="${t('browser.bookmark')}">
                             </button>
+                            <button class="browser-tool-btn" id="browser-history" title="历史记录">
+                                <img src="Theme/Icon/Symbol_icon/stroke/Clock.svg" alt="历史记录">
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -108,11 +111,13 @@ const BrowserApp = {
         const homeBtn = this.container.querySelector('#browser-home');
         const addressBar = this.container.querySelector('#browser-address');
         const bookmarkBtn = this.container.querySelector('#browser-bookmark');
+        const historyBtn = this.container.querySelector('#browser-history');
 
         backBtn?.addEventListener('click', () => this.goBack());
         forwardBtn?.addEventListener('click', () => this.goForward());
         refreshBtn?.addEventListener('click', () => this.refresh());
         homeBtn?.addEventListener('click', () => this.goHome());
+        historyBtn?.addEventListener('click', () => this.showHistoryPage());
 
         addressBar?.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') {
@@ -353,6 +358,109 @@ const BrowserApp = {
         this.renderContent();
         this.updateNavButtons();
         this.updateAddressBar();
+
+        // 记录浏览历史（本地存储）
+        if (window.BrowserHistory) {
+            BrowserHistory.record(url, tab.title);
+        }
+    },
+
+    /**
+     * 历史记录页面（本地）
+     * - 按天分组列出浏览记录
+     * - 支持清除全部、清除单项
+     * - 支持"不保存历史记录"开关
+     */
+    showHistoryPage() {
+        const tab = this.getActiveTab();
+        if (!tab) return;
+        this.stopStartPageClock();
+
+        tab.url = 'about:history';
+        tab.title = '历史记录';
+
+        const contentContainer = this.container.querySelector('#browser-content');
+        const enabled = window.BrowserHistory ? BrowserHistory.isEnabled() : true;
+        const groups = window.BrowserHistory ? BrowserHistory.grouped() : [];
+
+        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+        let groupsHtml = '';
+        for (const group of groups) {
+            const dateStr = group.date;
+            const itemsHtml = group.items.map((item, idx) => {
+                const t = new Date(item.time);
+                const timeStr = t.getHours().toString().padStart(2, '0') + ':' + t.getMinutes().toString().padStart(2, '0');
+                return `
+                    <div class="history-item" data-url="${esc(item.url)}">
+                        <div class="history-item-time">${timeStr}</div>
+                        <div class="history-item-title">${esc(item.title || item.url)}</div>
+                        <div class="history-item-url">${esc(item.url)}</div>
+                        <button class="history-item-del" title="删除此项" data-idx="${idx}">×</button>
+                    </div>`;
+            }).join('');
+            groupsHtml += `
+                <div class="history-group">
+                    <div class="history-group-date">${dateStr}</div>
+                    ${itemsHtml}
+                </div>`;
+        }
+        if (!groupsHtml) {
+            groupsHtml = `<div class="history-empty">暂无浏览记录</div>`;
+        }
+
+        contentContainer.innerHTML = `
+            <div class="browser-history-page">
+                <div class="history-header">
+                    <span class="history-title">历史记录</span>
+                    <div class="history-actions">
+                        <label class="history-toggle">
+                            <input type="checkbox" id="history-enabled" ${!enabled ? 'checked' : ''}>
+                            <span>不保存历史记录</span>
+                        </label>
+                        <button class="history-clear-all" id="history-clear-all">清除全部记录</button>
+                    </div>
+                </div>
+                <div class="history-list">
+                    ${groupsHtml}
+                </div>
+            </div>
+        `;
+
+        // 事件绑定
+        const toggle = contentContainer.querySelector('#history-enabled');
+        if (toggle) {
+            toggle.addEventListener('change', () => {
+                if (window.BrowserHistory) BrowserHistory.setEnabled(!toggle.checked);
+            });
+        }
+        const clearBtn = contentContainer.querySelector('#history-clear-all');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                if (window.BrowserHistory) BrowserHistory.clearAll();
+                this.showHistoryPage();
+            });
+        }
+        const delBtns = contentContainer.querySelectorAll('.history-item-del');
+        delBtns.forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idx = Number(btn.dataset.idx);
+                if (window.BrowserHistory) BrowserHistory.removeOne(idx);
+                this.showHistoryPage();
+            });
+        });
+        const items = contentContainer.querySelectorAll('.history-item');
+        items.forEach((item) => {
+            item.addEventListener('click', () => {
+                const url = item.dataset.url;
+                if (url) this.navigate(url);
+            });
+        });
+
+        this.renderTabs();
+        this.updateAddressBar();
+        this.updateNavButtons();
     },
 
     showStartPage() {
@@ -571,6 +679,11 @@ const BrowserApp = {
             return;
         }
 
+        if (tab.url === 'about:history') {
+            this.showHistoryPage();
+            return;
+        }
+
         this.stopStartPageClock();
 
         const iframe = document.createElement('iframe');
@@ -603,6 +716,7 @@ const BrowserApp = {
         this.renderContent();
         this.updateNavButtons();
         this.updateAddressBar();
+        if (window.BrowserHistory) BrowserHistory.record(tab.url, tab.title);
     },
 
     goForward() {
@@ -615,6 +729,7 @@ const BrowserApp = {
         this.renderContent();
         this.updateNavButtons();
         this.updateAddressBar();
+        if (window.BrowserHistory) BrowserHistory.record(tab.url, tab.title);
     },
 
     refresh() {
@@ -1045,8 +1160,8 @@ const BrowserApp = {
             }
 
             .add-favorite-site .shortcut-icon {
-                border: 1px dashed rgba(var(--accent-rgb, 0, 120, 212), 0.46);
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.08);
+                border: 1px dashed rgba(var(--accent-rgb, 103, 80, 164), 0.46);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.08);
             }
 
             .add-favorite-site .shortcut-icon img {
@@ -1144,6 +1259,143 @@ const BrowserApp = {
                 .browser-tools {
                     margin-left: auto;
                 }
+            }
+
+            /* 历史记录页面 */
+            .browser-history-page {
+                flex: 1;
+                overflow-y: auto;
+                padding: 20px 28px 40px;
+                background: var(--bg-primary);
+                color: var(--text-primary);
+            }
+
+            .history-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                margin-bottom: 16px;
+                flex-wrap: wrap;
+            }
+
+            .history-title {
+                font-size: 22px;
+                font-weight: 700;
+            }
+
+            .history-actions {
+                display: flex;
+                align-items: center;
+                gap: 16px;
+            }
+
+            .history-toggle {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                cursor: pointer;
+                color: var(--text-secondary);
+                user-select: none;
+            }
+
+            .history-toggle input[type="checkbox"] {
+                width: 16px;
+                height: 16px;
+                accent-color: var(--accent);
+                cursor: pointer;
+            }
+
+            .history-clear-all {
+                border: none;
+                border-radius: 8px;
+                padding: 8px 14px;
+                font-size: 13px;
+                cursor: pointer;
+                background: var(--accent);
+                color: #fff;
+                font-weight: 500;
+            }
+
+            .history-clear-all:hover {
+                filter: brightness(1.08);
+            }
+
+            .history-list {
+                display: flex;
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .history-group-date {
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--text-secondary);
+                padding-bottom: 8px;
+                border-bottom: 1px solid var(--border-color);
+                margin-bottom: 8px;
+            }
+
+            .history-item {
+                display: grid;
+                grid-template-columns: 60px 1fr 1.2fr 28px;
+                align-items: center;
+                gap: 12px;
+                padding: 8px 10px;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+
+            .history-item:hover {
+                background: var(--bg-hover, rgba(0, 0, 0, 0.04));
+            }
+
+            .history-item-time {
+                font-size: 12px;
+                color: var(--text-tertiary);
+            }
+
+            .history-item-title {
+                font-size: 14px;
+                font-weight: 500;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .history-item-url {
+                font-size: 12px;
+                color: var(--text-secondary);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .history-item-del {
+                border: none;
+                background: transparent;
+                color: var(--text-secondary);
+                font-size: 16px;
+                cursor: pointer;
+                border-radius: 6px;
+                width: 24px;
+                height: 24px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .history-item-del:hover {
+                background: var(--danger, rgba(255, 0, 0, 0.1));
+                color: #c42b1c;
+            }
+
+            .history-empty {
+                text-align: center;
+                color: var(--text-secondary);
+                padding: 48px 0;
+                font-size: 14px;
             }
         `;
         document.head.appendChild(style);

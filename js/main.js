@@ -173,7 +173,7 @@ function scheduleAutoEnterFullscreen() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('%c NyouOS ', 'background: #0078d4; color: white; font-size: 16px; padding: 4px 8px; border-radius: 4px;');
+    console.log('%c RynoOS ', 'background: #6750a4; color: white; font-size: 16px; padding: 4px 8px; border-radius: 4px;');
     console.log('正在启动系统...');
 
     // 初始化存储
@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 初始化状态
     State.init();
-    
+
     // 初始化多语言
     I18n.init();
 
@@ -221,7 +221,15 @@ function yieldUntilAfterPaint() {
             setTimeout(resolve, 0);
             return;
         }
-        requestAnimationFrame(() => setTimeout(resolve, 0));
+        let settled = false;
+        const done = () => {
+            if (settled) return;
+            settled = true;
+            resolve();
+        };
+        // 后台/隐藏标签页不会触发 requestAnimationFrame，超时兜底防止启动流程卡死
+        requestAnimationFrame(() => setTimeout(done, 0));
+        setTimeout(done, 400);
     });
 }
 
@@ -258,14 +266,23 @@ async function initModulesAfterBootPaint() {
             if (typeof Widgets !== 'undefined') Widgets.init();
         }],
         ['Fingo', () => Fingo.init()],
+        ['DaolaCustomQA', () => {
+            // 预加载用户自定义问答库 Daola/Ai.txt（非阻塞，失败静默降级）。
+            if (typeof DaolaCustomQA !== 'undefined' && typeof DaolaCustomQA.load === 'function') {
+                DaolaCustomQA.load();
+            }
+        }],
         ['GlobalShortcuts', () => initGlobalShortcuts()],
         ['GlobalFileDragOverlay', () => initGlobalFileDragOverlay()],
-        ['FingoTaskbarButton', () => {
-            const fingoBtn = document.getElementById('fingo-btn');
-            if (fingoBtn) {
-                fingoBtn.addEventListener('click', (event) => {
+        ['DaolaTaskbarButton', () => {
+            // Daola AI 已改为内置 App：按钮/快捷键统一打开应用窗口，不再弹出旧的浮层面板。
+            const daolaBtn = document.getElementById('fingo-btn');
+            if (daolaBtn) {
+                daolaBtn.addEventListener('click', (event) => {
                     event.stopPropagation();
-                    Fingo.toggle();
+                    if (typeof WindowManager !== 'undefined' && typeof WindowManager.openApp === 'function') {
+                        WindowManager.openApp('daola');
+                    }
                 });
             }
         }]
@@ -711,6 +728,17 @@ function initGlobalShortcuts() {
     if (window.__fluentGlobalShortcutsBound) return;
     window.__fluentGlobalShortcutsBound = true;
 
+    // Alt+Shift+C：进入/退出 RynoOS for Car（BETA）
+    document.addEventListener('keydown', (e) => {
+        if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey
+            && String(e.key || '').toLowerCase() === 'c') {
+            if (typeof CarMode !== 'undefined' && CarMode.isEnabled()) {
+                CarMode.toggle();
+                e.preventDefault();
+            }
+        }
+    });
+
     document.addEventListener('keydown', (e) => {
         if (!e.altKey || e.ctrlKey || e.metaKey) return;
         if (e.key === 'Alt') return;
@@ -725,8 +753,9 @@ function initGlobalShortcuts() {
         let handled = false;
         switch (key) {
             case 'f':
-                if (typeof Fingo !== 'undefined' && typeof Fingo.toggle === 'function') {
-                    Fingo.toggle();
+                // Alt+F 打开 Daola AI 应用窗口（不再是浮层面板）
+                if (typeof WindowManager !== 'undefined' && typeof WindowManager.openApp === 'function') {
+                    WindowManager.openApp('daola');
                     handled = true;
                 }
                 break;
@@ -801,6 +830,26 @@ function syncViewBodyClasses(newView) {
 function handleViewChange({ oldView, newView }) {
     console.log(`视图切换: ${oldView} → ${newView}`);
     syncViewBodyClasses(newView);
+
+    // 跨年彩蛋：2026→2027 跨年前 10 小时起，进入桌面弹倒计时/庆祝弹窗
+    if (newView === 'desktop' && oldView !== 'desktop'
+        && typeof NewYearEaster !== 'undefined' && typeof NewYearEaster.onEnterDesktop === 'function') {
+        try { NewYearEaster.onEnterDesktop(); } catch (_) {}
+    }
+
+    // 老用户（OOBE 未询问过本地记忆）进入桌面时显示可见开关询问
+    if (newView === 'desktop' && oldView !== 'desktop'
+        && typeof DaolaMemory !== 'undefined' && DaolaMemory.needsConsent()) {
+        setTimeout(() => {
+            try { if (DaolaMemory.needsConsent()) DaolaMemory.promptConsent(); } catch (_) {}
+        }, 900);
+    }
+
+    // RynoOS for Car：只要车机端开关处于打开状态，每次进入桌面都自动进入车机端
+    if (newView === 'desktop' && oldView !== 'desktop'
+        && typeof CarMode !== 'undefined' && CarMode.isEnabled() && CarMode.isLanguageSupported()) {
+        setTimeout(() => { if (typeof CarMode !== 'undefined' && !CarMode.overlay) CarMode.enter(); }, 420);
+    }
 
     // 特殊处理：锁屏 → 登录的动画
     if (oldView === 'lock' && newView === 'login') {
@@ -902,12 +951,48 @@ function handlePowerAction({ action }) {
             overlay.classList.add('hidden');
             overlay.classList.remove('phase-blur', 'phase-card', 'fade-out');
             if (action === 'shutdown') {
-                window.close();
-                document.body.innerHTML = '';
-                document.body.style.background = '#000';
+                // 不清空 DOM：显示「已关机」画面并提供开机入口，避免永久黑屏无法回到系统
+                showShutdownScreen();
             }
         }, 700);
     }, durations[action]);
+}
+
+/**
+ * 关机画面：保留 DOM，提供「开机」入口，避免 window.close()/清空 body 造成永久黑屏。
+ */
+function showShutdownScreen() {
+    const old = document.getElementById('shutdown-screen');
+    if (old) old.remove();
+
+    const scr = document.createElement('div');
+    scr.id = 'shutdown-screen';
+    scr.innerHTML = `
+        <div class="shutdown-center">
+            <img src="Theme/Icon/rynoos_logo.svg" alt="RynoOS" class="shutdown-logo">
+            <div class="shutdown-title">RynoOS 已关机</div>
+            <div class="shutdown-sub">设备已安全关闭</div>
+            <button type="button" id="shutdown-power-on" class="shutdown-power-btn">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M12 3 V12"/><path d="M6.5 7 a8 8 0 1 0 11 0"/>
+                </svg>
+                <span>开机</span>
+            </button>
+        </div>`;
+    document.body.appendChild(scr);
+
+    const btn = scr.querySelector('#shutdown-power-on');
+    if (btn) {
+        btn.addEventListener('click', () => {
+            scr.remove();
+            try { hideAllViews(); } catch (_) {}
+            if (typeof LockScreen !== 'undefined' && LockScreen.show) LockScreen.show();
+            if (typeof State !== 'undefined') {
+                State.updateSession({ isLoggedIn: false, loginAttempts: 0 });
+                State.view = 'lock';
+            }
+        });
+    }
 }
 
 function getLoginScreenCard() {
@@ -1841,6 +1926,12 @@ window.FluentOS = {
     closeAllWindows: () => {
         WindowManager.windows.forEach(w => WindowManager.closeWindow(w.id));
     },
+
+    // RynoOS for Car (BETA)
+    enterCarMode: () => (typeof CarMode !== 'undefined' && CarMode.enter()),
+    exitCarMode: () => (typeof CarMode !== 'undefined' && CarMode.exit()),
+    toggleCarMode: () => (typeof CarMode !== 'undefined' && CarMode.toggle()),
+    isCarModeEnabled: () => (typeof CarMode !== 'undefined' && CarMode.isEnabled()),
     
     // 系统控制
     restart: () => State.restart(),
@@ -1886,6 +1977,6 @@ window.FluentOS = {
 };
 
 // 欢迎消息
-console.log('%c欢迎使用 NyouOS！', 'color: #0078d4; font-size: 14px; font-weight: bold;');
+console.log('%c欢迎使用 RynoOS！', 'color: #6750a4; font-size: 14px; font-weight: bold;');
 console.log('💡 提示: 使用 FluentOS.debug 访问调试工具');
 console.log('📝 默认 PIN: 1234');

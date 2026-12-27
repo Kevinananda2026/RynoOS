@@ -5,11 +5,37 @@
 
 window.FluentPWACatalog = [
     {
+        /* TurboWarp 网页版编辑器：作为 RynoOS 内的标准 PWA 应用，
+           在 App Shop 正常安装，打开即用内置 webview 显示官网编辑器页面。
+           图标为 RynoOS 原创（CC0 1.0，可商用），未使用任何第三方 logo。 */
+        id: 'turbowarp',
+        name: 'TurboWarp',
+        category: 'tools',
+        icon: 'turbowarp.png',
+        developer: 'TurboWarp / Thomas Weber',
+        rating: 4.9,
+        downloads: '网页版',
+        featured: true,
+        banner: true,
+        appType: 'pwa',
+        isNative: false,
+        isPWA: true,
+        defaultInstalled: false,
+        width: 900,
+        height: 730,
+        minWidth: 660,
+        minHeight: 480,
+        themeColor: '#7b3fe4',
+        url: 'https://turbowarp.org/editor',
+        licenseName: 'GPL-3.0',
+        desc: '更快的 Scratch 3 图形化编程编辑器，带编译器、深色模式与丰富扩展。直接在 RynoOS 内置窗口中运行网页版编辑器，打开即用。'
+    },
+    {
         id: 'tips',
         name: '提示',
         category: 'tools',
         icon: 'tips.png',
-        developer: 'NyouOS',
+        developer: 'KevinAnanda',
         rating: 4.9,
         downloads: '预装',
         featured: true,
@@ -22,15 +48,15 @@ window.FluentPWACatalog = [
         height: 720,
         minWidth: 760,
         minHeight: 520,
-        themeColor: '#0078d4',
-        desc: '通过动画化的真实设置预览，快速了解 NyouOS 的个性化、账户与多任务操作。'
+        themeColor: '#6750a4',
+        desc: '通过动画化的真实设置预览，快速了解 RynoOS 的个性化、账户与多任务操作。'
     },
     {
         id: 'camera',
         name: '相机',
         category: 'tools',
         icon: 'camera.png',
-        developer: 'NyouOS',
+        developer: 'KevinAnanda',
         rating: 4.7,
         downloads: '预装',
         featured: true,
@@ -44,14 +70,14 @@ window.FluentPWACatalog = [
         minWidth: 760,
         minHeight: 520,
         themeColor: '#2563eb',
-        desc: 'NyouOS 原生相机应用，支持摄像头预览、拍照和下载照片。'
+        desc: 'RynoOS 原生相机应用，支持摄像头预览、拍照和下载照片。'
     },
     {
         id: 'photos',
         name: '照片',
         category: 'lifestyle',
         icon: 'photos.png',
-        developer: 'NyouOS',
+        developer: 'KevinAnanda',
         rating: 4.8,
         downloads: '预装',
         featured: true,
@@ -63,14 +89,14 @@ window.FluentPWACatalog = [
         width: 1000,
         height: 700,
         themeColor: '#0f6cbd',
-        desc: 'NyouOS 原生照片应用，可浏览和编辑图片，并使用 Bing 每日精选壁纸。'
+        desc: 'RynoOS 原生照片应用，可浏览和编辑图片，并使用 Bing 每日精选壁纸。'
     },
     {
         id: 'media',
         name: '多媒体',
         category: 'music',
         icon: 'media.png',
-        developer: 'NyouOS',
+        developer: 'KevinAnanda',
         rating: 4.8,
         downloads: '预装',
         featured: true,
@@ -83,8 +109,8 @@ window.FluentPWACatalog = [
         height: 640,
         minWidth: 640,
         minHeight: 360,
-        themeColor: '#0078d4',
-        desc: 'NyouOS 原生多媒体应用，可播放本地音乐和视频，支持文件与文件夹导入。'
+        themeColor: '#6750a4',
+        desc: 'RynoOS 原生多媒体应用，可播放本地音乐和视频，支持文件与文件夹导入。'
     },
     {
         id: 'office',
@@ -164,6 +190,19 @@ window.FluentPWACatalog = [
         url: 'https://chatgpt.com/',
         themeColor: '#10a37f',
         desc: 'OpenAI 的 AI 助手，可用于写作、编程、学习和创意探索。'
+    },
+    {
+        id: 'gemini',
+        name: 'Gemini',
+        category: 'ai',
+        icon: 'gemini.png',
+        developer: 'Google',
+        rating: 4.8,
+        downloads: '1000万+',
+        openMode: 'external',
+        url: 'https://gemini.google.com/',
+        themeColor: '#4285f4',
+        desc: 'Google 的 AI 助手，支持多模态对话、联网搜索与创意协作。'
     },
     {
         id: 'deepseek',
@@ -704,7 +743,7 @@ window.FluentPWACatalog = [
         rating: 4.5,
         downloads: '5000万+',
         url: 'https://www.bing.com/translator',
-        themeColor: '#0078d4',
+        themeColor: '#6750a4',
         desc: '微软在线翻译入口。'
     },
     {

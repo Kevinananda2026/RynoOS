@@ -102,7 +102,18 @@ const Widgets = {
 
         // 系统视图真正切换（如 Alt+L 锁屏）时，结束编辑会话
         State.on('viewChange', ({ newView }) => {
-            if (this.isOpen && newView !== 'desktop') {
+            if (newView === 'login' || newView === 'oobe' || newView === 'boot') {
+                // 登录/OOBE/开机视图下抽屉必须完全关闭，防止小组件面板残留遮挡界面
+                this.lockEditMode = false;
+                this._forceCloseDrawer();
+            } else if (newView === 'desktop') {
+                // 进入桌面时，若抽屉（含其背景层）仍处于打开状态，必须强制关闭，
+                // 否则抽屉会从屏幕下方残留一半在桌面上（豆包此前只关了面板、漏了背景）
+                if (this.isOpen || (this.drawer && this.drawer.classList.contains('open'))) {
+                    this.lockEditMode = false;
+                    this._forceCloseDrawer();
+                }
+            } else if (this.isOpen && newView !== 'desktop') {
                 // 视图已切换，锁屏不再由小组件编辑接管
                 this.lockEditMode = false;
                 this.done();
@@ -438,6 +449,9 @@ const Widgets = {
             </div>`;
         document.body.appendChild(wrap);
         this.drawer = wrap;
+        // 初始即彻底隐藏：避免未打开的抽屉图层停留在屏幕下方、把页面画布撑高
+        // （iPad 双指缩放/整页截图会露出深色底），open() 时再恢复显示
+        wrap.style.display = 'none';
 
         wrap.querySelector('#widgets-lock-btn').addEventListener('click', () => {
             if (this.lockEditMode) {
@@ -1528,6 +1542,9 @@ const Widgets = {
         this.isOpen = true;
         this.collapsed = false;
         clearTimeout(this._pageClearTimer);
+        clearTimeout(this._drawerHideTimer);
+        // 恢复显示（关闭态会用 display:none 彻底移出渲染树，防止把页面画布撑高）
+        if (this.drawer) this.drawer.style.display = '';
         if (this.collapsedBar) this.collapsedBar.classList.remove('show');
         this._minimizeOpenWindows();
         document.body.classList.add('widgets-edit-mode');
@@ -1545,6 +1562,27 @@ const Widgets = {
     },
 
     /** 「完成」：退出编辑、收起抽屉、恢复之前最小化的窗口 */
+    /** 强制关闭抽屉（无视 isOpen 状态），用于登录/OOBE/开机等必须无残留的场景 */
+    _forceCloseDrawer() {
+        clearTimeout(this._reopenTimer);
+        clearTimeout(this._pageClearTimer);
+        this.isOpen = false;
+        this.collapsed = false;
+        this.lockEditMode = false;
+        if (this._editorOverlay) this.closeWidgetEditor({ resumeDrawer: false });
+        if (this.drawer) {
+            this.drawer.classList.remove('open');
+            // 等滑出过渡结束后彻底 display:none，避免隐藏的抽屉图层把页面画布撑高，
+            // 导致 iPad 双指缩放/整页截图露出屏幕下方的深色底
+            clearTimeout(this._drawerHideTimer);
+            this._drawerHideTimer = setTimeout(() => {
+                if (!this.isOpen && this.drawer) this.drawer.style.display = 'none';
+            }, 360);
+        }
+        if (this.collapsedBar) this.collapsedBar.classList.remove('show');
+        document.body.classList.remove('widgets-edit-mode');
+    },
+
     done() {
         if (!this.isOpen) return;
         if (this._editorOverlay) this.closeWidgetEditor({ resumeDrawer: false });
@@ -1565,6 +1603,10 @@ const Widgets = {
             if (this.isOpen) return;
             const page = this.drawer.querySelector('.widgets-page');
             if (page) page.innerHTML = '';
+            // 滑出动画结束后彻底移出渲染树，防止隐藏图层把页面画布撑高
+            clearTimeout(this._drawerHideTimer);
+            this._drawerHideTimer = null;
+            if (this.drawer) this.drawer.style.display = 'none';
         }, 650);
         Promise.resolve(lockExit).finally(() => this._restoreMinimizedWindows());
     },

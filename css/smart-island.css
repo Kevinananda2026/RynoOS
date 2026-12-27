@@ -1,0 +1,348 @@
+/* ============================================================================
+ * RynoOS 灵动小岛 (Smart Island) — 多气泡 Live Activity 样式
+ * ----------------------------------------------------------------------------
+ * 顶部中央可同时并排多个独立黑色气泡，每个是一个 Live Activity：
+ *   idle        单个 58x30 黑胶囊（含摄像头点）
+ *   recording   黑圆圈 + 红色录制点
+ *   timer       胶囊 + 倒计时
+ *   media       封面 + 歌名 + 歌手 + 播放控件
+ *   通用        图标 / 数值 + 标题 + 副标题
+ * 点击任一气泡展开详情（绝对定位浮于气泡下方）。
+ * RynoOS 自研组件，未使用 Apple 商标、图标或素材。
+ * ========================================================================== */
+
+:root {
+  --si-idle-w: 58px;
+  --si-idle-h: 30px;
+  --si-camera-size: 6.5px;
+  --si-bubble-h: 32px;
+  --si-radius: 999px;
+  --si-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --si-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --si-fg: #f5f5f7;
+  --si-fg-dim: #a1a1a6;
+  --si-accent: #3cfdc1;
+  --si-red: #ff453a;
+}
+
+#smart-island {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  z-index: 9999;
+  color: var(--si-fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ---------------- idle 单胶囊 ---------------- */
+#smart-island.si-idle {
+  width: var(--si-idle-w);
+  height: var(--si-idle-h);
+  background: #000;
+  border-radius: var(--si-radius);
+}
+#smart-island.si-idle .si-content {
+  position: absolute;
+  inset: 0;
+}
+/* 摄像头点：仅 idle 显示 */
+#smart-island .si-camera {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--si-idle-h) / 2 - var(--si-camera-size) / 2);
+  width: var(--si-camera-size);
+  height: var(--si-camera-size);
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #243048, #0c1830 72%);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms var(--si-ease);
+}
+#smart-island.si-idle .si-camera { opacity: 1; }
+
+/* ---------------- 气泡组 ---------------- */
+#smart-island:not(.si-idle) .si-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.si-bubble {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--si-bubble-h);
+  padding: 0 11px;
+  background: #000;
+  border-radius: var(--si-radius);
+  color: var(--si-fg);
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  transition: transform 200ms var(--si-spring), box-shadow 200ms var(--si-ease);
+  animation: si-pop 380ms var(--si-spring) both;
+}
+.si-bubble:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32); }
+.si-bubble:active { transform: scale(0.96); }
+@keyframes si-pop {
+  from { opacity: 0; transform: scale(0.72) translateY(-6px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.si-b-compact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+/* ---------------- 录屏：黑圆圈 + 红点 ---------------- */
+.si-b-recording {
+  width: 34px;
+  padding: 0;
+  justify-content: center;
+}
+.si-b-recording .si-b-compact { gap: 0; }
+.si-rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--si-red);
+  box-shadow: 0 0 0 4px rgba(255, 69, 58, 0.18);
+  animation: si-rec-pulse 1.2s ease-in-out infinite;
+}
+@keyframes si-rec-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.8); }
+}
+.si-rec-time {
+  display: none; /* 紧凑态收成圆圈，时长在展开详情里显示 */
+  font-size: 11px;
+  color: var(--si-fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- 计时器 ---------------- */
+.si-timer-ico {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  color: var(--si-accent);
+}
+.si-timer-ico svg { width: 100%; height: 100%; fill: currentColor; }
+.si-timer-time {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- 通用活动气泡 ---------------- */
+.si-c-art {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  border-radius: 5px;
+  flex: 0 0 auto;
+}
+.si-c-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  max-width: 148px;
+}
+.si-c-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.si-c-sub {
+  font-size: 9.5px;
+  color: var(--si-fg-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.si-c-metric {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--si-accent);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.si-c-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--si-accent);
+  box-shadow: 0 0 0 3px rgba(60, 253, 193, 0.14);
+}
+
+/* ---------------- 控件 ---------------- */
+.si-ctrl { display: flex; align-items: center; flex: 0 0 auto; }
+.si-ctrl-compact { gap: 1px; }
+.si-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--si-fg);
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 0;
+  transition: background 140ms var(--si-ease), transform 140ms var(--si-spring);
+}
+.si-ctrl-btn svg { width: 100%; height: 100%; fill: currentColor; }
+.si-ctrl-compact .si-ctrl-btn { width: 20px; height: 20px; }
+.si-ctrl-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.si-ctrl-btn:active { transform: scale(0.86); }
+
+/* ---------------- 展开详情 ---------------- */
+.si-b-detail {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 300px;
+  padding: 16px;
+  background: #000;
+  border-radius: 24px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.3);
+  cursor: default;
+  animation: si-detail-in 260ms var(--si-spring) both;
+  z-index: 5;
+}
+@keyframes si-detail-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(0.96); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+.si-e-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.si-e-cover {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+.si-e-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.si-e-metric {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--si-accent);
+  letter-spacing: -0.03em;
+}
+.si-e-glyph {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: 300;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+}
+.si-e-rec {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 69, 58, 0.1);
+  border-radius: 12px;
+}
+.si-e-rec .si-rec-dot { width: 18px; height: 18px; box-shadow: 0 0 0 8px rgba(255, 69, 58, 0.18); }
+.si-e-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
+.si-e-app {
+  font-size: 10px;
+  font-weight: 600;
+  color: #0b0b0d;
+  background: var(--si-accent);
+  align-self: flex-start;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.si-e-title {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.si-e-sub {
+  font-size: 11px;
+  color: var(--si-fg-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.si-e-progress { display: flex; flex-direction: column; gap: 5px; margin-top: 12px; }
+.si-e-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+.si-e-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--si-accent);
+  transition: width 300ms var(--si-ease);
+}
+.si-e-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--si-fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+.si-ctrl-expanded { justify-content: center; gap: 24px; margin-top: 12px; }
+.si-ctrl-expanded .si-ctrl-btn { width: 38px; height: 38px; }
+.si-ctrl-expanded .si-ctrl-btn[data-si-action="play"] {
+  width: 48px;
+  height: 48px;
+  background: var(--si-fg);
+  color: #000;
+}
+.si-ctrl-expanded .si-ctrl-btn[data-si-action="play"]:hover { background: #fff; }
+.si-e-foot {
+  text-align: center;
+  font-size: 9.5px;
+  color: rgba(161, 161, 166, 0.55);
+  margin-top: 10px;
+}
+
+/* ---------------- 全屏态 ----------------
+ * 灵动岛始终顶部居中（left:50%），不做位移。
+ * 全屏只收敛气泡数量到 2 个（见 JS maxBubbles），位置不动 ——
+ * 之前左移到 38% 会导致刚进桌面（全屏态）灵动岛偏左，且状态残留，已移除。 */
+#smart-island.si-fs { left: 50%; }
+
+@media (prefers-reduced-motion: reduce) {
+  #smart-island .si-bubble,
+  #smart-island .si-b-detail,
+  .si-rec-dot,
+  .si-e-fill { animation: none !important; transition: none !important; }
+}

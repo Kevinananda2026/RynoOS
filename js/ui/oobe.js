@@ -28,14 +28,18 @@ const OOBE = {
 
     selectedLang: null,
     selectedTheme: 'light',
-    selectedWallpaper: 'Theme/Picture/Fluent-2.png',
+    selectedWallpaper: 'Theme/Picture/Mountain-water-4K.png',
     selectedWindowBlur: false,
-    selectedAccentColor: '#0078d4',
+    selectedAccentColor: '#6750a4',
     selectedAutoFullscreen: true,
     selectedFingoMode: 'local',
     selectedUserName: '',
     selectedUserEmail: '',
     selectedUserAvatar: 'Theme/Profile_img/UserAva.jpg',
+    captchaModalEl: null,
+    captchaWrongCount: 0,
+    captchaSkipShown: false,
+    captchaResolve: null,
     wallpaperHighResPromises: new Map(),
     selectedWallpaperHighResPromise: null,
     avatarThumbCache: null,
@@ -103,14 +107,14 @@ const OOBE = {
     i18n: {
         zh: {
             languageTitle: '语言 & Language',
-            languageSubtitle: '选择 NyouOS 的显示语言。',
+            languageSubtitle: '选择 RynoOS 的显示语言。',
             langZhTitle: '简体中文',
             langZhDesc: '推荐中文用户',
             langEnTitle: 'English',
             langEnDesc: 'For English users',
 
             themePageTitle: '系统主题',
-            themePageSubtitle: '让 NyouOS 看起来更像你。',
+            themePageSubtitle: '让 RynoOS 看起来更像你。',
             themeTitle: '颜色模式',
             themeLight: '浅色',
             themeDark: '深色',
@@ -145,8 +149,10 @@ const OOBE = {
             next: '下一步',
             back: '返回',
             finish: '完成设置',
-            completionTitle: '大功告成',
-            enterDesktop: '进入桌面',
+            completionTitle: '欢迎使用 RynoOS',
+            completionGreeting: '欢迎，{name}',
+            completionSubtitle: '一切就绪，现在开始探索你的 RynoOS 吧。',
+            enterDesktop: '继续',
 
             preloadRunning: '正在后台准备离线资源包...',
             preloadDone: '离线资源包已准备完成。',
@@ -169,18 +175,57 @@ const OOBE = {
 
             fingoWelcome: '你好！我是 Daola。你可以先在这里随便聊聊。',
             fingoFallback: '我先记下你的问题，进入桌面后我们继续。',
-            fingoOobeBlocked: '这个功能需要进入系统才可以使用哦~'
+            fingoOobeBlocked: '这个功能需要进入系统才可以使用哦~',
+
+            childPageTitle: '您是否为未成年人？',
+            childPageSubtitle: '此步骤用于判断是否启用“儿童模式”。选择“是，我是未成年人”后，将进入由家长在场确认、并设置屏幕使用时间上限与受限功能密码的流程；选择“否”则按常规模式使用，无需家长参与。',
+            childAskTitle: '请选择',
+            childNoTitle: '否，我不是未成年人',
+            childYesTitle: '是，我是未成年人',
+            childPrivacyNoteTitle: '隐私说明',
+            childPrivacyNote: 'RynoOS儿童模式：所有家长账号、密码哈希、屏幕时间设置仅保存在本机，不会上传任何服务器；不收集姓名、生日等个人信息；本功能由监护人自愿开启，监护人对密码保管负责。',
+            parentPageTitle: '家长是否在身旁？',
+            parentPageSubtitle: '儿童模式必须由家长在场确认后才可以继续设置。',
+            parentAskTitle: '请选择',
+            parentNoTitle: '否，家长不在',
+            parentYesTitle: '是，家长在旁边',
+            parentSetupPageTitle: '设置屏幕使用时间密码',
+            parentSetupPageSubtitle: '家长设置一个密码，用于儿童使用受限功能时授权。',
+            parentPasswordTitle: '家长密码',
+            parentPasswordConfirmTitle: '确认密码',
+            parentPasswordPlaceholder: '请输入 4-10 位密码',
+            parentPasswordMismatch: '两次输入的密码不一致',
+            parentPasswordTooShort: '密码长度至少 4 位',
+            parentSetupDone: '儿童模式已启用',
+            parentPrivacyTitle: '隐私声明',
+            parentPrivacyText: 'RynoOS儿童模式：所有家长账号、密码哈希、屏幕时间设置仅保存在本机，不会上传任何服务器；不收集姓名、生日等个人信息；本功能由监护人自愿开启，监护人对密码保管负责。',
+            childNeedParent: '需要家长在旁边才可以继续。',
+            childWaitParent: '请等待家长在场后再继续操作。',
+            childPowerOffTitle: '正在关机',
+            childPowerOffStatus: '设备即将关机，请家长重新开机后继续设置。',
+            childBackToLang: '返回语言选择',
+            childBackToAsk: '返回上一步',
+            importPageTitle: '导入数据',
+            importPageSubtitle: '从上一次的 RynoOS 备份恢复你的数据。',
+            importAskTitle: '是否导入数据？',
+            importDesc: '如果你之前导出过 .rfl 数据文件，可以在这里恢复用户名和使用版本信息。选择“否”则正常继续。',
+            importYes: '是，导入数据',
+            importNo: '否，跳过',
+            importPick: '选择 .rfl 文件',
+            importWelcomeTpl: '欢迎，{name}！',
+            importVersionDiff: '自上次导出以来，系统已更新 {delta} 个版本。',
+            importInvalid: '这不是有效的 .rfl 文件。',
         },
         en: {
             languageTitle: 'Language',
-            languageSubtitle: 'Choose the display language for NyouOS.',
+            languageSubtitle: 'Choose the display language for RynoOS.',
             langZhTitle: 'Chinese',
             langZhDesc: 'Simplified Chinese UI',
             langEnTitle: 'English',
             langEnDesc: 'Recommended for English users',
 
             themePageTitle: 'Theme',
-            themePageSubtitle: 'Make NyouOS feel like yours.',
+            themePageSubtitle: 'Make RynoOS feel like yours.',
             themeTitle: 'Color mode',
             themeLight: 'Light',
             themeDark: 'Dark',
@@ -215,8 +260,10 @@ const OOBE = {
             next: 'Next',
             back: 'Back',
             finish: 'Finish setup',
-            completionTitle: 'Done',
-            enterDesktop: 'Enter desktop',
+            completionTitle: 'Welcome to RynoOS',
+            completionGreeting: 'Welcome, {name}',
+            completionSubtitle: "You're all set. Start exploring your RynoOS.",
+            enterDesktop: 'Continue',
 
             preloadRunning: 'Preparing offline resource pack in background...',
             preloadDone: 'Offline resource pack is ready.',
@@ -239,17 +286,56 @@ const OOBE = {
 
             fingoWelcome: 'Hi, I am Daola. You can chat with me here first.',
             fingoFallback: 'I got it. We can continue after entering desktop.',
-            fingoOobeBlocked: 'This feature requires entering the system first.'
+            fingoOobeBlocked: 'This feature requires entering the system first.',
+
+            childPageTitle: 'Are you a minor?',
+            childPageSubtitle: 'This step decides whether to enable Child Mode. Choosing "Yes, I am a minor" leads to a guardian-supervised setup for screen-time limits and a restricted-feature password; choosing "No" uses the normal mode with no guardian involvement.',
+            childAskTitle: 'Please choose',
+            childNoTitle: 'No, I am not a minor',
+            childYesTitle: 'Yes, I am a minor',
+            childPrivacyNoteTitle: 'Privacy Notice',
+            childPrivacyNote: 'RynoOS Child Mode: all parent accounts, password hashes and screen time settings are stored only on this device and are never uploaded to any server. No personal information such as name or date of birth is collected. This feature is enabled voluntarily by a guardian, and the guardian is responsible for keeping the password safe.',
+            parentPageTitle: 'Is a parent or guardian present?',
+            parentPageSubtitle: 'Child Mode can only be set up with a parent or guardian present to confirm.',
+            parentAskTitle: 'Please choose',
+            parentNoTitle: 'No, parent is not here',
+            parentYesTitle: 'Yes, parent is here',
+            parentSetupPageTitle: 'Set Screen Time Password',
+            parentSetupPageSubtitle: 'The parent sets a password used to approve restricted actions for the child.',
+            parentPasswordTitle: 'Parent password',
+            parentPasswordConfirmTitle: 'Confirm password',
+            parentPasswordPlaceholder: 'Enter a 4-10 character password',
+            parentPasswordMismatch: 'The two passwords do not match',
+            parentPasswordTooShort: 'Password must be at least 4 characters',
+            parentSetupDone: 'Child Mode enabled',
+            parentPrivacyTitle: 'Privacy Statement',
+            parentPrivacyText: 'RynoOS Child Mode: all parent accounts, password hashes and screen time settings are stored only on this device and are never uploaded to any server. No personal information such as name or date of birth is collected. This feature is enabled voluntarily by a guardian, and the guardian is responsible for keeping the password safe.',
+            childNeedParent: 'A parent or guardian must be present to continue.',
+            childWaitParent: 'Please wait until a parent or guardian is present before continuing.',
+            childPowerOffTitle: 'Shutting down',
+            childPowerOffStatus: 'The device is about to shut down. Please ask a parent to power it back on to continue setup.',
+            childBackToLang: 'Back to language selection',
+            childBackToAsk: 'Back to previous step',
+            importPageTitle: 'Import data',
+            importPageSubtitle: 'Restore your data from a previous RynoOS backup.',
+            importAskTitle: 'Import data?',
+            importDesc: 'If you previously exported a .rfl file, you can restore your user name and version info here. Choose "No" to continue normally.',
+            importYes: 'Yes, import data',
+            importNo: 'No, skip',
+            importPick: 'Choose .rfl file',
+            importWelcomeTpl: 'Welcome, {name}!',
+            importVersionDiff: 'The system has been updated by {delta} version(s) since your last export.',
+            importInvalid: 'This is not a valid .rfl file.',
         },
         th: {
             languageTitle: 'ภาษา & Language',
-            languageSubtitle: 'เลือกภาษาที่แสดงของ NyouOS',
+            languageSubtitle: 'เลือกภาษาที่แสดงของ RynoOS',
             langZhTitle: 'ภาษาจีน',
             langZhDesc: 'แนะนำสำหรับผู้ใช้ภาษาจีน',
             langEnTitle: 'English',
             langEnDesc: 'For English users',
             themePageTitle: 'ธีมระบบ',
-            themePageSubtitle: 'ปรับแต่ง NyouOS ให้เป็นสไตล์ของคุณ',
+            themePageSubtitle: 'ปรับแต่ง RynoOS ให้เป็นสไตล์ของคุณ',
             themeTitle: 'โหมดสี',
             themeLight: 'สว่าง',
             themeDark: 'มืด',
@@ -280,8 +366,10 @@ const OOBE = {
             next: 'ถัดไป',
             back: 'ย้อนกลับ',
             finish: 'เสร็จสิ้น',
-            completionTitle: 'สำเร็จแล้ว',
-            enterDesktop: 'เข้าสู่เดสก์ท็อป',
+            completionTitle: 'ยินดีต้อนรับสู่ RynoOS',
+            completionGreeting: 'ยินดีต้อนรับ, {name}',
+            completionSubtitle: 'ทุกอย่างพร้อมแล้ว เริ่มสำรวจ RynoOS ของคุณได้เลย',
+            enterDesktop: 'ดำเนินการต่อ',
             preloadRunning: 'กำลังเตรียมแพ็กเกจออฟไลน์ในพื้นหลัง...',
             preloadDone: 'เตรียมแพ็กเกจออฟไลน์เสร็จแล้ว',
             preloadFail: 'ทรัพยากรบางอย่างยังไม่ได้แคช จะโหลดตามความต้องการในภายหลัง',
@@ -301,17 +389,56 @@ const OOBE = {
             previewLogin: 'เข้าสู่ระบบ',
             fingoWelcome: 'สวัสดี! ฉันคือ Daola คุณสามารถคุยกับฉันได้ที่นี่ก่อน',
             fingoFallback: 'ฉันจดคำถามของคุณแล้ว เรามาคุยกันต่อเมื่อเข้าสู่เดสก์ท็อป',
-            fingoOobeBlocked: 'ฟีเจอร์นี้ต้องเข้าสู่ระบบก่อนนะ~'
+            fingoOobeBlocked: 'ฟีเจอร์นี้ต้องเข้าสู่ระบบก่อนนะ~',
+
+            childPageTitle: 'คุณเป็นผู้เยาว์หรือไม่?',
+            childPageSubtitle: 'ขั้นตอนนี้ใช้ตัดสินใจว่าจะเปิด "โหมดเด็ก" หรือไม่ หากเลือก "ใช่ ฉันเป็นผู้เยาว์" จะเข้าสู่การตั้งค่าที่ผู้ปกครองต้องยืนยันตัวตนและตั้งรหัสผ่านสำหรับเวลาหน้าจอและฟังก์ชันที่จำกัด หากเลือก "ไม่" จะใช้งานแบบปกติโดยไม่ต้องมีผู้ปกครอง',
+            childAskTitle: 'กรุณาเลือก',
+            childNoTitle: 'ไม่ ฉันไม่ใช่ผู้เยาว์',
+            childYesTitle: 'ใช่ ฉันเป็นผู้เยาว์',
+            childPrivacyNoteTitle: 'ประกาศความเป็นส่วนตัว',
+            childPrivacyNote: 'โหมดเด็ก RynoOS: บัญชีผู้ปกครอง รหัสผ่านแฮช และการตั้งค่าเวลาหน้าจอทั้งหมดจะถูกเก็บไว้ในเครื่องนี้เท่านั้น ไม่มีการอัปโหลดไปยังเซิร์ฟเวอร์ใด ๆ ไม่มีการเก็บข้อมูลส่วนบุคคล เช่น ชื่อหรือวันเกิด คุณสมบัตินี้เปิดใช้งานโดยผู้ปกครองโดยสมัครใจ และผู้ปกครองเป็นผู้รับผิดชอบในการเก็บรหัสผ่าน',
+            parentPageTitle: 'มีผู้ปกครองอยู่ใกล้ ๆ หรือไม่?',
+            parentPageSubtitle: 'โหมดเด็กสามารถตั้งค่าได้ต่อเมื่อมีผู้ปกครองอยู่เพื่อยืนยันเท่านั้น',
+            parentAskTitle: 'กรุณาเลือก',
+            parentNoTitle: 'ไม่ ผู้ปกครองไม่อยู่',
+            parentYesTitle: 'ใช่ ผู้ปกครองอยู่ใกล้ ๆ',
+            parentSetupPageTitle: 'ตั้งรหัสผ่านเวลาหน้าจอ',
+            parentSetupPageSubtitle: 'ผู้ปกครองตั้งรหัสผ่านเพื่ออนุมัติการใช้งานที่จำกัดของเด็ก',
+            parentPasswordTitle: 'รหัสผ่านผู้ปกครอง',
+            parentPasswordConfirmTitle: 'ยืนยันรหัสผ่าน',
+            parentPasswordPlaceholder: 'กรอกรหัสผ่าน 4-10 ตัวอักษร',
+            parentPasswordMismatch: 'รหัสผ่านทั้งสองไม่ตรงกัน',
+            parentPasswordTooShort: 'รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร',
+            parentSetupDone: 'เปิดใช้โหมดเด็กแล้ว',
+            parentPrivacyTitle: 'คำประกาศความเป็นส่วนตัว',
+            parentPrivacyText: 'โหมดเด็ก RynoOS: บัญชีผู้ปกครอง รหัสผ่านแฮช และการตั้งค่าเวลาหน้าจอทั้งหมดจะถูกเก็บไว้ในเครื่องนี้เท่านั้น ไม่มีการอัปโหลดไปยังเซิร์ฟเวอร์ใด ๆ ไม่มีการเก็บข้อมูลส่วนบุคคล เช่น ชื่อหรือวันเกิด คุณสมบัตินี้เปิดใช้งานโดยผู้ปกครองโดยสมัครใจ และผู้ปกครองเป็นผู้รับผิดชอบในการเก็บรหัสผ่าน',
+            childNeedParent: 'ต้องมีผู้ปกครองอยู่ใกล้ ๆ เพื่อดำเนินการต่อ',
+            childWaitParent: 'โปรดรอให้ผู้ปกครองอยู่ใกล้ ๆ ก่อนดำเนินการต่อ',
+            childPowerOffTitle: 'กำลังปิดเครื่อง',
+            childPowerOffStatus: 'อุปกรณ์กำลังจะปิด กรุณาให้ผู้ปกครองเปิดเครื่องอีกครั้งเพื่อตั้งค่าต่อ',
+            childBackToLang: 'กลับไปเลือกภาษา',
+            childBackToAsk: 'กลับไปขั้นตอนก่อนหน้า',
+            importPageTitle: 'นำเข้าข้อมูล',
+            importPageSubtitle: 'กู้คืนข้อมูลจากการสำรอง RynoOS ก่อนหน้า',
+            importAskTitle: 'นำเข้าข้อมูลหรือไม่?',
+            importDesc: 'หากคุณเคยส่งออกไฟล์ .rfl สามารถกู้คืนชื่อผู้ใช้และข้อมูลเวอร์ชันได้ที่นี่ เลือก "ไม่" เพื่อดำเนินการต่อ',
+            importYes: 'ใช่ นำเข้าข้อมูล',
+            importNo: 'ไม่ ข้าม',
+            importPick: 'เลือกไฟล์ .rfl',
+            importWelcomeTpl: 'ยินดีต้อนรับ {name}!',
+            importVersionDiff: 'ระบบอัปเดตไป {delta} เวอร์ชันตั้งแต่ส่งออกครั้งล่าสุด',
+            importInvalid: 'นี่ไม่ใช่ไฟล์ .rfl ที่ถูกต้อง',
         },
         ja: {
             languageTitle: '言語 & Language',
-            languageSubtitle: 'NyouOS の表示言語を選択してください。',
+            languageSubtitle: 'RynoOS の表示言語を選択してください。',
             langZhTitle: '中国語',
             langZhDesc: '簡体字中国語 UI',
             langEnTitle: 'English',
             langEnDesc: 'For English users',
             themePageTitle: 'テーマ',
-            themePageSubtitle: 'NyouOS をあなたらしく。',
+            themePageSubtitle: 'RynoOS をあなたらしく。',
             themeTitle: 'カラーモード',
             themeLight: 'ライト',
             themeDark: 'ダーク',
@@ -342,8 +469,10 @@ const OOBE = {
             next: '次へ',
             back: '戻る',
             finish: 'セットアップ完了',
-            completionTitle: '完了しました',
-            enterDesktop: 'デスクトップへ',
+            completionTitle: 'RynoOS へようこそ',
+            completionGreeting: 'ようこそ、{name} さん',
+            completionSubtitle: '準備ができました。RynoOS を使い始めてみましょう。',
+            enterDesktop: '続ける',
             preloadRunning: 'バックグラウンドでオフラインリソースを準備中...',
             preloadDone: 'オフラインリソースの準備が完了しました。',
             preloadFail: '一部のリソースはまだキャッシュされていません。必要に応じて読み込まれます。',
@@ -363,7 +492,157 @@ const OOBE = {
             previewLogin: 'サインイン',
             fingoWelcome: 'こんにちは！私は Daola です。まずここで自由に話しかけてください。',
             fingoFallback: '質問はメモしておきました。デスクトップに入ってから続けましょう。',
-            fingoOobeBlocked: 'この機能はシステムに入ってから使用できますよ〜'
+            fingoOobeBlocked: 'この機能はシステムに入ってから使用できますよ〜',
+
+            childPageTitle: 'あなたは未成年ですか？',
+            childPageSubtitle: 'この手順は「キッズモード」を有効にするかどうかを決めるものです。「はい、私は未成年です」を選ぶと、保護者が立ち会ってスクリーンタイム上限と制限機能のパスワードを設定する流れに進みます。「いいえ」を選ぶと通常モードで使用し、保護者の関与は不要です。',
+            childAskTitle: '選択してください',
+            childNoTitle: 'いいえ、未成年ではありません',
+            childYesTitle: 'はい、未成年です',
+            childPrivacyNoteTitle: 'プライバシー通知',
+            childPrivacyNote: 'RynoOS キッズモード：保護者アカウント、パスワードのハッシュ、スクリーンタイム設定はすべてこの端末にのみ保存され、サーバーにアップロードされることはありません。氏名・生年月日などの個人情報は収集しません。この機能は保護者が任意で有効にするものであり、パスワードの管理責任は保護者にあります。',
+            parentPageTitle: '保護者はそばにいますか？',
+            parentPageSubtitle: 'キッズモードは保護者がそばにいて確認してからのみ設定を続けられます。',
+            parentAskTitle: '選択してください',
+            parentNoTitle: 'いいえ、保護者は不在です',
+            parentYesTitle: 'はい、保護者がそばにいます',
+            parentSetupPageTitle: 'スクリーンタイムパスワードの設定',
+            parentSetupPageSubtitle: '保護者がパスワードを設定し、子どもの制限された操作の承認に使用します。',
+            parentPasswordTitle: '保護者パスワード',
+            parentPasswordConfirmTitle: 'パスワードの確認',
+            parentPasswordPlaceholder: '4〜10 文字のパスワードを入力',
+            parentPasswordMismatch: '2 つのパスワードが一致しません',
+            parentPasswordTooShort: 'パスワードは 4 文字以上必要です',
+            parentSetupDone: 'キッズモードを有効にしました',
+            parentPrivacyTitle: 'プライバシーに関する声明',
+            parentPrivacyText: 'RynoOS キッズモード：保護者アカウント、パスワードのハッシュ、スクリーンタイム設定はすべてこの端末にのみ保存され、サーバーにアップロードされることはありません。氏名・生年月日などの個人情報は収集しません。この機能は保護者が任意で有効にするものであり、パスワードの管理責任は保護者にあります。',
+            childNeedParent: '続行するには保護者がそばにいる必要があります。',
+            childWaitParent: '保護者がそばにいるまでお待ちください。',
+            childPowerOffTitle: 'シャットダウン中',
+            childPowerOffStatus: 'デバイスはまもなくシャットダウンします。保護者に電源を入れ直してもらい、設定を続けてください。',
+            childBackToLang: '言語選択に戻る',
+            childBackToAsk: '前の手順に戻る',
+            importPageTitle: 'データのインポート',
+            importPageSubtitle: '以前の RynoOS バックアップからデータを復元します。',
+            importAskTitle: 'データをインポートしますか？',
+            importDesc: '以前 .rfl ファイルをエクスポートしたことがあれば、ここでユーザー名とバージョン情報を復元できます。「いいえ」を選ぶと通常どおり続行します。',
+            importYes: 'はい、インポートする',
+            importNo: 'いいえ、スキップ',
+            importPick: '.rfl ファイルを選択',
+            importWelcomeTpl: 'ようこそ、{name} さん！',
+            importVersionDiff: '前回のエクスポート以降、システムが {delta} バージョン更新されました。',
+            importInvalid: '有効な .rfl ファイルではありません。',
+        },
+        ms: {
+            languageTitle: 'Bahasa & Language',
+            languageSubtitle: 'Pilih bahasa paparan untuk RynoOS.',
+            langZhTitle: 'Bahasa Cina',
+            langZhDesc: 'Antara muka Bahasa Cina Ringkas',
+            langEnTitle: 'English',
+            langEnDesc: 'Untuk pengguna bahasa Inggeris',
+
+            themePageTitle: 'Tema',
+            themePageSubtitle: 'Jadikan RynoOS terasa milik anda.',
+            themeTitle: 'Mod warna',
+            themeLight: 'Cerah',
+            themeDark: 'Gelap',
+            wallpaperTitle: 'Kertas dinding desktop',
+            wallpaperUpload: 'Muat naik',
+            wallpaperLoading: 'Mendapatkan kertas dinding Bing...',
+            wallpaperReady: 'Kertas dinding Bing sedia.',
+            wallpaperError: 'Kertas dinding Bing tidak tersedia. Cuba lagi atau teruskan persediaan.',
+            windowBlurTitle: 'Kabur tetingkap global',
+            windowBlurDesc: 'Biarkan kertas dinding kelihatan melalui tetingkap Fluent.',
+            autoFullscreenTitle: 'Skrin Penuh Web Automatik Semasa But',
+            autoFullscreenDesc: 'Masuk skrin penuh imersif secara automatik selepas permulaan.',
+
+            accentPageTitle: 'Warna aksen',
+            accentPageSubtitle: 'Pilih warna yang digunakan untuk butang, fokus dan sorotan.',
+            accentCurrentTitle: 'Warna semasa',
+            customColorTitle: 'Warna tersuai',
+            customColorDesc: 'Pilih sebarang warna dari pemilih warna.',
+
+            fingoPageTitle: 'Mod Daola AI',
+            fingoPageSubtitle: 'Pilih cara Daola berfungsi, atau cuba sembang sementara di sebelah kiri.',
+            fingoModeTitle: 'Mod Perbualan',
+            fingoModeLocal: 'Mod tempatan lalai',
+            fingoModeCustom: 'Mod API tersuai',
+            fingoInputPlaceholder: 'Ask me anything...',
+
+            passwordPageTitle: 'Tetapkan Kata Laluan',
+            passwordPageSubtitle: 'Masukkan PIN 4-10 digit untuk log masuk skrin kunci.',
+            pinTitle: 'PIN',
+            pinPlaceholder: 'Biar kosong untuk kekalkan PIN semasa',
+
+            next: 'Seterusnya',
+            back: 'Undur',
+            finish: 'Selesaikan persediaan',
+            completionTitle: 'Selamat datang ke RynoOS',
+            completionGreeting: 'Selamat datang, {name}',
+            completionSubtitle: 'Semuanya sedia. Mula terokai RynoOS anda.',
+            enterDesktop: 'Teruskan',
+
+            preloadRunning: 'Menyediakan pakej sumber luar talian di latar belakang...',
+            preloadDone: 'Pakej sumber luar talian sedia.',
+            preloadFail: 'Sesetengah aset belum dicache dan akan dimuatkan mengikut keperluan.',
+
+            previewSearch: 'Taip di sini untuk carian',
+            previewPinned: 'Disemat',
+            previewAllApps: 'Semua aplikasi',
+            previewAppFiles: 'Pengurus Fail',
+            previewAppSettings: 'Tetapan',
+            previewAppCalc: 'Kalkulator',
+            previewAppNotes: 'Nota Pantas',
+            previewAppBrowser: 'Pelayar',
+            previewAppClock: 'Jam',
+            previewRecommended: 'Disyorkan',
+            previewMore: 'Lagi',
+            previewPictures: 'Gambar',
+            previewDownloads: 'Muat turun',
+            previewLogin: 'Log masuk',
+
+            fingoWelcome: 'Hai, saya Daola. Anda boleh berbual dengan saya di sini dahulu.',
+            fingoFallback: 'Saya sudah catat. Kita boleh sambung selepas masuk desktop.',
+            fingoOobeBlocked: 'Ciri ini memerlukan anda masuk ke sistem dahulu.',
+
+            childPageTitle: 'Adakah anda masih bawah umur?',
+            childPageSubtitle: 'Langkah ini menentukan sama ada Mod Kanak-kanak diaktifkan. Memilih "Ya, saya masih bawah umur" membawa ke persediaan yang diselia penjaga untuk had masa skrin dan kata laluan ciri terhad; memilih "Tidak" menggunakan mod biasa tanpa penglibatan penjaga.',
+            childAskTitle: 'Sila pilih',
+            childNoTitle: 'Tidak, saya bukan bawah umur',
+            childYesTitle: 'Ya, saya masih bawah umur',
+            childPrivacyNoteTitle: 'Notis Privasi',
+            childPrivacyNote: 'Mod Kanak-kanak RynoOS: semua akaun ibu bapa, cincang kata laluan dan tetapan masa skrin disimpan hanya pada peranti ini dan tidak pernah dimuat naik ke mana-mana pelayan. Tiada maklumat peribadi seperti nama atau tarikh lahir dikumpul. Ciri ini diaktifkan secara sukarela oleh penjaga, dan penjaga bertanggungjawab menjaga kata laluan dengan selamat.',
+            parentPageTitle: 'Adakah ibu bapa atau penjaga hadir?',
+            parentPageSubtitle: 'Mod Kanak-kanak hanya boleh dipersedia dengan ibu bapa atau penjaga hadir untuk mengesahkan.',
+            parentAskTitle: 'Sila pilih',
+            parentNoTitle: 'Tidak, ibu bapa tidak di sini',
+            parentYesTitle: 'Ya, ibu bapa di sini',
+            parentSetupPageTitle: 'Tetapkan Kata Laluan Masa Skrin',
+            parentSetupPageSubtitle: 'Ibu bapa menetapkan kata laluan untuk meluluskan tindakan terhad bagi anak.',
+            parentPasswordTitle: 'Kata laluan ibu bapa',
+            parentPasswordConfirmTitle: 'Sahkan kata laluan',
+            parentPasswordPlaceholder: 'Masukkan kata laluan 4-10 aksara',
+            parentPasswordMismatch: 'Kedua-dua kata laluan tidak sepadan',
+            parentPasswordTooShort: 'Kata laluan mesti sekurang-kurangnya 4 aksara',
+            parentSetupDone: 'Mod Kanak-kanak diaktifkan',
+            parentPrivacyTitle: 'Pernyataan Privasi',
+            parentPrivacyText: 'Mod Kanak-kanak RynoOS: semua akaun ibu bapa, cincang kata laluan dan tetapan masa skrin disimpan hanya pada peranti ini dan tidak pernah dimuat naik ke mana-mana pelayan. Tiada maklumat peribadi seperti nama atau tarikh lahir dikumpul. Ciri ini diaktifkan secara sukarela oleh penjaga, dan penjaga bertanggungjawab menjaga kata laluan dengan selamat.',
+            childNeedParent: 'Ibu bapa atau penjaga mesti hadir untuk meneruskan.',
+            childWaitParent: 'Sila tunggu sehingga ibu bapa atau penjaga hadir sebelum meneruskan.',
+            childPowerOffTitle: 'Sedang dimatikan',
+            childPowerOffStatus: 'Peranti akan dimatikan. Sila minta ibu bapa menghidupkannya semula untuk meneruskan persediaan.',
+            childBackToLang: 'Kembali ke pemilihan bahasa',
+            childBackToAsk: 'Kembali ke langkah sebelumnya',
+            importPageTitle: 'Import data',
+            importPageSubtitle: 'Pulihkan data anda daripada sandaran RynoOS sebelum ini.',
+            importAskTitle: 'Import data?',
+            importDesc: 'Jika anda pernah mengeksport fail .rfl, anda boleh memulihkan nama pengguna dan maklumat versi di sini. Pilih "Tidak" untuk teruskan seperti biasa.',
+            importYes: 'Ya, import data',
+            importNo: 'Tidak, langkau',
+            importPick: 'Pilih fail .rfl',
+            importWelcomeTpl: 'Selamat datang, {name}!',
+            importVersionDiff: 'Sistem telah dikemas kini sebanyak {delta} versi sejak eksport terakhir.',
+            importInvalid: 'Ini bukan fail .rfl yang sah.',
         }
     },
 
@@ -416,6 +695,7 @@ const OOBE = {
 
         this._bindEvents();
         this._bindTiltEffect();
+        this._initDynamicWallpaperPreviews();
         this._refreshTexts();
         this._setStep(0, true);
         this.hide();
@@ -436,7 +716,7 @@ const OOBE = {
         this.element.style.opacity = '1';
 
         this._resetFlow();
-        this._syncBackgroundWithLockWallpaper();
+        this._syncBackgroundWithDesktopWallpaper();
         this._syncDesktopPreviewState();
         this._startPreloadInBackground();
 
@@ -543,11 +823,11 @@ const OOBE = {
                 return;
             }
 
-            const isZh = this._langCode() === 'zh';
-            const confirmBase = isZh ? '确定' : 'OK';
-            const title = isZh ? '默认密码提示' : 'Default Password Notice';
+            const isZh = this._isZh();
+            const confirmBase = isZh ? this._tw('确定') : 'OK';
+            const title = isZh ? this._tw('默认密码提示') : 'Default Password Notice';
             const content = isZh
-                ? '你还没有修改锁屏密码。默认锁屏密码为 1234。'
+                ? this._tw('你还没有修改锁屏密码。默认锁屏密码为 1234。')
                 : 'You have not changed the lock screen password. The default lock screen password is 1234.';
 
             let seconds = 3;
@@ -620,6 +900,13 @@ const OOBE = {
             }
             this.finishing = false;
             this._openTipsAfterFirstRun();
+            // OOBE 选择了打开 RynoOS for Car：进入桌面后自动进入车机端（BETA）
+            try {
+                if (State.settings.carModeLaunchOnDesktop === true && typeof CarMode !== 'undefined') {
+                    State.updateSettings({ carModeLaunchOnDesktop: false });
+                    setTimeout(() => CarMode.enter(), 600);
+                }
+            } catch (_) {}
         }, reducedMotion ? 80 : 1040);
     },
 
@@ -628,6 +915,7 @@ const OOBE = {
         this.completionShown = true;
         this._resetTiltEffect();
         this._refreshTexts();
+        this._syncCompletionAvatar();
         this._buildCompletionParticles();
         this.element.classList.add('oobe-completing');
 
@@ -640,6 +928,33 @@ const OOBE = {
             this._startCompletionParticleBurst();
             this.completionTimer = null;
         }, revealDelay);
+    },
+
+    // 「欢迎使用」页面：使用用户在 OOBE 中设置的头像
+    _syncCompletionAvatar() {
+        const avatarEl = document.getElementById('oobe-completion-avatar');
+        if (!avatarEl) return;
+        const fallback = 'Theme/Profile_img/UserAva.jpg';
+        const avatar = String(this.selectedUserAvatar || State?.settings?.userAvatar || fallback).trim() || fallback;
+        avatarEl.onerror = () => {
+            avatarEl.onerror = null;
+            avatarEl.src = fallback;
+        };
+        avatarEl.src = avatar;
+    },
+
+    // 「欢迎使用」页面：问候语带上用户名
+    _syncCompletionGreeting() {
+        const subtitleEl = document.getElementById('oobe-completion-subtitle');
+        if (!subtitleEl) return;
+        const d = this._dict();
+        const name = String(this.selectedUserName || State?.settings?.userName || '').trim() || 'Owner';
+        const template = String(d.completionGreeting || '');
+        if (template.includes('{name}')) {
+            subtitleEl.textContent = template.replace('{name}', name);
+        } else {
+            subtitleEl.textContent = String(d.completionSubtitle || '');
+        }
     },
 
     _buildCompletionParticles() {
@@ -1126,6 +1441,9 @@ const OOBE = {
         if (!name) {
             valid = false;
             message = d.userNameRequired;
+        } else if (!this._isValidUserName(name)) {
+            valid = false;
+            message = d.userNameInvalidChars;
         } else if (!this._isValidEmail(email)) {
             valid = false;
             message = d.userEmailInvalid;
@@ -1144,6 +1462,150 @@ const OOBE = {
         return valid;
     },
 
+    _isValidUserName(name) {
+        if (!name || name.length > 40) return false;
+        return /^[\p{L}\p{N} _.\-]+$/u.test(name);
+    },
+
+    _captchaShapeSvg(type, color, size) {
+        const s = Number(size) || 40;
+        switch (type) {
+            case 'triangle':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 96,96 4,96" fill="${color}"/></svg>`;
+            case 'circle':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="${color}"/></svg>`;
+            case 'square':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" fill="${color}"/></svg>`;
+            case 'diamond':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 96,50 50,94 4,50" fill="${color}"/></svg>`;
+            case 'pentagon':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 97,37 79,92 21,92 3,37" fill="${color}"/></svg>`;
+            case 'star':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L61 38 L97 38 L67 59 L77 94 L50 73 L23 94 L33 59 L3 38 L39 38 Z" fill="${color}"/></svg>`;
+            case 'heart':
+                return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88 C18 64 6 46 6 28 C6 12 20 4 34 4 C42 4 48 8 50 14 C52 8 58 4 66 4 C80 4 94 12 94 28 C94 46 82 64 50 88 Z" fill="${color}"/></svg>`;
+            default:
+                return '';
+        }
+    },
+
+    _generateCaptchaShapes() {
+        const palette = ['#d13438', '#c239b3', '#6750a4', '#107c10', '#ca5010', '#876b00', '#038387', '#6b69d6'];
+        const others = ['circle', 'square', 'diamond', 'pentagon', 'star', 'heart'];
+        const picked = [];
+        const pool = others.slice();
+        while (picked.length < 4 && pool.length) {
+            const idx = Math.floor(Math.random() * pool.length);
+            picked.push(pool.splice(idx, 1)[0]);
+        }
+        const shapes = [{ type: 'triangle', size: 26 }];
+        picked.forEach((type) => {
+            shapes.push({ type, size: 38 + Math.floor(Math.random() * 27) });
+        });
+        shapes.forEach((s) => { s.color = palette[Math.floor(Math.random() * palette.length)]; });
+        for (let i = shapes.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shapes[i], shapes[j]] = [shapes[j], shapes[i]];
+        }
+        return shapes;
+    },
+
+    _openCaptchaModal(onSuccess) {
+        const d = this._dict();
+        this.captchaWrongCount = 0;
+        this.captchaSkipShown = false;
+        this.captchaResolve = onSuccess;
+
+        if (this.captchaModalEl) this.captchaModalEl.remove();
+
+        const overlay = document.createElement('div');
+        overlay.className = 'oobe-captcha-overlay';
+        overlay.innerHTML = `
+            <div class="oobe-captcha-card" role="dialog" aria-modal="true" aria-labelledby="oobe-captcha-title">
+                <h2 class="oobe-captcha-title" id="oobe-captcha-title">${d.captchaTitle}</h2>
+                <p class="oobe-captcha-subtitle">${d.captchaSubtitle}</p>
+                <div class="oobe-captcha-shapes"></div>
+                <div class="oobe-captcha-error" aria-live="polite"></div>
+                <div class="oobe-captcha-toolbar">
+                    <button class="oobe-captcha-btn refresh" type="button">${d.captchaRefresh}</button>
+                    <button class="oobe-captcha-btn skip hidden" type="button">${d.captchaSkip}</button>
+                </div>
+                <p class="oobe-captcha-localnote">${d.captchaLocalNote}</p>
+            </div>`;
+        document.body.appendChild(overlay);
+        this.captchaModalEl = overlay;
+
+        const shapesHost = overlay.querySelector('.oobe-captcha-shapes');
+        overlay.querySelector('.oobe-captcha-btn.refresh').addEventListener('click', () => this._refreshCaptcha(shapesHost));
+        overlay.querySelector('.oobe-captcha-btn.skip').addEventListener('click', () => this._skipCaptcha());
+
+        this._refreshCaptcha(shapesHost);
+    },
+
+    _refreshCaptcha(shapesHost) {
+        const d = this._dict();
+        if (!shapesHost) {
+            shapesHost = this.captchaModalEl ? this.captchaModalEl.querySelector('.oobe-captcha-shapes') : null;
+        }
+        if (!shapesHost) return;
+        const errorEl = this.captchaModalEl ? this.captchaModalEl.querySelector('.oobe-captcha-error') : null;
+        if (errorEl) { errorEl.textContent = ''; errorEl.classList.remove('show', 'wobble'); }
+        const shapes = this._generateCaptchaShapes();
+        shapesHost.replaceChildren(...shapes.map((s, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'oobe-captcha-shape';
+            btn.setAttribute('aria-label', 'shape ' + (i + 1));
+            btn.innerHTML = this._captchaShapeSvg(s.type, s.color, s.size);
+            btn.dataset.type = s.type;
+            btn.addEventListener('click', () => this._handleCaptchaPick(btn, d));
+            return btn;
+        }));
+    },
+
+    _handleCaptchaPick(btn, d) {
+        const dict = d || this._dict();
+        const errorEl = this.captchaModalEl ? this.captchaModalEl.querySelector('.oobe-captcha-error') : null;
+        if (btn.dataset.type === 'triangle') {
+            this._closeCaptchaModal();
+            const done = this.captchaResolve;
+            this.captchaResolve = null;
+            if (typeof done === 'function') done();
+            return;
+        }
+        this.captchaWrongCount += 1;
+        if (errorEl) {
+            const left = Math.max(0, 5 - this.captchaWrongCount);
+            errorEl.textContent = left > 0
+                ? dict.captchaWrong + ' (' + dict.captchaTries.replace('{n}', String(left)) + ')'
+                : dict.captchaWrong;
+            errorEl.classList.remove('wobble');
+            void errorEl.offsetWidth;
+            errorEl.classList.add('show', 'wobble');
+        }
+        if (!this.captchaSkipShown && this.captchaWrongCount >= 5) {
+            this.captchaSkipShown = true;
+            const skipBtn = this.captchaModalEl ? this.captchaModalEl.querySelector('.oobe-captcha-btn.skip') : null;
+            if (skipBtn) skipBtn.classList.remove('hidden');
+        }
+    },
+
+    _skipCaptcha() {
+        if (!this.captchaSkipShown) return;
+        this._closeCaptchaModal();
+        const done = this.captchaResolve;
+        this.captchaResolve = null;
+        if (typeof done === 'function') done();
+    },
+
+    _closeCaptchaModal() {
+        if (this.captchaModalEl) {
+            this.captchaModalEl.remove();
+            this.captchaModalEl = null;
+        }
+        this.captchaWrongCount = 0;
+        this.captchaSkipShown = false;
+    },
     async _resizeImageFileToDataUrl(file, size = 192, quality = 0.8) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -1262,7 +1724,7 @@ const OOBE = {
     _initAccentPalette() {
         const colors = [
             '#ffb900', '#f7630c', '#d13438', '#e81123',
-            '#e3008c', '#b146c2', '#0078d4', '#6b69d6',
+            '#e3008c', '#b146c2', '#6750a4', '#6b69d6',
             '#0099bc', '#00b7c3', '#00a98f', '#107c10',
             '#7a7574', '#68768a', '#567c73', '#4c4a48'
         ];
@@ -1287,13 +1749,13 @@ const OOBE = {
     _selectAccentColor(color) {
         this.selectedAccentColor = State && typeof State.normalizeAccentColor === 'function'
             ? State.normalizeAccentColor(color)
-            : String(color || '#0078d4').toLowerCase();
+            : String(color || '#6750a4').toLowerCase();
         this._syncAccentSelection();
         this._syncDesktopPreviewState();
     },
 
     _syncAccentSelection() {
-        const normalized = String(this.selectedAccentColor || '#0078d4').toLowerCase();
+        const normalized = String(this.selectedAccentColor || '#6750a4').toLowerCase();
         this.element?.querySelectorAll('.oobe-accent-swatch').forEach((button) => {
             const selected = String(button.dataset.color || '').toLowerCase() === normalized;
             button.classList.toggle('selected', selected);
@@ -1399,9 +1861,30 @@ const OOBE = {
     _selectWallpaper(wallpaper) {
         if (!wallpaper) return;
         this.selectedWallpaper = wallpaper;
-        this.selectedWallpaperHighResPromise = this._ensureWallpaperHighResolution(wallpaper);
+        const isDynamic = typeof AnimatedWallpapers !== 'undefined' && AnimatedWallpapers.isDynamic(wallpaper);
+        this.selectedWallpaperHighResPromise = isDynamic
+            ? Promise.resolve(true)
+            : this._ensureWallpaperHighResolution(wallpaper);
         this._syncWallpaperSelection();
         this._syncDesktopPreviewState();
+        this._syncBackgroundWithSelectedWallpaper();
+    },
+
+    // OOBE 背景跟随用户在 OOBE 中选择的桌面壁纸
+    _syncBackgroundWithSelectedWallpaper() {
+        const wallpaper = this.selectedWallpaper;
+        if (!wallpaper || !this.backgroundElement) return;
+
+        const isDynamic = typeof AnimatedWallpapers !== 'undefined' && AnimatedWallpapers.isDynamic(wallpaper);
+        if (isDynamic) {
+            this.backgroundElement.style.backgroundImage = 'none';
+            return;
+        }
+
+        const preview = typeof BootScreen !== 'undefined' && typeof BootScreen.getOobeWallpaperPreview === 'function'
+            ? BootScreen.getOobeWallpaperPreview(wallpaper)
+            : wallpaper;
+        this.backgroundElement.style.backgroundImage = `url('${preview}')`;
     },
 
     _ensureWallpaperHighResolution(wallpaper) {
@@ -1445,6 +1928,16 @@ const OOBE = {
 
         this.wallpaperHighResPromises.set(src, promise);
         return promise;
+    },
+
+    _initDynamicWallpaperPreviews() {
+        if (typeof AnimatedWallpapers === 'undefined') return;
+        this.element?.querySelectorAll('#oobe-wallpaper-grid .oobe-dynamic-preview').forEach((span) => {
+            const id = span.dataset.dynamic;
+            if (!id || !AnimatedWallpapers.get(id)) return;
+            const layer = AnimatedWallpapers.createLayer(id);
+            if (layer) span.appendChild(layer);
+        });
     },
 
     _syncWallpaperSelection() {
@@ -1498,6 +1991,9 @@ const OOBE = {
         languageButtons.forEach((btn) => {
             btn.addEventListener('click', () => {
                 this.selectedLang = btn.dataset.lang || 'zh';
+                if (typeof I18n !== 'undefined' && typeof I18n.setLanguage === 'function') {
+                    I18n.setLanguage(this.selectedLang);
+                }
                 languageButtons.forEach(item => item.classList.toggle('active', item === btn));
                 this._syncNextStep1State();
                 this._refreshTexts();
@@ -1542,30 +2038,286 @@ const OOBE = {
         const back3 = document.getElementById('oobe-back-3');
         const back4 = document.getElementById('oobe-back-4');
         const back5 = document.getElementById('oobe-back-5');
-        const back6 = document.getElementById('oobe-back-6');
+        const back7 = document.getElementById('oobe-back-7');
         const finish = document.getElementById('oobe-finish');
         const enterDesktop = document.getElementById('oobe-enter-desktop');
 
         if (next1) {
             next1.addEventListener('click', () => {
                 if (!this.selectedLang) return;
-                this._setStep(2);
+                // 选完语言后先询问 Daola AI 本地记忆开关（步骤 1.1）
+                this._setStep(1.1);
             });
         }
         if (back1) back1.addEventListener('click', () => { this._setStep(0); this._startWelcomeAnimation(); });
+
+        // ---- Daola AI 本地记忆询问步骤 (1.1) ----
+        const memoryOptions = document.getElementById('oobe-memory-options');
+        const nextMemory = document.getElementById('oobe-next-memory');
+        const backMemory = document.getElementById('oobe-back-memory');
+        if (memoryOptions) {
+            memoryOptions.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-memory-answer]');
+                if (!btn) return;
+                this.memoryAnswer = btn.getAttribute('data-memory-answer');
+                memoryOptions.querySelectorAll('.oobe-option-btn').forEach(b => b.classList.toggle('active', b === btn));
+                const en = Boolean(this.memoryAnswer);
+                if (nextMemory) { nextMemory.disabled = !en; nextMemory.classList.toggle('is-disabled', !en); }
+            });
+        }
+        if (backMemory) backMemory.addEventListener('click', () => this._setStep(1));
+        if (nextMemory) nextMemory.addEventListener('click', () => {
+            try {
+                if (typeof DaolaMemory !== 'undefined') DaolaMemory.setConsent(this.memoryAnswer === 'off' ? 'off' : 'on');
+            } catch (_) {}
+            // 简体中文：接着询问是否打开 RynoOS for Car（BETA），步骤 1.2；其它语言跳过车机端
+            this._setStep(this.selectedLang === 'zh' ? 1.2 : 1.5);
+        });
+
+        // ---- RynoOS for Car 询问步骤 (1.2) ----
+        const carOptions = document.getElementById('oobe-car-options');
+        const nextCar = document.getElementById('oobe-next-car');
+        const backCar = document.getElementById('oobe-back-car');
+        if (carOptions) {
+            carOptions.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-car-answer]');
+                if (!btn) return;
+                this.carAnswer = btn.getAttribute('data-car-answer');
+                carOptions.querySelectorAll('.oobe-option-btn').forEach(b => b.classList.toggle('active', b === btn));
+                const en = Boolean(this.carAnswer);
+                if (nextCar) { nextCar.disabled = !en; nextCar.classList.toggle('is-disabled', !en); }
+            });
+        }
+        if (backCar) backCar.addEventListener('click', () => this._setStep(1.1));
+        if (nextCar) nextCar.addEventListener('click', () => {
+            const enable = this.carAnswer === 'yes';
+            try {
+                if (typeof CarMode !== 'undefined') CarMode.setEnabled(enable, { notify: false });
+                else State.updateSettings({ carModeEnabled: enable });
+            } catch (_) { State.updateSettings({ carModeEnabled: enable }); }
+            // 记录：OOBE 是否希望进入桌面后直接启动车机端
+            if (enable) {
+                try { State.updateSettings({ carModeLaunchOnDesktop: true }); } catch (_) {}
+            }
+            this._setStep(1.5);
+        });
         if (next2) next2.addEventListener('click', () => this._setStep(3));
         if (next3) next3.addEventListener('click', () => this._setStep(4));
         if (next4) next4.addEventListener('click', () => this._setStep(5));
         if (next5) next5.addEventListener('click', () => {
             if (!this._syncUserStepState()) return;
-            this._setStep(6);
+            this._openCaptchaModal(() => this._setStep(7));
         });
-        if (back2) back2.addEventListener('click', () => this._setStep(1));
+        if (back2) back2.addEventListener('click', () => this._setStep(1.6));
         if (back3) back3.addEventListener('click', () => this._setStep(2));
         if (back4) back4.addEventListener('click', () => this._setStep(3));
         if (back5) back5.addEventListener('click', () => this._setStep(4));
-        if (back6) back6.addEventListener('click', () => this._setStep(5));
-        if (finish) finish.addEventListener('click', () => this.completeAndEnterDesktop());
+        if (back7) back7.addEventListener('click', () => this._setStep(5));
+
+        /* ===== 数据导入步骤 (1.5) ===== */
+        const importStep = document.getElementById('oobe-import-step');
+        const next15 = document.getElementById('oobe-next-15');
+        const back15 = document.getElementById('oobe-back-15');
+        const importOptions = document.getElementById('oobe-import-options');
+        const importFileBlock = document.getElementById('oobe-import-file-block');
+        const importPickBtn = document.getElementById('oobe-import-pick');
+        const importFileInput = document.getElementById('oobe-import-file');
+        const importFileName = document.getElementById('oobe-import-file-name');
+        const importStatus = document.getElementById('oobe-import-status');
+        this._importAnswer = 'no';       // 默认“否”
+        this._importDataObj = null;      // 解析后的 .rfl 对象
+        this._importInfo = null;         // { localName, fromVersion, delta }
+
+        const setImportAnswer = (answer) => {
+            this._importAnswer = answer;
+            if (importOptions) importOptions.querySelectorAll('.oobe-option-btn').forEach(b => {
+                const on = b.dataset.importAnswer === answer;
+                // 两套主题各用 active / selected 控制勾选，必须同步切换，避免出现两个 ✓
+                b.classList.toggle('active', on);
+                b.classList.toggle('selected', on);
+            });
+            if (importFileBlock) importFileBlock.style.display = (answer === 'yes') ? '' : 'none';
+            if (importStatus) importStatus.textContent = '';
+            this._syncImportNext();
+        };
+        if (importOptions) {
+            importOptions.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-import-answer]');
+                if (!btn) return;
+                setImportAnswer(btn.dataset.importAnswer);
+            });
+        }
+        // 同步 next15 可用状态：选“否”总能点；选“是”需已成功解析文件
+        this._syncImportNext = () => {
+            if (!next15) return;
+            const ok = (this._importAnswer === 'no') || (this._importAnswer === 'yes' && !!this._importDataObj);
+            next15.disabled = !ok;
+            next15.classList.toggle('is-disabled', !ok);
+        };
+        if (importPickBtn && importFileInput) {
+            importPickBtn.addEventListener('click', () => importFileInput.click());
+            importFileInput.addEventListener('change', () => {
+                const file = importFileInput.files && importFileInput.files[0];
+                if (!file) return;
+                if (typeof RynoFile === 'undefined') return;
+                RynoFile.readFile(file).then((obj) => {
+                    this._importDataObj = obj;
+                    this._importInfo = RynoFile.inspect(obj);
+                    if (importFileName) importFileName.textContent = file.name;
+                    // 欢迎预览（绝不显示提示词原文）
+                    const wb = document.getElementById('oobe-import-welcome-box');
+                    if (wb) {
+                        wb.style.display = '';
+                        const d = this._dict();
+                        const wEl = document.getElementById('oobe-import-welcome');
+                        const vEl = document.getElementById('oobe-import-versions');
+                        const diffEl = document.getElementById('oobe-import-diff');
+                        if (wEl) wEl.textContent = (d.importWelcomeTpl || '欢迎，{name}！').replace('{name}', this._importInfo.localName);
+                        if (vEl) vEl.textContent = this._importInfo.fromVersion + ' → ' + this._importInfo.toVersion;
+                        if (diffEl) {
+                            if (this._importInfo.delta && this._importInfo.delta !== '0') {
+                                diffEl.textContent = (d.importVersionDiff || '系统已更新 {delta} 个版本。').replace('{delta}', this._importInfo.delta);
+                                diffEl.style.display = '';
+                            } else {
+                                diffEl.textContent = ''; diffEl.style.display = 'none';
+                            }
+                        }
+                    }
+                    if (importStatus) importStatus.textContent = '';
+                    this._syncImportNext();
+                }).catch(() => {
+                    this._importDataObj = null; this._importInfo = null;
+                    if (importStatus) importStatus.textContent = this._tw(this._dict().importInvalid);
+                    const wb = document.getElementById('oobe-import-welcome-box');
+                    if (wb) wb.style.display = 'none';
+                    this._syncImportNext();
+                });
+                importFileInput.value = '';
+            });
+        }
+        if (back15) back15.addEventListener('click', () => this._setStep(this.selectedLang === 'zh' ? 1.2 : 1.1));
+        if (next15) next15.addEventListener('click', () => {
+            if (next15.disabled) return;
+            if (this._importAnswer === 'yes' && this._importDataObj) {
+                try { RynoFile.apply(this._importDataObj); } catch (e) { /* ignore */ }
+                // 用 .rfl 里的用户名作为后续用户设置步骤的预填值，避免再显示 Owner
+                const importedName = this._importInfo && String(this._importInfo.localName || '').trim();
+                if (importedName) {
+                    this.selectedUserName = importedName;
+                    try {
+                        if (!State.settings) State.settings = {};
+                        State.settings.userName = importedName;
+                        if (typeof Storage !== 'undefined' && Storage.set) Storage.set('fluentos.settings', State.settings);
+                    } catch (e) { /* ignore */ }
+                }
+            }
+            this._setStep(1.6);
+        });
+        // 初始同步：默认选中“否”，确保只有一个 ✓
+        setImportAnswer('no');
+
+        /* ===== 儿童模式步骤（1.6 未成年人 / 1.7 家长在场 / 1.8 设置屏幕时间密码） ===== */
+        const back16 = document.getElementById('oobe-back-16');
+        const back17 = document.getElementById('oobe-back-17');
+        const back18 = document.getElementById('oobe-back-18');
+        const next18 = document.getElementById('oobe-next-18');
+        if (back16) back16.addEventListener('click', () => this._setStep(1.5));
+        if (back17) back17.addEventListener('click', () => this._setStep(1.6));
+        if (back18) back18.addEventListener('click', () => this._setStep(1.7));
+
+        const childOptions = document.getElementById('oobe-child-options');
+        if (childOptions) {
+            childOptions.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-child-answer]');
+                if (!btn) return;
+                const answer = btn.dataset.childAnswer;
+                childOptions.querySelectorAll('.oobe-option-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                if (answer === 'no') {
+                    // 非未成年人：直接进入主题步骤
+                    this._setStep(2);
+                } else {
+                    // 未成年人：进入“家长是否在场”询问
+                    this._setStep(1.7);
+                }
+            });
+        }
+
+        const parentOptions = document.getElementById('oobe-parent-options');
+        if (parentOptions) {
+            parentOptions.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-parent-answer]');
+                if (!btn) return;
+                const answer = btn.dataset.parentAnswer;
+                parentOptions.querySelectorAll('.oobe-option-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                if (answer === 'no') {
+                    // 家长不在场：需要家长在旁边才可以继续 → 模拟自动关机
+                    this._childModeBlockAndShutdown(false);
+                } else {
+                    // 家长在场：直接进入设置屏幕使用时间密码步骤
+                    this._setStep(1.8);
+                    const parentPwd = document.getElementById('oobe-parent-password');
+                    if (parentPwd) setTimeout(() => parentPwd.focus(), 120);
+                }
+            });
+        }
+
+        const parentPassword = document.getElementById('oobe-parent-password');
+        const parentPasswordConfirm = document.getElementById('oobe-parent-password-confirm');
+        const parentSetupStatus = document.getElementById('oobe-parent-setup-status');
+        const syncParentSetup = () => {
+            if (!next18 || !parentPassword || !parentPasswordConfirm) return;
+            const ok = String(parentPassword.value || '').length >= 4
+                && parentPassword.value === parentPasswordConfirm.value;
+            next18.disabled = !ok;
+            next18.classList.toggle('is-disabled', !ok);
+            if (parentSetupStatus) parentSetupStatus.textContent = '';
+        };
+        if (parentPassword) parentPassword.addEventListener('input', syncParentSetup);
+        if (parentPasswordConfirm) parentPasswordConfirm.addEventListener('input', syncParentSetup);
+        if (next18) {
+            next18.addEventListener('click', async () => {
+                if (!parentPassword || !parentPasswordConfirm) return;
+                const pwd = String(parentPassword.value || '');
+                if (pwd.length < 4) {
+                    if (parentSetupStatus) parentSetupStatus.textContent = this._tw(this._dict().parentPasswordTooShort);
+                    return;
+                }
+                if (pwd !== String(parentPasswordConfirm.value || '')) {
+                    if (parentSetupStatus) parentSetupStatus.textContent = this._tw(this._dict().parentPasswordMismatch);
+                    return;
+                }
+                try {
+                    await ChildMode.setParentPassword(pwd);
+                } catch (_) {
+                    // Web Crypto 不可用时降级：仍会写入哈希（若失败则用 fallback 哈希）
+                }
+                if (parentSetupStatus) parentSetupStatus.textContent = '';
+                // 儿童模式设置完成后直接进入主题步骤
+                this._setStep(2);
+            });
+        }
+
+        if (finish) finish.addEventListener('click', () => {
+            const proceedAfterPin = async () => {
+                // 在离开 PIN 步骤的瞬间，把所有 OOBE 已写入的数据持久化到本地，
+                // 并标记 OOBE 已完成，避免刷新后 OOBE 死循环重来
+                try {
+                    if (typeof this._applySelections === 'function') await this._applySelections();
+                } catch (_) { /* ignore */ }
+                this._markCompleted();
+                // PIN 设置完成 → 直接进入「欢迎使用 RynoOS」并进入桌面
+                this.completeAndEnterDesktop();
+            };
+            if (this._shouldWarnDefaultPinBeforeFinish && this._shouldWarnDefaultPinBeforeFinish()) {
+                this._showDefaultPinWarningDialog().then((confirmed) => {
+                    if (confirmed) proceedAfterPin();
+                }).catch(() => {});
+            } else {
+                proceedAfterPin();
+            }
+        });
         if (enterDesktop) enterDesktop.addEventListener('click', () => this.enterDesktopFromCompletion());
 
         if (this.userNameInputEl) {
@@ -1640,6 +2392,10 @@ const OOBE = {
         this.steps.forEach((section) => {
             const sectionStep = Number(section.dataset.step);
             section.classList.toggle('active', sectionStep === step);
+            // 清除带内联 display:none 步骤的隐藏（1.6/1.7/1.8）
+            if (sectionStep === step) {
+                section.style.display = '';
+            }
             if (immediate) {
                 section.style.transition = 'none';
                 requestAnimationFrame(() => {
@@ -1674,6 +2430,47 @@ const OOBE = {
             this._initSystemPreviews();
             this._syncDesktopPreviewState();
         }
+
+        if (step === 1.1) {
+            // Daola AI 本地记忆询问步骤：重置选项高亮与下一步状态
+            const scope = document.getElementById('oobe-memory-options');
+            if (scope) scope.querySelectorAll('.oobe-option-btn').forEach(b => b.classList.remove('active'));
+            const nextMem = document.getElementById('oobe-next-memory');
+            if (nextMem) { nextMem.disabled = true; nextMem.classList.add('is-disabled'); }
+            this._refreshMemoryStep();
+        }
+
+        if (step === 1.2) {
+            // RynoOS for Car 询问步骤：重置选项高亮
+            const carScope = document.getElementById('oobe-car-options');
+            if (carScope) carScope.querySelectorAll('.oobe-option-btn').forEach(b => b.classList.remove('active'));
+        }
+
+        if (step === 1.6 || step === 1.7) {
+            // 儿童模式询问步骤：重置选项高亮
+            const scope = step === 1.6
+                ? document.getElementById('oobe-child-options')
+                : document.getElementById('oobe-parent-options');
+            if (scope) {
+                scope.querySelectorAll('.oobe-option-btn').forEach(b => b.classList.remove('active'));
+            }
+        }
+
+        if (step === 1.8) {
+            const parentPwd = document.getElementById('oobe-parent-password');
+            if (parentPwd) setTimeout(() => parentPwd.focus(), 120);
+            const next18El = document.getElementById('oobe-next-18');
+            if (next18El) {
+                next18El.disabled = true;
+                next18El.classList.add('is-disabled');
+            }
+            const statusEl = document.getElementById('oobe-parent-setup-status');
+            if (statusEl) statusEl.textContent = '';
+        }
+
+        if (step === 8) {
+            // Gitee 绑定步骤已移除，保留占位以兼容旧书签
+        }
     },
 
     _resetFlow() {
@@ -1681,11 +2478,11 @@ const OOBE = {
         this.finishing = false;
         this.selectedLang = this._detectBrowserLanguage();
         this.selectedTheme = State?.settings?.theme === 'dark' ? 'dark' : 'light';
-        this.selectedWallpaper = State?.settings?.wallpaperDesktop || 'Theme/Picture/Fluent-2.png';
+        this.selectedWallpaper = State?.settings?.wallpaperDesktop || 'Theme/Picture/Mountain-water-4K.png';
         this.selectedWindowBlur = State?.settings?.enableWindowBlur === true;
         this.selectedAccentColor = State?.normalizeAccentColor
             ? State.normalizeAccentColor(State?.settings?.accentColor)
-            : (State?.settings?.accentColor || '#0078d4');
+            : (State?.settings?.accentColor || '#6750a4');
         this.selectedAutoFullscreen = State?.settings?.autoEnterFullscreen !== false;
         this.selectedFingoMode = State?.settings?.fingoCustomMode ? 'custom' : 'local';
         const draft = this._getInitialUserProfileDraft();
@@ -1713,6 +2510,85 @@ const OOBE = {
         this._syncNextStep1State();
         this._resetTempFingoChat();
         this._updatePreloadStatusText();
+
+        // RynoOS for Car 询问步骤状态重置
+        this.carAnswer = null;
+        this.memoryAnswer = null;
+        const carOptionsEl = document.getElementById('oobe-car-options');
+        if (carOptionsEl) carOptionsEl.querySelectorAll('.oobe-option-btn').forEach(b => b.classList.remove('active'));
+        const nextCarEl = document.getElementById('oobe-next-car');
+        if (nextCarEl) { nextCarEl.disabled = true; nextCarEl.classList.add('is-disabled'); }
+
+        // 儿童模式步骤状态重置
+        const childOptionsEl = document.getElementById('oobe-child-options');
+        if (childOptionsEl) childOptionsEl.querySelectorAll('.oobe-option-btn').forEach(b => b.classList.remove('active'));
+        const parentOptionsEl = document.getElementById('oobe-parent-options');
+        if (parentOptionsEl) parentOptionsEl.querySelectorAll('.oobe-option-btn').forEach(b => b.classList.remove('active'));
+        const parentPwd = document.getElementById('oobe-parent-password');
+        const parentPwdCfm = document.getElementById('oobe-parent-password-confirm');
+        if (parentPwd) parentPwd.value = '';
+        if (parentPwdCfm) parentPwdCfm.value = '';
+        const parentSetupStatusEl = document.getElementById('oobe-parent-setup-status');
+        if (parentSetupStatusEl) parentSetupStatusEl.textContent = '';
+        const next18El = document.getElementById('oobe-next-18');
+        if (next18El) {
+            next18El.disabled = true;
+            next18El.classList.add('is-disabled');
+        }
+    },
+
+    /* ===== 儿童模式：家长在场处理与模拟关机重启 ===== */
+
+    // 家长不在场选“否”：需要家长在旁边才可以继续 → 模拟关机，重启后重新走 OOBE
+    _childModeBlockAndShutdown() {
+        this._childModeShutdown(false);
+    },
+
+    // 显示“正在关机”覆盖层，随后重新加载页面（模拟设备重启，重走 OOBE）
+    _childModeShutdown(isParentPresent) {
+        const overlay = document.getElementById('power-overlay');
+        const titleEl = document.getElementById('power-overlay-title');
+        const textEl = document.getElementById('power-overlay-text');
+        const d = this._dict();
+        if (overlay && titleEl && textEl) {
+            titleEl.textContent = this._tw(d.childPowerOffTitle);
+            textEl.textContent = isParentPresent
+                ? this._tw(d.childWaitParent)
+                : this._tw(d.childNeedParent);
+            overlay.classList.remove('hidden', 'fade-out', 'phase-blur', 'phase-card');
+            overlay.offsetHeight; // force reflow
+            requestAnimationFrame(() => {
+                overlay.classList.add('phase-blur');
+                setTimeout(() => overlay.classList.add('phase-card'), 200);
+            });
+            setTimeout(() => {
+                overlay.classList.add('fade-out');
+                setTimeout(() => {
+                    // 模拟设备重启：重新加载页面，重走 boot → OOBE
+                    location.reload();
+                }, 700);
+            }, 2600);
+        } else {
+            // 覆盖层不可用时直接提示后重载
+            setTimeout(() => location.reload(), 1500);
+        }
+    },
+
+    /** 用 DaolaMemory 的六语言文案刷新 OOBE 本地记忆询问步骤 */
+    _refreshMemoryStep() {
+        const M = (typeof DaolaMemory !== 'undefined') ? DaolaMemory : null;
+        if (!M) return;
+        const setText = (id, text) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        };
+        setText('oobe-title-memory', M.L('oobeTitle'));
+        setText('oobe-memory-hero-sub', M.L('oobeHeroSub'));
+        setText('oobe-subtitle-memory', M.L('localNote'));
+        setText('oobe-memory-ask-title', M.L('oobeAskTitle'));
+        setText('oobe-memory-desc', M.L('oobeDesc'));
+        setText('oobe-memory-yes-title', M.L('oobeYes'));
+        setText('oobe-memory-no-title', M.L('oobeNo'));
     },
 
     _syncNextStep1State() {
@@ -1723,13 +2599,14 @@ const OOBE = {
         next.classList.toggle('is-disabled', !enabled);
     },
 
-    _syncBackgroundWithLockWallpaper() {
-        const lockWallpaper = typeof State?.getResolvedWallpaper === 'function'
-            ? State.getResolvedWallpaper('lock')
-            : (State?.settings?.wallpaperLock || 'Theme/Picture/Fluent-1.png');
+    _syncBackgroundWithDesktopWallpaper() {
+        // OOBE 背景使用「桌面壁纸」，与进入桌面后看到的背景保持一致
+        const desktopWallpaper = typeof State?.getResolvedWallpaper === 'function'
+            ? State.getResolvedWallpaper('desktop')
+            : (State?.settings?.wallpaperDesktop || 'Theme/Picture/Mountain-water-4K.png');
         const previewWallpaper = typeof BootScreen !== 'undefined' && typeof BootScreen.getOobeWallpaperPreview === 'function'
-            ? BootScreen.getOobeWallpaperPreview(lockWallpaper)
-            : lockWallpaper;
+            ? BootScreen.getOobeWallpaperPreview(desktopWallpaper)
+            : desktopWallpaper;
 
         if (this.backgroundElement) {
             this.backgroundElement.style.backgroundImage = `url('${previewWallpaper}')`;
@@ -1741,11 +2618,14 @@ const OOBE = {
         this.element.classList.toggle('dark-mode', isDark);
         this.element.classList.toggle('oobe-theme-light', !isDark);
         document.body.classList.toggle('oobe-dark-dialog-mode', isDark && !this.element.classList.contains('hidden'));
-        const accent = String(this.selectedAccentColor || '#0078d4');
-        const selectedWallpaperPreview = typeof WallpaperStore !== 'undefined' && WallpaperStore.isReference(this.selectedWallpaper)
-            ? State.getResolvedWallpaper('desktop')
-            : this.selectedWallpaper;
-        const previewWallpaper = typeof BootScreen !== 'undefined' && typeof BootScreen.getOobeWallpaperPreview === 'function'
+        const accent = String(this.selectedAccentColor || '#6750a4');
+        const isDynamicWallpaper = typeof AnimatedWallpapers !== 'undefined' && AnimatedWallpapers.isDynamic(this.selectedWallpaper);
+        const selectedWallpaperPreview = isDynamicWallpaper
+            ? this.selectedWallpaper
+            : (typeof WallpaperStore !== 'undefined' && WallpaperStore.isReference(this.selectedWallpaper)
+                ? State.getResolvedWallpaper('desktop')
+                : this.selectedWallpaper);
+        const previewWallpaper = !isDynamicWallpaper && typeof BootScreen !== 'undefined' && typeof BootScreen.getOobeWallpaperPreview === 'function'
             ? BootScreen.getOobeWallpaperPreview(selectedWallpaperPreview)
             : selectedWallpaperPreview;
         const rgb = State && typeof State.hexToRgb === 'function'
@@ -1759,14 +2639,39 @@ const OOBE = {
             host.classList.toggle('window-blur-on', this.selectedWindowBlur);
             host.classList.toggle('window-blur-off', !this.selectedWindowBlur);
             host.style.setProperty('--oobe-preview-accent', accent);
-            if (wallpaperEl) wallpaperEl.style.backgroundImage = `url('${previewWallpaper}')`;
+            if (wallpaperEl) {
+                if (isDynamicWallpaper) {
+                    wallpaperEl.style.backgroundImage = 'none';
+                    wallpaperEl.querySelectorAll('.ryno-anim-layer').forEach(l => l.remove());
+                    const layer = AnimatedWallpapers.createLayer(AnimatedWallpapers.idOf(this.selectedWallpaper));
+                    if (layer) wallpaperEl.appendChild(layer);
+                } else {
+                    wallpaperEl.querySelectorAll('.ryno-anim-layer').forEach(l => l.remove());
+                    wallpaperEl.style.backgroundImage = `url('${previewWallpaper}')`;
+                }
+            }
             if (windowEl) windowEl.setAttribute('data-material', this.selectedWindowBlur ? 'glass' : 'solid');
         });
 
         const fingoPreview = this.element.querySelector('.oobe-live-fingo');
         if (fingoPreview) {
-            fingoPreview.style.setProperty('--oobe-preview-bg', `url('${previewWallpaper}')`);
-            fingoPreview.querySelector('.oobe-live-wallpaper')?.style.setProperty('background-image', `url('${previewWallpaper}')`);
+            if (isDynamicWallpaper) {
+                fingoPreview.style.setProperty('--oobe-preview-bg', 'none');
+                const liveWallpaper = fingoPreview.querySelector('.oobe-live-wallpaper');
+                if (liveWallpaper) {
+                    liveWallpaper.style.backgroundImage = 'none';
+                    liveWallpaper.querySelectorAll('.ryno-anim-layer').forEach(l => l.remove());
+                    const layer = AnimatedWallpapers.createLayer(AnimatedWallpapers.idOf(this.selectedWallpaper));
+                    if (layer) liveWallpaper.appendChild(layer);
+                }
+            } else {
+                fingoPreview.style.setProperty('--oobe-preview-bg', `url('${previewWallpaper}')`);
+                const liveWallpaper = fingoPreview.querySelector('.oobe-live-wallpaper');
+                if (liveWallpaper) {
+                    liveWallpaper.querySelectorAll('.ryno-anim-layer').forEach(l => l.remove());
+                    liveWallpaper.style.setProperty('background-image', `url('${previewWallpaper}')`);
+                }
+            }
         }
     },
 
@@ -2000,8 +2905,8 @@ const OOBE = {
                 ),
                 content: `<div class="fingo-custom-risk-content">${this._fingoText(
                     'settings.fingo-custom-risk-content',
-                    '你正在启用自定义 API 模式。该模式会把请求发送到第三方服务，可能产生费用与数据外发风险。<br><br>建议：<br>1. 为 API 设置额度上限与告警。<br>2. 优先使用临时 Key 或低权限 Key，并定期轮换。<br>3. 不要在共享设备长期保存 Key。<br><br>Fluent Studio 仅提供本地工具，不托管第三方 API 服务，不对因密钥泄露、额度超支、账号封禁或第三方服务异常导致的损失承担责任。继续即表示你已理解并自行承担相关风险。',
-                    'You are enabling custom API mode. Requests will be sent to third-party services, which may cause billing and data exposure risks.<br><br>Recommendations:<br>1. Set API budget limits and alerts.<br>2. Prefer temporary or low-privilege keys and rotate them regularly.<br>3. Avoid keeping keys on shared devices.<br><br>Fluent Studio only provides local tooling and does not host third-party API services. Fluent Studio is not responsible for losses caused by key leakage, quota overrun, account restrictions, or third-party service failures. Continuing means you understand and accept these risks.'
+                    '你正在启用自定义 API 模式。该模式会把请求发送到第三方服务，可能产生费用与数据外发风险。<br><br>建议：<br>1. 为 API 设置额度上限与告警。<br>2. 优先使用临时 Key 或低权限 Key，并定期轮换。<br>3. 不要在共享设备长期保存 Key。<br><br>RynoOS 仅提供本地工具，不托管第三方 API 服务，不对因密钥泄露、额度超支、账号封禁或第三方服务异常导致的损失承担责任。继续即表示你已理解并自行承担相关风险。',
+                    'You are enabling custom API mode. Requests will be sent to third-party services, which may cause billing and data exposure risks.<br><br>Recommendations:<br>1. Set API budget limits and alerts.<br>2. Prefer temporary or low-privilege keys and rotate them regularly.<br>3. Avoid keeping keys on shared devices.<br><br>RynoOS only provides local tooling and does not host third-party API services. RynoOS is not responsible for losses caused by key leakage, quota overrun, account restrictions, or third-party service failures. Continuing means you understand and accept these risks.'
                 )}</div>`,
                 closeOnOverlay: false,
                 buttons: [
@@ -2091,7 +2996,7 @@ const OOBE = {
                     { value: 'openai', label: 'OpenAI' },
                     {
                         value: 'siliconflow',
-                        label: this._langCode() === 'zh' ? '\u7845\u57fa\u6d41\u52a8 (SiliconFlow)' : 'SiliconFlow'
+                        label: this._isZh() ? this._tw('\u7845\u57fa\u6d41\u52a8 (SiliconFlow)') : 'SiliconFlow'
                     }
                 ],
                 value: State?.settings?.fingoProvider || 'openai',
@@ -2341,7 +3246,7 @@ const OOBE = {
                     });
                 } catch (error) {
                     console.warn('[OOBE] Wallpaper cache failed; using the built-in default.', error);
-                    await State.setWallpaper('desktop', 'Theme/Picture/Fluent-2.png', { sourceType: 'built-in' });
+                    await State.setWallpaper('desktop', 'Theme/Picture/Mountain-water-4K.png', { sourceType: 'built-in' });
                 }
             } else {
                 State.updateSettings({ wallpaperDesktop: this.selectedWallpaper });
@@ -2436,8 +3341,8 @@ const OOBE = {
         if (this._isOobeForceRestartIntent(text)) {
             this.tempFingoPendingAction = null;
             this._triggerOobeForceRestart();
-            return this._langCode() === 'zh'
-                ? '已触发彩蛋：正在强制重启，系统将再次进入 OOBE。'
+            return this._isZh()
+                ? this._tw('已触发彩蛋：正在强制重启，系统将再次进入 OOBE。')
                 : 'Easter egg triggered: forcing restart. The system will enter OOBE again.';
         }
 
@@ -2453,8 +3358,8 @@ const OOBE = {
                     ? await Fingo.getApiKeyForRequest()
                     : null;
                 if (!apiKey) {
-                    return this._langCode() === 'zh'
-                        ? 'API 错误，请检查 API Key 是否正确。请先在 Daola AI 设置中填写有效 Key。'
+                    return this._isZh()
+                        ? this._tw('API 错误，请检查 API Key 是否正确。请先在 Daola AI 设置中填写有效 Key。')
                         : 'API error, please check your API Key. Set a valid key in Daola AI settings first.';
                 }
 
@@ -2477,8 +3382,8 @@ const OOBE = {
                     }
                 }
             } catch (error) {
-                const fallback = this._langCode() === 'zh'
-                    ? 'API 调用失败，请检查网络和 Key 配置。'
+                const fallback = this._isZh()
+                    ? this._tw('API 调用失败，请检查网络和 Key 配置。')
                     : 'API request failed, please check your network and API key.';
                 return error?.message ? `${fallback}\n(${error.message})` : fallback;
             }
@@ -2573,28 +3478,28 @@ const OOBE = {
                 this.tempFingoPendingAction = null;
                 return null;
             }
-            return this._langCode() === 'zh' ? '请回答「是」或「否」。' : 'Please answer "yes" or "no".';
+            return this._isZh() ? this._tw('请回答「是」或「否」。') : 'Please answer "yes" or "no".';
         }
 
         this.tempFingoPendingAction = null;
 
         if (isNo) {
-            return this._langCode() === 'zh'
-                ? '好的，已取消操作。'
+            return this._isZh()
+                ? this._tw('好的，已取消操作。')
                 : 'OK, operation cancelled.';
         }
 
         if (pa.type === 'offerQuickStart') {
-            return this._langCode() === 'zh'
-                ? '太好了，给你一份超快上手指南：\n1. 按 Alt 打开开始菜单\n2. 按 Alt+I 打开设置\n3. 按 Alt+W 打开任务视图\n4. 想固定应用到任务栏：在开始菜单中右键应用，选「固定到任务栏」\n\n你也可以直接问我：「怎么分屏」「怎么切换语言」「怎么安装应用」。'
+            return this._isZh()
+                ? this._tw('太好了，给你一份超快上手指南：\n1. 按 Alt 打开开始菜单\n2. 按 Alt+I 打开设置\n3. 按 Alt+W 打开任务视图\n4. 想固定应用到任务栏：在开始菜单中右键应用，选「固定到任务栏」\n\n你也可以直接问我：「怎么分屏」「怎么切换语言」「怎么安装应用」。')
                 : 'Great. Here is a quick-start guide:\n1. Press Alt to open Start Menu\n2. Press Alt+I to open Settings\n3. Press Alt+W to open Task View\n4. To pin an app: right-click it in Start Menu, then choose "Pin to taskbar"\n\nYou can also ask me directly: "how to snap windows", "how to change language", or "how to install apps".';
         }
 
         if (pa.type === 'disableAutoFullscreen') {
             this.selectedAutoFullscreen = false;
             this._initThemeControls();
-            return this._langCode() === 'zh'
-                ? '已关闭开机自动网页全屏。'
+            return this._isZh()
+                ? this._tw('已关闭开机自动网页全屏。')
                 : 'Auto web fullscreen on boot is now disabled.';
         }
 
@@ -2754,7 +3659,7 @@ const OOBE = {
         }
 
         const app = content.replace(/[.,!?，。！？]/g, ' ').trim();
-        return app || (this._langCode() === 'zh' ? '应用' : 'app');
+        return app || (this._isZh() ? this._tw('应用') : 'app');
     },
 
     _normalizeFingoText(text) {
@@ -2829,8 +3734,39 @@ const OOBE = {
         setText('oobe-title-password', d.passwordPageTitle);
         setText('oobe-subtitle-password', d.passwordPageSubtitle);
         setText('oobe-pin-title', d.pinTitle);
+
+        // 儿童模式步骤文案（zh/en/th/ja/zh-TW）
+        setText('oobe-title-import', d.importPageTitle);
+        setText('oobe-subtitle-import', d.importPageSubtitle);
+        setText('oobe-import-ask-title', d.importAskTitle);
+        setText('oobe-import-desc', d.importDesc);
+        setText('oobe-import-yes-title', d.importYes);
+        setText('oobe-import-no-title', d.importNo);
+        setText('oobe-import-pick-text', d.importPick);
+        setText('oobe-title-child', d.childPageTitle);
+        setText('oobe-subtitle-child', d.childPageSubtitle);
+        setText('oobe-child-ask-title', d.childAskTitle);
+        setText('oobe-child-no-title', d.childNoTitle);
+        setText('oobe-child-yes-title', d.childYesTitle);
+        setText('oobe-child-privacy-note-title', d.childPrivacyNoteTitle);
+        setText('oobe-child-privacy-note', d.childPrivacyNote);
+        setText('oobe-title-parent', d.parentPageTitle);
+        setText('oobe-subtitle-parent', d.parentPageSubtitle);
+        setText('oobe-parent-ask-title', d.parentAskTitle);
+        setText('oobe-parent-no-title', d.parentNoTitle);
+        setText('oobe-parent-yes-title', d.parentYesTitle);
+        setText('oobe-title-parent-setup', d.parentSetupPageTitle);
+        setText('oobe-subtitle-parent-setup', d.parentSetupPageSubtitle);
+        setText('oobe-parent-password-title', d.parentPasswordTitle);
+        setText('oobe-parent-password-confirm-title', d.parentPasswordConfirmTitle);
+        setText('oobe-parent-privacy-title', d.parentPrivacyTitle);
+        setText('oobe-parent-privacy-text', d.parentPrivacyText);
+
         setText('oobe-completion-title', d.completionTitle);
+        setText('oobe-completion-subtitle', d.completionSubtitle);
         setText('oobe-enter-desktop', d.enterDesktop);
+        this._refreshMemoryStep();
+        this._syncCompletionGreeting();
 
         const pinInput = document.getElementById('oobe-pin-input');
         if (pinInput) pinInput.placeholder = d.pinPlaceholder;
@@ -2845,19 +3781,23 @@ const OOBE = {
         const langZhDesc = this.element.querySelector('[data-lang="zh"] .oobe-option-desc');
         const langEnTitle = this.element.querySelector('[data-lang="en"] .oobe-option-title');
         const langEnDesc = this.element.querySelector('[data-lang="en"] .oobe-option-desc');
+        const langMsTitle = this.element.querySelector('[data-lang="ms"] .oobe-option-title');
+        const langMsDesc = this.element.querySelector('[data-lang="ms"] .oobe-option-desc');
         if (langZhTitle) langZhTitle.textContent = d.langZhTitle;
         if (langZhDesc) langZhDesc.textContent = d.langZhDesc;
         if (langEnTitle) langEnTitle.textContent = d.langEnTitle;
         if (langEnDesc) langEnDesc.textContent = d.langEnDesc;
+        if (langMsTitle) langMsTitle.textContent = d.langMsTitle || 'Bahasa Melayu';
+        if (langMsDesc) langMsDesc.textContent = d.langMsDesc || 'Untuk pengguna Bahasa Melayu';
 
         this._initThemeControls();
-        ['oobe-next-1', 'oobe-next-2', 'oobe-next-3', 'oobe-next-4', 'oobe-next-5'].forEach((id) => {
+        ['oobe-next-1', 'oobe-next-memory', 'oobe-next-car', 'oobe-next-2', 'oobe-next-3', 'oobe-next-4', 'oobe-next-5', 'oobe-next-18'].forEach((id) => {
             const button = document.getElementById(id);
             if (!button) return;
             button.title = d.next;
             button.setAttribute('aria-label', d.next);
         });
-        ['oobe-back-1', 'oobe-back-2', 'oobe-back-3', 'oobe-back-4', 'oobe-back-5', 'oobe-back-6'].forEach((id) => {
+        ['oobe-back-1', 'oobe-back-memory', 'oobe-back-car', 'oobe-back-2', 'oobe-back-3', 'oobe-back-4', 'oobe-back-5', 'oobe-back-6', 'oobe-back-16', 'oobe-back-17', 'oobe-back-18'].forEach((id) => {
             const button = document.getElementById(id);
             if (button) button.title = d.back;
         });
@@ -2873,14 +3813,14 @@ const OOBE = {
         }
 
         if (this.welcomeBrandTextEl) {
-            this.welcomeBrandTextEl.textContent = this._langCode() === 'zh'
-                ? 'NyouOS 青山湖'
-                : 'NyouOS Qingshan Lake';
+            this.welcomeBrandTextEl.textContent = this._isZh()
+                ? this._tw('RynoOS 青山湖')
+                : 'RynoOS Qingshan Lake';
         }
-        this.welcomeCopyEl?.classList.toggle('is-english', this._langCode() !== 'zh');
+        this.welcomeCopyEl?.classList.toggle('is-english', !this._isZh());
         if (this.welcomeNextEl) {
-            this.welcomeNextEl.textContent = this._langCode() === 'zh'
-                ? '单击任意位置以继续'
+            this.welcomeNextEl.textContent = this._isZh()
+                ? this._tw('单击任意位置以继续')
                 : 'Click anywhere to continue';
         }
 
@@ -2906,14 +3846,26 @@ const OOBE = {
         }
     },
 
+    _isZh() {
+        const c = this._langCode();
+        return c === 'zh' || c === 'zh-TW';
+    },
+
+    _tw(s) {
+        if (this._langCode() === 'zh-TW' && typeof I18n !== 'undefined' && I18n.zhTw) {
+            return I18n.zhTw(s);
+        }
+        return s;
+    },
+
     _langCode() {
         return this.selectedLang || State?.settings?.language || 'zh';
     },
 
     _dict() {
         const lang = this._langCode();
-        const base = lang === 'en'
-            ? {
+        const userMaps = {
+            en: {
                 userPageTitle: 'User',
                 userPageSubtitle: 'Set your avatar, user name and email.',
                 userAvatarTitle: 'Avatar',
@@ -2924,22 +3876,182 @@ const OOBE = {
                 userEmailTitle: 'Email',
                 userEmailPlaceholder: 'Enter email',
                 userNameRequired: 'User name cannot be empty.',
-                userEmailInvalid: 'Invalid email format.'
+                userEmailInvalid: 'Invalid email format.',
+                userNameInvalidChars: 'User name contains invalid characters. Only letters, numbers, CJK, Thai, spaces, underscores, dashes and dots are allowed.',
+                captchaTitle: 'Verify you are human',
+                captchaSubtitle: 'Please click the smallest triangle',
+                captchaRefresh: 'Refresh shapes',
+                captchaSkip: 'Skip verification',
+                legalSkip: 'Skip',
+                captchaLocalNote: 'This verification runs locally. No data is uploaded.',
+                captchaWrong: 'Wrong shape, please try again',
+                captchaTries: '{n} attempts left',
+                legalPageTitle: 'Legal & Open Source',
+                legalPageSubtitle: 'Please review the terms and project links below.',
+                legalTermsTitle: 'Terms & Privacy',
+                legalReposTitle: 'Open Source Repositories',
+                legalAgree: 'I have read and agree to the terms above.'
+            },
+            zh: {
+                userPageTitle: '用户',
+                userPageSubtitle: '设置头像、用户名和邮箱。',
+                userAvatarTitle: '头像',
+                userUploadAvatar: '上传自定义头像',
+                userResetAvatar: '恢复默认头像',
+                userNameTitle: '用户名',
+                userNamePlaceholder: '请输入用户名',
+                userEmailTitle: '邮箱',
+                userEmailPlaceholder: '请输入邮箱',
+                userNameRequired: '用户名不能为空',
+                userEmailInvalid: '邮箱格式不正确',
+                userNameInvalidChars: '用户名包含非法字符，仅支持字母、数字、中文、日文、泰文、空格、下划线、短横线和点',
+                captchaTitle: '请验证您是真人',
+                captchaSubtitle: '请点击最小的三角形符号',
+                captchaRefresh: '刷新图形',
+                captchaSkip: '跳过验证',
+                legalSkip: '跳过',
+                captchaLocalNote: '此验证在本地完成，不会上传任何数据。',
+                captchaWrong: '点错了，请再试一次',
+                captchaTries: '还可以尝试 {n} 次',
+                legalPageTitle: '法律与开源',
+                legalPageSubtitle: '请查看以下条款与项目链接。',
+                legalTermsTitle: '条款与政策',
+                legalReposTitle: '开源仓库',
+                legalAgree: '我已阅读并同意以上条款'
+            },
+            'zh-TW': {
+                userPageTitle: '使用者',
+                userPageSubtitle: '設定頭像、使用者名稱和郵箱。',
+                userAvatarTitle: '頭像',
+                userUploadAvatar: '上傳自定義頭像',
+                userResetAvatar: '恢復預設頭像',
+                userNameTitle: '使用者名稱',
+                userNamePlaceholder: '請輸入使用者名稱',
+                userEmailTitle: '郵箱',
+                userEmailPlaceholder: '請輸入郵箱',
+                userNameRequired: '使用者名稱不能為空',
+                userEmailInvalid: '郵箱格式不正確',
+                userNameInvalidChars: '使用者名稱包含非法字元，僅支援字母、數字、中文、日文、泰文、空格、下劃線、短橫線和點',
+                captchaTitle: '請驗證您是真人',
+                captchaSubtitle: '請點選最小的三角形符號',
+                captchaRefresh: '重新整理圖形',
+                captchaSkip: '跳過驗證',
+                legalSkip: '跳過',
+                captchaLocalNote: '此驗證在本地完成，不會上傳任何資料。',
+                captchaWrong: '點錯了，請再試一次',
+                captchaTries: '還可以嘗試 {n} 次',
+                legalPageTitle: '法律與開源',
+                legalPageSubtitle: '請檢視以下條款與專案連結。',
+                legalTermsTitle: '條款與政策',
+                legalReposTitle: '開源倉庫',
+                legalAgree: '我已閱讀並同意以上條款',
+            },
+
+
+
+            ms: {
+                userPageTitle: 'Pengguna',
+                userPageSubtitle: 'Tetapkan avatar, nama pengguna dan e-mel anda.',
+                userAvatarTitle: 'Avatar',
+                userUploadAvatar: 'Muat Naik Avatar Tersuai',
+                userResetAvatar: 'Pulihkan Avatar Lalai',
+                userNameTitle: 'Nama Pengguna',
+                userNamePlaceholder: 'Masukkan nama pengguna',
+                userEmailTitle: 'E-mel',
+                userEmailPlaceholder: 'Masukkan e-mel',
+                userNameRequired: 'Nama pengguna tidak boleh kosong.',
+                userEmailInvalid: 'Format e-mel tidak sah.',
+                userNameInvalidChars: 'Nama pengguna mengandungi aksara tidak sah. Hanya huruf, nombor, CJK, Thai, ruang, garis bawah, sempang dan titik dibenarkan.',
+                captchaTitle: 'Sahkan anda bukan bot',
+                captchaSubtitle: 'Sila klik segi tiga yang paling kecil',
+                captchaRefresh: 'Muat semula bentuk',
+                captchaSkip: 'Langkau pengesahan',
+                legalSkip: 'Langkau',
+                captchaLocalNote: 'Pengesahan ini berjalan secara tempatan. Tiada data dimuat naik.',
+                captchaWrong: 'Bentuk salah, sila cuba lagi',
+                captchaTries: '{n} percubaan lagi',
+                legalPageTitle: 'Undang-undang & Sumber Terbuka',
+                legalPageSubtitle: 'Sila semak terma dan pautan projek di bawah.',
+                legalTermsTitle: 'Terma & Privasi',
+                legalReposTitle: 'Repositori Sumber Terbuka',
+                legalAgree: 'Saya telah membaca dan bersetuju dengan terma di atas.'
+            },
+            th: {
+                userPageTitle: 'ผู้ใช้',                userPageSubtitle: 'ตั้งค่ารูปประจำตัว ชื่อผู้ใช้ และอีเมล',
+                userAvatarTitle: 'รูปประจำตัว',
+                userUploadAvatar: 'อัปโหลดรูปที่กำหนดเอง',
+                userResetAvatar: 'คืนค่ารูปเริ่มต้น',
+                userNameTitle: 'ชื่อผู้ใช้',
+                userNamePlaceholder: 'กรอกชื่อผู้ใช้',
+                userEmailTitle: 'อีเมล',
+                userEmailPlaceholder: 'กรอกอีเมล',
+                userNameRequired: 'ชื่อผู้ใช้ต้องไม่ว่าง',
+                userEmailInvalid: 'รูปแบบอีเมลไม่ถูกต้อง',
+                userNameInvalidChars: 'ชื่อผู้ใช้มีอักขระที่ไม่ถูกต้อง อนุญาตเฉพาะตัวอักษร ตัวเลข ภาษาไทย ช่องว่าง _ - และ .',
+                captchaTitle: 'โปรดยืนยันว่าคุณเป็นมนุษย์',
+                captchaSubtitle: 'กรุณาคลิกรูปสามเหลี่ยมที่เล็กที่สุด',
+                captchaRefresh: 'สุ่มรูปใหม่',
+                captchaSkip: 'ข้ามการยืนยัน',
+                legalSkip: 'ข้าม',
+                captchaLocalNote: 'การยืนยันนี้ทำงานในเครื่องของคุณ ไม่มีการอัปโหลดข้อมูลใด ๆ',
+                captchaWrong: 'คลิกผิด กรุณาลองอีกครั้ง',
+                captchaTries: 'เหลืออีก {n} ครั้ง',
+                legalPageTitle: 'ข้อกฎหมายและโอเพ่นซอร์ส',
+                legalPageSubtitle: 'โปรดตรวจสอบข้อกำหนดและลิงก์โปรเจกต์ด้านล่าง',
+                legalTermsTitle: 'ข้อกำหนดและความเป็นส่วนตัว',
+                legalReposTitle: 'ที่เก็บโค้ดโอเพ่นซอร์ส',
+                legalAgree: 'ฉันได้อ่านและยอมรับข้อกำหนดข้างต้นแล้ว'
+            },
+            ja: {
+                userPageTitle: 'ユーザー',
+                userPageSubtitle: 'アバター、ユーザー名、メールアドレスを設定します。',
+                userAvatarTitle: 'アバター',
+                userUploadAvatar: 'カスタムアバターをアップロード',
+                userResetAvatar: 'デフォルトアバターに戻す',
+                userNameTitle: 'ユーザー名',
+                userNamePlaceholder: 'ユーザー名を入力',
+                userEmailTitle: 'メールアドレス',
+                userEmailPlaceholder: 'メールアドレスを入力',
+                userNameRequired: 'ユーザー名は必須です。',
+                userEmailInvalid: 'メールアドレスの形式が正しくありません。',
+                userNameInvalidChars: 'ユーザー名に使用できない文字が含まれています。使用できるのは文字・数字・日本語・スペース・_ - . のみです。',
+                captchaTitle: 'あなたが人間であることを確認してください',
+                captchaSubtitle: '一番小さい三角形をクリックしてください',
+                captchaRefresh: '図形を再表示',
+                captchaSkip: '確認をスキップ',
+                legalSkip: 'スキップ',
+                captchaLocalNote: 'この確認は端末内で行われ、データは一切アップロードされません。',
+                captchaWrong: '違います。もう一度お試しください',
+                captchaTries: 'あと {n} 回試せます',
+                legalPageTitle: '法務とオープンソース',
+                legalPageSubtitle: '以下の規約とプロジェクトリンクをご確認ください。',
+                legalTermsTitle: '規約とポリシー',
+                legalReposTitle: 'オープンソースリポジトリ',
+                legalAgree: '上記の規約を読み、同意します'
             }
-            : {
-                userPageTitle: '\u7528\u6237',
-                userPageSubtitle: '\u8bbe\u7f6e\u5934\u50cf\u3001\u7528\u6237\u540d\u548c\u90ae\u7bb1\u3002',
-                userAvatarTitle: '\u5934\u50cf',
-                userUploadAvatar: '\u4e0a\u4f20\u81ea\u5b9a\u4e49\u5934\u50cf',
-                userResetAvatar: '\u6062\u590d\u9ed8\u8ba4\u5934\u50cf',
-                userNameTitle: '\u7528\u6237\u540d',
-                userNamePlaceholder: '\u8bf7\u8f93\u5165\u7528\u6237\u540d',
-                userEmailTitle: '\u90ae\u7bb1',
-                userEmailPlaceholder: '\u8bf7\u8f93\u5165\u90ae\u7bb1',
-                userNameRequired: '\u7528\u6237\u540d\u4e0d\u80fd\u4e3a\u7a7a',
-                userEmailInvalid: '\u90ae\u7bb1\u683c\u5f0f\u4e0d\u6b63\u786e'
-            };
-        return { ...base, ...(this.i18n[lang] || this.i18n.zh) };
+        };
+        const base = userMaps[lang] || userMaps.zh;
+        let main;
+        if (this.i18n[lang]) {
+            main = this.i18n[lang];
+        } else if (lang === 'zh-TW') {
+            main = this._zhTwDict();
+        } else {
+            main = this.i18n.zh;
+        }
+        return { ...base, ...main };
+    },
+
+    _zhTwDict() {
+        if (!this._zhTwCache && typeof I18n !== 'undefined' && I18n.zhTw) {
+            const out = {};
+            for (const k in this.i18n.zh) {
+                const v = this.i18n.zh[k];
+                out[k] = typeof v === 'string' ? I18n.zhTw(v) : v;
+            }
+            this._zhTwCache = out;
+        }
+        return this._zhTwCache || this.i18n.zh;
     },
 
     /* ===== Welcome animation (Step 0) ===== */
@@ -2978,7 +4090,7 @@ const OOBE = {
         const bridge = document.createElement('img');
         bridge.className = 'oobe-logo-bridge';
         bridge.src = bootLogoEl.currentSrc || bootLogoEl.src || this.welcomeLogoEl.currentSrc || this.welcomeLogoEl.src;
-        bridge.alt = 'NyouOS';
+        bridge.alt = 'RynoOS';
         bridge.style.left = `${startRect.left}px`;
         bridge.style.top = `${startRect.top}px`;
         bridge.style.width = `${startRect.width}px`;
@@ -3125,14 +4237,14 @@ const OOBE = {
 
     _startWelcomeBrandSequence(delay = 320) {
         if (this.welcomeBrandTextEl) {
-            this.welcomeBrandTextEl.textContent = this._langCode() === 'zh'
-                ? 'NyouOS 青山湖'
-                : 'NyouOS Qingshan Lake';
+            this.welcomeBrandTextEl.textContent = this._isZh()
+                ? this._tw('RynoOS 青山湖')
+                : 'RynoOS Qingshan Lake';
         }
-        this.welcomeCopyEl?.classList.toggle('is-english', this._langCode() !== 'zh');
+        this.welcomeCopyEl?.classList.toggle('is-english', !this._isZh());
         if (this.welcomeBrandEl) {
             this.welcomeBrandEl.classList.remove('is-revealing', 'is-transforming', 'is-finished');
-            this.welcomeBrandEl.classList.toggle('is-english', this._langCode() !== 'zh');
+            this.welcomeBrandEl.classList.toggle('is-english', !this._isZh());
             void this.welcomeBrandEl.offsetWidth;
         }
 
@@ -3159,9 +4271,9 @@ const OOBE = {
     _cycleWelcomeText() {
         if (!this.welcomeTextEl || this.currentStep !== 0) return;
 
-        const texts = this._langCode() === 'zh'
-            ? ['欢\u00a0迎', 'Welcome']
-            : ['Welcome', '欢\u00a0迎'];
+        const texts = this._isZh()
+            ? [this._tw('欢\u00a0迎'), 'Welcome']
+            : ['Welcome', this._tw('欢\u00a0迎')];
         const text = texts[this.welcomeTextIndex % texts.length];
         this.welcomeBrandEl?.classList.add('is-finished');
 

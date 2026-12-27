@@ -157,7 +157,7 @@ const Fingo = {
 
     _renderContextMenu() {
         if (!this.contextMenuEl) return;
-        const label = this.lang() === 'zh' ? '打开Fingo AI设置' : 'Open Fingo AI Settings';
+        const label = this._t({zh:'打开Daola AI设置','zh-TW':'開啟Daola AI設定',en:'Open Daola AI Settings',th:'เปิดการตั้งค่า Daola AI',ja:'Daola AI 設定を開く'});
         this.contextMenuEl.innerHTML = `
             <div class="context-menu-item" data-action="open-fingo-settings">
                 <img src="Theme/Icon/Symbol_icon/stroke/Settings.svg" alt="">
@@ -233,12 +233,25 @@ const Fingo = {
     },
 
     lang() {
-        return (I18n && I18n.currentLang === 'en') ? 'en' : 'zh';
+        return (I18n && I18n.currentLang) || 'zh';
+    },
+
+    _isZhLang() {
+        const l = this.lang();
+        return l === 'zh' || l === 'zh-TW';
+    },
+
+    _t(map) {
+        if (!map) return '';
+        const l = this.lang();
+        if (map[l] !== undefined && map[l] !== null) return map[l];
+        if (map.en !== undefined && map.en !== null) return map.en;
+        return map.zh || '';
     },
 
     _updateInputPlaceholder() {
         if (!this.input) return;
-        this.input.placeholder = this.lang() === 'zh' ? '问你想问' : 'Ask me anything...';
+        this.input.placeholder = this._t({zh:'问你想问','zh-TW':'問你想問',en:'Ask me anything...',th:'ถามอะไรก็ได้',ja:'何でも聞いてね'});
     },
 
     getSessionApiKey() {
@@ -270,9 +283,7 @@ const Fingo = {
 
     saveApiKeyPermanentPlain(apiKey) {
         // Security hardening: permanently storing API keys in plain text is disabled.
-        throw new Error(this.lang() === 'zh'
-            ? '出于安全原因，已禁用永久明文保存 API Key。'
-            : 'Permanent plain-text API key storage is disabled for security reasons.');
+        throw new Error(this._t({zh:'出于安全原因，已禁用永久明文保存 API Key。','zh-TW':'出於安全原因，已停用永久明文儲存 API Key。',en:'Permanent plain-text API key storage is disabled for security reasons.',th:'ด้วยเหตุผลด้านความปลอดภัย ระบบได้ปิดการบันทึก API Key แบบข้อความธรรมดาถาวร',ja:'セキュリティ上の理由により、API Key の平文による恒久的な保存は無効になっています'}));
     },
 
     clearApiKey() {
@@ -321,7 +332,7 @@ const Fingo = {
     },
 
     async _encryptApiKey(apiKey, passphrase) {
-        if (!this._isWebCryptoAvailable()) throw new Error(this.lang() === 'zh' ? '当前浏览器不支持 WebCrypto。' : 'WebCrypto is not available.');
+        if (!this._isWebCryptoAvailable()) throw new Error(this._t({zh:'当前浏览器不支持 WebCrypto。','zh-TW':'當前瀏覽器不支援 WebCrypto。',en:'WebCrypto is not available.',th:'เบราว์เซอร์นี้ไม่รองรับ WebCrypto',ja:'このブラウザは WebCrypto をサポートしていません'}));
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const key = await this._deriveEncryptionKey(passphrase, salt, ['encrypt']);
@@ -340,9 +351,9 @@ const Fingo = {
 
     async _decryptApiKey(payload, passphrase) {
         if (!payload || !payload.ciphertext || !payload.salt || !payload.iv) {
-            throw new Error(this.lang() === 'zh' ? '加密数据无效。' : 'Encrypted payload is invalid.');
+            throw new Error(this._t({zh:'加密数据无效。','zh-TW':'加密資料無效。',en:'Encrypted payload is invalid.',th:'ข้อมูลที่เข้ารหัสไม่ถูกต้อง',ja:'暗号化データが無効です'}));
         }
-        if (!this._isWebCryptoAvailable()) throw new Error(this.lang() === 'zh' ? '当前浏览器不支持 WebCrypto。' : 'WebCrypto is not available.');
+        if (!this._isWebCryptoAvailable()) throw new Error(this._t({zh:'当前浏览器不支持 WebCrypto。','zh-TW':'當前瀏覽器不支援 WebCrypto。',en:'WebCrypto is not available.',th:'เบราว์เซอร์นี้ไม่รองรับ WebCrypto',ja:'このブラウザは WebCrypto をサポートしていません'}));
         const salt = new Uint8Array(this._base64ToBuffer(payload.salt));
         const iv = new Uint8Array(this._base64ToBuffer(payload.iv));
         const data = this._base64ToBuffer(payload.ciphertext);
@@ -362,7 +373,7 @@ const Fingo = {
             return false;
         }
         if (!passphrase || passphrase.length < 8) {
-            throw new Error(this.lang() === 'zh' ? '口令至少 8 位。' : 'Passphrase must be at least 8 characters.');
+            throw new Error(this._t({zh:'口令至少 8 位。','zh-TW':'口令至少 8 位。',en:'Passphrase must be at least 8 characters.',th:'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร',ja:'パスフレーズは8文字以上必要です'}));
         }
         const encrypted = await this._encryptApiKey(clean, passphrase);
         this._sessionApiKey = clean;
@@ -376,15 +387,14 @@ const Fingo = {
     },
 
     _promptDecryptPassphrase() {
-        const isZh = this.lang() === 'zh';
         return new Promise((resolve) => {
             FluentUI.InputDialog({
-                title: isZh ? '输入解密口令' : 'Enter Passphrase',
-                placeholder: isZh ? '请输入用于解密 API Key 的口令' : 'Enter the passphrase for your API Key',
+                title: this._t({zh:'输入解密口令','zh-TW':'輸入解密口令',en:'Enter Passphrase',th:'ป้อนรหัสผ่านเพื่อถอดรหัส',ja:'復号パスフレーズを入力'}),
+                placeholder: this._t({zh:'请输入用于解密 API Key 的口令','zh-TW':'請輸入用於解密 API Key 的口令',en:'Enter the passphrase for your API Key',th:'ป้อนรหัสผ่านสำหรับถอดรหัส API Key',ja:'API Key の復号に使うパスフレーズを入力してください'}),
                 inputType: 'password',
                 minLength: 1,
-                confirmText: isZh ? '解密' : 'Decrypt',
-                cancelText: isZh ? '取消' : 'Cancel',
+                confirmText: this._t({zh:'解密','zh-TW':'解密',en:'Decrypt',th:'ถอดรหัส',ja:'復号'}),
+                cancelText: this._t({zh:'取消','zh-TW':'取消',en:'Cancel',th:'ยกเลิก',ja:'キャンセル'}),
                 onConfirm: (val) => resolve((val || '').trim()),
                 onCancel: () => resolve(null)
             });
@@ -416,8 +426,8 @@ const Fingo = {
             } catch (error) {
                 if (typeof FluentUI !== 'undefined' && FluentUI.Toast) {
                     FluentUI.Toast({
-                        title: 'Fingo AI',
-                        message: this.lang() === 'zh' ? 'API Key 解密失败，请检查口令。' : 'Failed to decrypt API Key.',
+                        title: 'Daola AI',
+                        message: this._t({zh:'API Key 解密失败，请检查口令。','zh-TW':'API Key 解密失敗，請檢查口令。',en:'Failed to decrypt API Key.',th:'ไม่สามารถถอดรหัส API Key ได้ โปรดตรวจสอบรหัสผ่าน',ja:'API Key の復号に失敗しました。パスフレーズを確認してください'}),
                         type: 'error'
                     });
                 }
@@ -448,7 +458,7 @@ const Fingo = {
             const copyBtn = document.createElement('button');
             copyBtn.type = 'button';
             copyBtn.className = 'fingo-copy-btn';
-            const tip = this.lang() === 'zh' ? '复制内容' : 'Copy message';
+            const tip = this._t({zh:'复制内容','zh-TW':'複製內容',en:'Copy message',th:'คัดลอกข้อความ',ja:'コピー'});
             copyBtn.title = tip;
             copyBtn.setAttribute('aria-label', tip);
 
@@ -575,7 +585,7 @@ const Fingo = {
         if (!this.historyEl) return;
         this.historyEl.innerHTML = '';
         if (!this.conversations.length || (this.conversations.length === 1 && !this.conversations[0].messages.length)) {
-            this.historyEl.innerHTML = `<div class="fingo-history-empty">${this.lang() === 'zh' ? '暂无历史记录' : 'No history'}</div>`;
+            this.historyEl.innerHTML = `<div class="fingo-history-empty">${this._t({zh:'暂无历史记录','zh-TW':'暫無歷史記錄',en:'No history',th:'ไม่มีประวัติ',ja:'履歴はありません'})}</div>`;
             return;
         }
         this.conversations.forEach(c => {
@@ -851,7 +861,7 @@ const Fingo = {
         if (!payload || typeof payload !== 'object') return '';
 
         const lang = this.lang();
-        const localized = payload[lang] ?? payload.zh ?? payload.en ?? '';
+        const localized = payload[lang] ?? payload.en ?? payload.zh ?? '';
         if (Array.isArray(localized)) {
             if (!localized.length) return '';
             return localized[Math.floor(Math.random() * localized.length)] || '';
@@ -870,13 +880,21 @@ const Fingo = {
         const month = String(now.getMonth() + 1).padStart(2, '0');
         const day = String(now.getDate()).padStart(2, '0');
         const lang = this.lang();
-        const dateText = lang === 'zh'
+        const isZhFmt = lang === 'zh' || lang === 'zh-TW';
+        const dateText = isZhFmt
             ? `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`
             : `${now.getFullYear()}-${month}-${day}`;
 
         const weekZh = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        const weekTw = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
         const weekEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-        const weekdayText = lang === 'zh' ? weekZh[now.getDay()] : weekEn[now.getDay()];
+        const weekTh = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัส', 'ศุกร์', 'เสาร์'];
+        const weekJa = ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'];
+        const weekdayText = lang === 'zh' ? weekZh[now.getDay()]
+            : lang === 'zh-TW' ? weekTw[now.getDay()]
+            : lang === 'en' ? weekEn[now.getDay()]
+            : lang === 'th' ? weekTh[now.getDay()]
+            : weekJa[now.getDay()];
 
         return template
             .replace(/\{time\}/g, timeText)
@@ -905,7 +923,7 @@ const Fingo = {
 
         const app = content.replace(/[.,!?，。！？]/g, ' ').trim();
         const lang = langOverride === 'en' ? 'en' : (langOverride === 'zh' ? 'zh' : this.lang());
-        return app || (lang === 'zh' ? '应用' : 'app');
+        return app || (this._t({zh:'应用','zh-TW':'應用',en:'app',th:'แอป',ja:'アプリ'}));
     },
 
     buildPreviewReply(rawText, options = {}) {
@@ -918,7 +936,7 @@ const Fingo = {
                 return this._formatDynamicText(payload[Math.floor(Math.random() * payload.length)] || '');
             }
             if (typeof payload === 'object') {
-                const localized = payload[lang] ?? payload.zh ?? payload.en ?? '';
+                const localized = payload[lang] ?? payload.en ?? payload.zh ?? '';
                 if (Array.isArray(localized)) {
                     if (!localized.length) return '';
                     return this._formatDynamicText(localized[Math.floor(Math.random() * localized.length)] || '');
@@ -931,7 +949,7 @@ const Fingo = {
         const text = String(rawText || '').trim();
         const fallbackText = options.fallbackText
             || resolvePayload(typeof FingoData !== 'undefined' ? FingoData.fallback : null)
-            || (lang === 'zh' ? '抱歉，我暂时没听懂。' : 'Sorry, I did not understand.');
+            || (this._t({zh:'抱歉，我暂时没听懂。','zh-TW':'抱歉，我暫時沒聽懂。',en:'Sorry, I did not understand.',th:'ขอโทษ ฉันไม่เข้าใจในตอนนี้',ja:'すみません、よくわかりませんでした'}));
         if (!text) return fallbackText;
 
         const commands = (typeof FingoData !== 'undefined' && FingoData && FingoData.commands)
@@ -941,13 +959,33 @@ const Fingo = {
 
         const blockedKeys = Array.isArray(options.blockedKeys) ? options.blockedKeys : [];
         const blockedText = options.blockedText
-            || (lang === 'zh' ? '这个功能需要进入系统后才能使用。' : 'This feature requires entering the system first.');
+            || (this._t({zh:'这个功能需要进入系统后才能使用。','zh-TW':'這個功能需要進入系統後才能使用。',en:'This feature requires entering the system first.',th:'ฟังก์ชันนี้ต้องเข้าสู่ระบบก่อนใช้งาน',ja:'この機能はシステムに入ってから使用できます'}));
         const onAction = typeof options.onAction === 'function' ? options.onAction : null;
 
         const lower = text.toLowerCase();
         const normalized = this._normalizeInputText(lower);
         const compact = this._compactText(normalized);
         const specialKeys = ['shortcutsHelp', 'uninstall', 'install', 'repair', 'wallpaper'];
+        // 屏蔽动作优先：install/uninstall/repair/wallpaper 等命中即返回专门提示，
+        // 不让扩展库或模糊匹配绕过。
+        for (const key of blockedKeys) {
+            const bcmd = commands[key];
+            if (!bcmd || !Array.isArray(bcmd.keywords)) continue;
+            for (const kw of bcmd.keywords) {
+                if (this._keywordMatched(lower, normalized, compact, kw)) return blockedText;
+            }
+        }
+
+        // 用户自定义扩展库（Daola/Ai.txt）的精确问法优先于内置库的模糊匹配，
+        // 这样用户在 Ai.txt 里明确定义的问题不会被内置库的单字误匹配抢走。
+        // 注意：接了 API 的场景不会走到这里——调用方在 API 模式直接走 _callApi。
+        try {
+            if (typeof DaolaCustomQA !== 'undefined' && DaolaCustomQA && typeof DaolaCustomQA.query === 'function') {
+                const custom = DaolaCustomQA.query(text, lang, true);
+                if (custom) return custom;
+            }
+        } catch (_) { /* 扩展库不可用则继续走内置库 */ }
+
         const orderedKeys = [
             ...specialKeys.filter((key) => commands[key]),
             ...Object.keys(commands).filter((key) => !specialKeys.includes(key) && key !== 'openApp'),
@@ -985,10 +1023,19 @@ const Fingo = {
             }
             if (reply && reply.includes('{app}')) {
                 const appName = this._extractAppNameFromText(text, cmd.keywords, lang);
-                reply = reply.replace(/\{app\}/g, appName || (lang === 'zh' ? '应用' : 'app'));
+                reply = reply.replace(/\{app\}/g, appName || (this._t({zh:'应用','zh-TW':'應用',en:'app',th:'แอป',ja:'アプリ'})));
             }
             return reply || fallbackText;
         }
+
+        // 内置知识库未命中：查用户自定义扩展库（Daola/Ai.txt）。
+        // 注意：接了 API 的场景不会走到这里——调用方在 API 模式直接走 _callApi。
+        try {
+            if (typeof DaolaCustomQA !== 'undefined' && DaolaCustomQA && typeof DaolaCustomQA.query === 'function') {
+                const custom = DaolaCustomQA.query(text, lang);
+                if (custom) return custom;
+            }
+        } catch (_) { /* 扩展库不可用则回落内置兜底 */ }
 
         return fallbackText;
     },
@@ -1021,9 +1068,7 @@ const Fingo = {
                 ? await this.getApiKeyForRequest()
                 : null;
             if (!apiKey) {
-                const msg = this.lang() === 'zh'
-                    ? 'API 错误，请检查 API Key 是否正确。请先在 Fingo AI 设置中填写有效 Key。'
-                    : 'API error, please check your API Key. Set a valid key in Fingo AI settings first.';
+                const msg = this._t({zh:'API 错误，请检查 API Key 是否正确。请先在 Daola AI 设置中填写有效 Key。','zh-TW':'API 錯誤，請檢查 API Key 是否正確。請先在 Daola AI 設定中填寫有效 Key。',en:'API error, please check your API Key. Set a valid key in Daola AI settings first.',th:'API ผิดพลาด โปรดตรวจสอบ API Key กรุณากรอก Key ที่ถูกต้องในการตั้งค่า Daola AI ก่อน',ja:'API エラーです。API Key を確認してください。先に Daola AI 設定で有効な Key を入力してください'});
                 setTimeout(() => this.addMessage(msg, 'bot'), 260);
                 return;
             }
@@ -1063,6 +1108,18 @@ const Fingo = {
                 }
             }
         }
+
+        // 用户自定义扩展库的精确问法优先于普通内置命令的模糊匹配。
+        try {
+            if (typeof DaolaCustomQA !== 'undefined' && DaolaCustomQA && typeof DaolaCustomQA.query === 'function') {
+                const custom = DaolaCustomQA.query(text, this.lang(), true);
+                if (custom) {
+                    setTimeout(() => this.addMessage(custom, 'bot'), 400);
+                    return;
+                }
+            }
+        } catch (_) { /* 扩展库不可用则继续走内置库 */ }
+
         for (const key of Object.keys(cmds)) {
             if (specialKeys.includes(key) || key === 'openApp') continue;
             const cmd = cmds[key];
@@ -1090,7 +1147,16 @@ const Fingo = {
                 }
             }
         }
-        const fallbackText = this._resolveResponse(FingoData.fallback) || (this.lang() === 'zh' ? '抱歉，我暂时没听懂。' : 'Sorry, I did not understand.');
+        // 内置知识库未命中：先查用户自定义扩展库（Daola/Ai.txt），再回落内置兜底。
+        let customReply = null;
+        try {
+            if (typeof DaolaCustomQA !== 'undefined' && DaolaCustomQA && typeof DaolaCustomQA.query === 'function') {
+                customReply = DaolaCustomQA.query(text, this.lang());
+            }
+        } catch (_) { /* 扩展库不可用则忽略 */ }
+        const fallbackText = customReply
+            || this._resolveResponse(FingoData.fallback)
+            || (this._t({zh:'抱歉，我暂时没听懂。','zh-TW':'抱歉，我暫時沒聽懂。',en:'Sorry, I did not understand.',th:'ขอโทษ ฉันไม่เข้าใจในตอนนี้',ja:'すみません、よくわかりませんでした'}));
         setTimeout(() => this.addMessage(fallbackText, 'bot'), 400);
     },
 
@@ -1182,36 +1248,30 @@ const Fingo = {
         const isYes = FingoData.confirmYes.some(w => lower.includes(w));
         const isNo = FingoData.confirmNo.some(w => lower.includes(w));
         if (!isYes && !isNo) {
-            setTimeout(() => this.addMessage(this.lang() === 'zh' ? '请回答「是」或「否」' : 'Please answer "yes" or "no"', 'bot'), 300);
+            setTimeout(() => this.addMessage(this._t({zh:'请回答「是」或「否」','zh-TW':'請回答「是」或「否」',en:'Please answer "yes" or "no"',th:'โปรดตอบ "ใช่" หรือ "ไม่"',ja:'「はい」か「いいえ」で答えてください'}), 'bot'), 300);
             return;
         }
 
         if (pa && pa.type === 'offerQuickStart') {
             this._pendingAction = null;
             if (isYes) {
-                setTimeout(() => this.addMessage(this.lang() === 'zh'
-                    ? '太好了，给你一份超快上手指南：\n1. 按 Alt 打开开始菜单\n2. 按 Alt+I 打开设置\n3. 按 Alt+W 打开任务视图\n4. 想固定应用到任务栏：在开始菜单中右键应用，选「固定到任务栏」\n\n你也可以直接问我：「怎么分屏」「怎么切换语言」「怎么安装应用」。'
-                    : 'Great. Here is a quick-start guide:\n1. Press Alt to open Start Menu\n2. Press Alt+I to open Settings\n3. Press Alt+W to open Task View\n4. To pin an app: right-click it in Start Menu, then choose "Pin to taskbar"\n\nYou can also ask me directly: "how to snap windows", "how to change language", or "how to install apps".', 'bot'), 300);
+                setTimeout(() => this.addMessage(this._t({zh:'太好了，给你一份超快上手指南：\n1. 按 Alt 打开开始菜单\n2. 按 Alt+I 打开设置\n3. 按 Alt+W 打开任务视图\n4. 想固定应用到任务栏：在开始菜单中右键应用，选「固定到任务栏」\n\n你也可以直接问我：「怎么分屏」「怎么切换语言」「怎么安装应用」。','zh-TW':'太好了，給你一份超快上手指南：\n1. 按 Alt 打開開始功能表\n2. 按 Alt+I 開啟設定\n3. 按 Alt+W 開啟工作檢視\n4. 想釘選應用程式到工作列：在開始功能表中按右鍵應用程式，選擇「釘選到工作列」\n\n你也可以直接問我：「怎麼分割視窗」「怎麼切換語言」「怎麼安裝應用程式」。',en:'Great. Here is a quick-start guide:\n1. Press Alt to open Start Menu\n2. Press Alt+I to open Settings\n3. Press Alt+W to open Task View\n4. To pin an app: right-click it in Start Menu, then choose "Pin to taskbar"\n\nYou can also ask me directly: "how to snap windows", "how to change language", or "how to install apps".',th:'เยี่ยมเลย นี่คือคำแนะนำเริ่มต้นด่วน:\n1. กด Alt เพื่อเปิดเมนูเริ่ม\n2. กด Alt+I เพื่อเปิดการตั้งค่า\n3. กด Alt+W เพื่อเปิดมุมมองงาน\n4. ต้องการปักหมุดแอป: คลิกขวาที่แอปในเมนูเริ่ม แล้วเลือก "ปักหมุดที่ทาสก์บาร์"\n\nคุณสามารถถามฉันได้โดยตรง: "จัดหน้าต่างอย่างไร" "เปลี่ยนภาษาอย่างไร" หรือ "ติดตั้งแอปอย่างไร"',ja:'すばらしい！クイックスタートガイドです：\n1. Alt キーでスタートメニューを開く\n2. Alt+I で設定を開く\n3. Alt+W でタスクビューを開く\n4. アプリをタスクバーに固定：スタートメニューで右クリック →「タスクバーにピン留め」\n\n直接聞いてもいいですよ：「画面分割の方法」「言語の切り替え方」「アプリのインストール方法」'}), 'bot'), 300);
             } else {
-                setTimeout(() => this.addMessage(this.lang() === 'zh'
-                    ? '好的，不打扰你啦。需要时随时说「新手教程」或「帮助」。'
-                    : 'No problem. Say "quick start" or "help" whenever you need it.', 'bot'), 300);
+                setTimeout(() => this.addMessage(this._t({zh:'好的，不打扰你啦。需要时随时说「新手教程」或「帮助」。','zh-TW':'好的，不打擾你啦。需要時隨時說「新手教學」或「說明」。',en:'No problem. Say "quick start" or "help" whenever you need it.',th:'ได้เลย ไม่รบกวนคุณแล้ว พูดว่า "เริ่มต้นด่วน" หรือ "ช่วยเหลือ" เมื่อใดก็ได้',ja:'わかりました。必要なときはいつでも「クイックスタート」または「ヘルプ」と言ってください'}), 'bot'), 300);
             }
             return;
         }
 
         this._pendingAction = null;
         if (isNo) {
-            setTimeout(() => this.addMessage(this.lang() === 'zh' ? '好的，已取消操作 ✋' : 'OK, operation cancelled ✋', 'bot'), 300);
+            setTimeout(() => this.addMessage(this._t({zh:'好的，已取消操作 ✋','zh-TW':'好的，已取消操作 ✋',en:'OK, operation cancelled ✋',th:'ตกลง ยกเลิกการดำเนินการแล้ว ✋',ja:'わかりました、操作をキャンセルしました ✋'}), 'bot'), 300);
             return;
         }
         // 用户确认
         if (pa.type === 'disableAutoFullscreen') {
             State.updateSettings({ autoEnterFullscreen: false });
             this._exitDocumentFullscreen();
-            setTimeout(() => this.addMessage(this.lang() === 'zh'
-                ? '已关闭开机自动网页全屏。'
-                : 'Auto web fullscreen on boot is now disabled.', 'bot'), 300);
+            setTimeout(() => this.addMessage(this._t({zh:'已关闭开机自动网页全屏。','zh-TW':'已關閉開機自動網頁全螢幕。',en:'Auto web fullscreen on boot is now disabled.',th:'ปิดการเปิดเต็มหน้าจออัตโนมัติเมื่อเริ่มระบบแล้ว',ja:'起動時の自動全画面表示をオフにしました'}), 'bot'), 300);
             return;
         }
         if (pa.type === 'installAndOpen') {
@@ -1235,9 +1295,7 @@ const Fingo = {
             const name = Desktop.getAppName(installed);
             if (typeof SettingsApp !== 'undefined' && SettingsApp.isAppRepairing(installed.id)) {
                 setTimeout(() => this.addMessage(
-                    lang === 'zh'
-                        ? `${name} 正在修复中，请等待修复完成后再打开。`
-                        : `${name} is being repaired. Please wait until the repair is complete.`,
+                    this._t({zh:`${name} 正在修复中，请等待修复完成后再打开。`,'zh-TW':`${name} 正在修復中，請等待修復完成後再開啟。`,en:`${name} is being repaired. Please wait until the repair is complete.`,th:`${name} กำลังถูกซ่อมแซม โปรดรอให้เสร็จก่อนเปิด`,ja:`${name} は修復中です。完了するまでお待ちください`}),
                     'bot'
                 ), 300);
                 return;
@@ -1291,7 +1349,7 @@ const Fingo = {
             WindowManager.openApp(shopApp.id);
             this._ensurePanelForeground();
         }, 600);
-        setTimeout(() => this.addMessage(lang === 'zh' ? `${shopApp.name} 已安装并打开 ✅` : `${shopApp.name} installed and opened ✅`, 'bot'), 400);
+        setTimeout(() => this.addMessage(this._t({zh:`${shopApp.name} 已安装并打开 ✅`,'zh-TW':`${shopApp.name} 已安裝並開啟 ✅`,en:`${shopApp.name} installed and opened ✅`,th:`ติดตั้งและเปิด ${shopApp.name} แล้ว ✅`,ja:`${shopApp.name} をインストールして開きました ✅`}), 'bot'), 400);
     },
 
     // --- 卸载 ---
@@ -1301,14 +1359,12 @@ const Fingo = {
         if (!app) {
             if (this._isGuideQuestion(text)) {
                 setTimeout(() => this.addMessage(
-                    lang === 'zh'
-                        ? '如果你是问怎么卸载应用：\n1. 打开设置（Alt+I）→ 应用\n2. 找到目标 App 并点卸载\n3. 也可以直接对我说「卸载 + 应用名」'
-                        : 'If you are asking how to uninstall an app:\n1. Open Settings (Alt+I) → Applications\n2. Find the target app and click uninstall\n3. Or tell me directly: "uninstall + app name"',
+                    this._t({zh:'如果你是问怎么卸载应用：\n1. 打开设置（Alt+I）→ 应用\n2. 找到目标 App 并点卸载\n3. 也可以直接对我说「卸载 + 应用名」','zh-TW':'如果你是在問怎麼解除安裝應用程式：\n1. 開啟設定（Alt+I）→ 應用程式\n2. 找到目標 App 並按一下解除安裝\n3. 也可以直接對我說「解除安裝 + 應用程式名稱」',en:'If you are asking how to uninstall an app:\n1. Open Settings (Alt+I) → Applications\n2. Find the target app and click uninstall\n3. Or tell me directly: "uninstall + app name"',th:'ถ้าคุณถามวิธีถอนการติดตั้งแอป:\n1. เปิดการตั้งค่า (Alt+I) → แอป\n2. หาแอปเป้าหมายแล้วคลิกถอนการติดตั้ง\n3. หรือบอกฉันโดยตรง: "ถอนการติดตั้ง + ชื่อแอป"',ja:'アプリのアンインストール方法についての質問でしたら：\n1. 設定（Alt+I）→ アプリを開く\n2. 対象アプリを見つけてアンインストールをクリック\n3. 直接「アンインストール + アプリ名」と言うこともできます'}),
                     'bot'
                 ), 400);
                 return;
             }
-            setTimeout(() => this.addMessage(lang === 'zh' ? '请告诉我你要卸载哪个应用，例如「卸载天气」' : 'Which app? e.g. "uninstall weather"', 'bot'), 400);
+            setTimeout(() => this.addMessage(this._t({zh:'请告诉我你要卸载哪个应用，例如「卸载天气」','zh-TW':'請告訴我你要解除安裝哪個應用，例如「解除安裝天氣」',en:'Which app? e.g. "uninstall weather"',th:'บอกฉันว่าต้องการถอนการติดตั้งแอปไหน เช่น "ถอนการติดตั้งสภาพอากาศ"',ja:'どのアプリをアンインストールしますか？例：「天気をアンインストール」'}), 'bot'), 400);
             return;
         }
         const appName = Desktop.getAppName(app);
@@ -1318,7 +1374,7 @@ const Fingo = {
         }
         if (this._isAppRunning(app.id)) {
             this._pendingAction = { type: 'uninstall', app, appName };
-            setTimeout(() => this.addMessage(lang === 'zh' ? `${appName} 正在运行中，是否关闭并继续卸载？（是/否）` : `${appName}is running. Close it and uninstall? (yes/no)`, 'bot'), 400);
+            setTimeout(() => this.addMessage(this._t({zh:`${appName} 正在运行中，是否关闭并继续卸载？（是/否）`,'zh-TW':`${appName} 正在執行中，是否關閉並繼續卸載？（是/否）`,en:`${appName}is running. Close it and uninstall? (yes/no)`,th:`${appName} กำลังทำงานอยู่ ปิดและถอนการติดตั้งต่อไหม？（ใช่/ไม่）`,ja:`${appName} が実行中です。閉じてアンインストールを続けますか？（はい/いいえ）`}), 'bot'), 400);
             return;
         }
         this._doUninstall(app, appName);
@@ -1349,7 +1405,7 @@ const Fingo = {
     '_handle_install'(text, lower) {
         const lang = this.lang();
         if (typeof AppShop === 'undefined') {
-            setTimeout(() => this.addMessage(lang === 'zh' ? 'App Shop 未加载' : 'App Shop not loaded', 'bot'), 400);
+            setTimeout(() => this.addMessage(this._t({zh:'App Shop 未加载','zh-TW':'App Shop 未載入',en:'App Shop not loaded',th:'App Shop ยังไม่โหลด',ja:'App Shop が読み込まれていません'}), 'bot'), 400);
             return;
         }
         // 在 AppShop 目录中查找
@@ -1360,19 +1416,17 @@ const Fingo = {
         if (!found) {
             if (this._isGuideQuestion(text)) {
                 setTimeout(() => this.addMessage(
-                    lang === 'zh'
-                        ? '如果你是问怎么安装应用：\n1. 打开 App Shop\n2. 选择想安装的应用并点击安装\n3. 也可以直接对我说「安装 + 应用名」\n\n需要的话我也可以现在帮你打开 App Shop。'
-                        : 'If you are asking how to install apps:\n1. Open App Shop\n2. Select an app and click install\n3. Or tell me directly: "install + app name"\n\nI can also open App Shop for you now.',
+                    this._t({zh:'如果你是问怎么安装应用：\n1. 打开 App Shop\n2. 选择想安装的应用并点击安装\n3. 也可以直接对我说「安装 + 应用名」\n\n需要的话我也可以现在帮你打开 App Shop。','zh-TW':'如果你是在問怎麼安裝應用程式：\n1. 開啟 App Shop\n2. 選擇想要安裝的應用程式並按一下安裝\n3. 也可以直接對我說「安裝 + 應用程式名稱」\n\n需要的話我也可以現在幫你開啟 App Shop。',en:'If you are asking how to install apps:\n1. Open App Shop\n2. Select an app and click install\n3. Or tell me directly: "install + app name"\n\nI can also open App Shop for you now.',th:'ถ้าคุณถามวิธีติดตั้งแอป:\n1. เปิด App Shop\n2. เลือกแอปที่ต้องการแล้วคลิกติดตั้ง\n3. หรือบอกฉันโดยตรง: "ติดตั้ง + ชื่อแอป"\n\nถ้าต้องการ ฉันเปิด App Shop ให้คุณได้เลยตอนนี้',ja:'アプリのインストール方法についての質問でしたら：\n1. App Shop を開く\n2. インストールしたいアプリを選んでインストールをクリック\n3. 直接「インストール + アプリ名」と言うこともできます\n\n必要なら今すぐ App Shop を開くこともできます'}),
                     'bot'
                 ), 400);
                 return;
             }
-            setTimeout(() => this.addMessage(lang === 'zh' ? '⚠️ 该应用还未上架 App Shop，暂时无法安装。\n你可以打开 App Shop 浏览可用应用。' : '⚠️ This app is not available in App Shop yet.\nOpen App Shop to browse available apps.', 'bot'), 400);
+            setTimeout(() => this.addMessage(this._t({zh:'⚠️ 该应用还未上架 App Shop，暂时无法安装。\n你可以打开 App Shop 浏览可用应用。','zh-TW':'⚠️ 該應用還未上架 App Shop，暫時無法安裝。\n你可以開啟 App Shop 瀏覽可用應用。',en:'⚠️ This app is not available in App Shop yet.\nOpen App Shop to browse available apps.',th:'⚠️ แอปนี้ยังไม่พร้อมใช้งานใน App Shop ตอนนี้ยังติดตั้งไม่ได้\nเปิด App Shop เพื่อดูแอปที่มีอยู่',ja:'⚠️ このアプリはまだ App Shop に掲載されていません。今はインストールできません。\nApp Shop を開いて利用可能なアプリを確認できます'}), 'bot'), 400);
             return;
         }
         // 检查是否已安装
         if (Desktop.apps.find(a => a.id === found.id)) {
-            setTimeout(() => this.addMessage(lang === 'zh' ? `${found.name}已经安装了 ✅` : `${found.name}is already installed ✅`, 'bot'), 400);
+            setTimeout(() => this.addMessage(this._t({zh:`${found.name}已经安装了 ✅`,'zh-TW':`${found.name}已經安裝了 ✅`,en:`${found.name}is already installed ✅`,th:`${found.name} ติดตั้งอยู่แล้ว ✅`,ja:`${found.name} はすでにインストールされています ✅`}), 'bot'), 400);
             return;
         }
         // 执行安装
@@ -1398,7 +1452,7 @@ const Fingo = {
                 AppShop.saveInstalledApps(savedApps);
             }
         }
-        setTimeout(() => this.addMessage(lang === 'zh' ? `${found.name} 安装成功 ✅` : `${found.name}installed successfully ✅`, 'bot'), 400);
+        setTimeout(() => this.addMessage(this._t({zh:`${found.name} 安装成功 ✅`,'zh-TW':`${found.name} 安裝成功 ✅`,en:`${found.name}installed successfully ✅`,th:`ติดตั้ง ${found.name} สำเร็จ ✅`,ja:`${found.name} のインストールに成功しました ✅`}), 'bot'), 400);
     },
 
     // --- 修复 ---
@@ -1406,13 +1460,13 @@ const Fingo = {
         const lang = this.lang();
         const app = this._findApp(lower);
         if (!app) {
-            setTimeout(() => this.addMessage(lang === 'zh' ? '请告诉我你要修复哪个应用，例如「修复浏览器」' : 'Which app? e.g. "repair browser"', 'bot'), 400);
+            setTimeout(() => this.addMessage(this._t({zh:'请告诉我你要修复哪个应用，例如「修复浏览器」','zh-TW':'請告訴我你要修復哪個應用，例如「修復瀏覽器」',en:'Which app? e.g. "repair browser"',th:'บอกฉันว่าต้องการซ่อมแซมแอปไหน เช่น "ซ่อมแซมเบราว์เซอร์"',ja:'どのアプリを修復しますか？例：「ブラウザを修復」'}), 'bot'), 400);
             return;
         }
         const appName = Desktop.getAppName(app);
         if (this._isAppRunning(app.id)) {
             this._pendingAction = { type: 'repair', app, appName };
-            setTimeout(() => this.addMessage(lang === 'zh' ? `${appName} 正在运行中，是否关闭并继续修复？（是/否）` : `${appName}is running. Close it and repair? (yes/no)`, 'bot'), 400);
+            setTimeout(() => this.addMessage(this._t({zh:`${appName} 正在运行中，是否关闭并继续修复？（是/否）`,'zh-TW':`${appName} 正在執行中，是否關閉並繼續修復？（是/否）`,en:`${appName}is running. Close it and repair? (yes/no)`,th:`${appName} กำลังทำงานอยู่ ปิดและซ่อมแซมต่อไหม？（ใช่/ไม่）`,ja:`${appName} が実行中です。閉じて修復を続けますか？（はい/いいえ）`}), 'bot'), 400);
             return;
         }
         this._doRepair(app, appName);
@@ -1436,10 +1490,10 @@ const Fingo = {
             if (data && data.url) {
                 await State.setWallpaper('desktop', data.url, { sourceType: 'bing', sourceUrl: data.url });
                 if (typeof Desktop !== 'undefined') await Desktop.updateWallpaper();
-                setTimeout(() => this.addMessage(lang === 'zh' ? '壁纸已更换 🖼️\n想要更多精彩壁纸？试试打开「照片」应用吧！' : 'Wallpaper changed 🖼️\nWant more? Try the Photos app!', 'bot'), 1200);
+                setTimeout(() => this.addMessage(this._t({zh:'壁纸已更换 🖼️\n想要更多精彩壁纸？试试打开「照片」应用吧！','zh-TW':'桌布已更換 🖼️\n想要更多精彩桌布？試試開啟「照片」應用吧！',en:'Wallpaper changed 🖼️\nWant more? Try the Photos app!',th:'เปลี่ยนวอลเปเปอร์แล้ว 🖼️\nอยากได้วอลเปเปอร์เพิ่มไหม ลองเปิดแอป "รูปภาพ" สิ!',ja:'壁紙を変更しました 🖼️\nもっと壁紙を見たい？「写真」アプリを開いてみて！'}), 'bot'), 1200);
             } else { throw new Error('No URL'); }
         } catch (e) {
-            setTimeout(() => this.addMessage(lang === 'zh' ? '获取壁纸失败，请稍后再试 😥' : 'Failed to fetch wallpaper, try again later 😥', 'bot'), 1200);
+            setTimeout(() => this.addMessage(this._t({zh:'获取壁纸失败，请稍后再试 😥','zh-TW':'獲取桌布失敗，請稍後再試 😥',en:'Failed to fetch wallpaper, try again later 😥',th:'ไม่สามารถรับวอลเปเปอร์ได้ โปรดลองใหม่ในภายหลัง 😥',ja:'壁紙の取得に失敗しました。後でもう一度お試しください 😥'}), 'bot'), 1200);
         }
     },
 
@@ -1530,9 +1584,9 @@ const Fingo = {
     _replyControlValue(kind, value) {
         const lang = this.lang();
         const label = kind === 'brightness'
-            ? (lang === 'zh' ? '亮度' : 'Brightness')
-            : (lang === 'zh' ? '音量' : 'Volume');
-        this._replyLater(lang === 'zh' ? `${label}已调到 ${value}%` : `${label} set to ${value}%`);
+            ? (this._t({zh:'亮度','zh-TW':'亮度',en:'Brightness',th:'ความสว่าง',ja:'明るさ'}))
+            : (this._t({zh:'音量','zh-TW':'音量',en:'Volume',th:'ระดับเสียง',ja:'音量'}));
+        this._replyLater(this._t({zh:`${label}已调到 ${value}%`,'zh-TW':`${label}已調到 ${value}%`,en:`${label} set to ${value}%`,th:`ปรับ${label}เป็น ${value}% แล้ว`,ja:`${label}を ${value}% に設定しました`}));
     },
 
     '_handle_volumeUp'() {
@@ -1546,7 +1600,7 @@ const Fingo = {
     '_handle_volumeSet'(text) {
         const value = this._extractPercentValue(text);
         if (value === null) {
-            this._replyLater(this.lang() === 'zh' ? '请告诉我要把音量调到多少，比如“音量 50”。' : 'Tell me the target volume, for example "volume 50".');
+            this._replyLater(this._t({zh:'请告诉我要把音量调到多少，比如“音量 50”。','zh-TW':'請告訴我要把音量調到多少，比如“音量 50”。',en:'Tell me the target volume, for example "volume 50".',th:'บอกฉันว่าต้องการปรับระดับเสียงเท่าไหร่ เช่น "ระดับเสียง 50"',ja:'音量をいくつに設定しますか？例：「音量 50」'}));
             return;
         }
         this._replyControlValue('volume', this._setSystemVolume(value));
@@ -1575,7 +1629,7 @@ const Fingo = {
     '_handle_brightnessSet'(text) {
         const value = this._extractPercentValue(text);
         if (value === null) {
-            this._replyLater(this.lang() === 'zh' ? '请告诉我要把亮度调到多少，比如“亮度 70”。' : 'Tell me the target brightness, for example "brightness 70".');
+            this._replyLater(this._t({zh:'请告诉我要把亮度调到多少，比如“亮度 70”。','zh-TW':'請告訴我要把亮度調到多少，比如“亮度 70”。',en:'Tell me the target brightness, for example "brightness 70".',th:'บอกฉันว่าต้องการปรับความสว่างเท่าไหร่ เช่น "ความสว่าง 70"',ja:'明るさをいくつに設定しますか？例：「明るさ 70」'}));
             return;
         }
         this._replyControlValue('brightness', this._setSystemBrightness(value));
@@ -1604,9 +1658,7 @@ const Fingo = {
     _replyMediaResult(action) {
         this._ensureMediaReady((ok) => {
             if (!ok) {
-                this._replyLater(this.lang() === 'zh'
-                    ? '媒体库里还没有可播放的音乐，请先在多媒体 App 导入歌曲。'
-                    : 'There is no playable music in the media library. Import songs in Multimedia first.');
+                this._replyLater(this._t({zh:'媒体库里还没有可播放的音乐，请先在多媒体 App 导入歌曲。','zh-TW':'媒體庫裡還沒有可播放的音樂，請先在多媒體 App 匯入歌曲。',en:'There is no playable music in the media library. Import songs in Multimedia first.',th:'ยังไม่มีเพลงในคลังสื่อ โปรดนำเข้าเพลงในแอปมัลติมีเดียก่อน',ja:'メディアライブラリに再生できる音楽がありません。先にマルチメディアアプリで曲をインポートしてください'}));
                 return;
             }
             action();
@@ -1617,7 +1669,7 @@ const Fingo = {
         this._replyMediaResult(() => {
             MediaApp.isShuffle = false;
             MediaApp.togglePlay(true);
-            this._replyLater(this.lang() === 'zh' ? '正在播放音乐。' : 'Playing music.');
+            this._replyLater(this._t({zh:'正在播放音乐。','zh-TW':'正在播放音樂。',en:'Playing music.',th:'กำลังเล่นเพลง',ja:'音楽を再生しています'}));
         });
     },
 
@@ -1625,21 +1677,21 @@ const Fingo = {
         this._replyMediaResult(() => {
             MediaApp.isShuffle = true;
             MediaApp.playNext();
-            this._replyLater(this.lang() === 'zh' ? '已开启随机播放。' : 'Shuffle play is on.');
+            this._replyLater(this._t({zh:'已开启随机播放。','zh-TW':'已開啟隨機播放。',en:'Shuffle play is on.',th:'เปิดการเล่นแบบสุ่มแล้ว',ja:'シャッフル再生をオンにしました'}));
         });
     },
 
     '_handle_mediaNext'() {
         this._replyMediaResult(() => {
             MediaApp.playNext();
-            this._replyLater(this.lang() === 'zh' ? '正在播放下一首。' : 'Playing the next track.');
+            this._replyLater(this._t({zh:'正在播放下一首。','zh-TW':'正在播放下一首。',en:'Playing the next track.',th:'กำลังเล่นเพลงถัดไป',ja:'次の曲を再生しています'}));
         });
     },
 
     '_handle_mediaPrevious'() {
         this._replyMediaResult(() => {
             MediaApp.playPrevious();
-            this._replyLater(this.lang() === 'zh' ? '正在播放上一首。' : 'Playing the previous track.');
+            this._replyLater(this._t({zh:'正在播放上一首。','zh-TW':'正在播放上一首。',en:'Playing the previous track.',th:'กำลังเล่นเพลงก่อนหน้า',ja:'前の曲を再生しています'}));
         });
     },
 
@@ -1647,7 +1699,7 @@ const Fingo = {
         this._replyMediaResult(() => {
             MediaApp.repeatMode = 'all';
             if (typeof MediaApp.render === 'function') MediaApp.render();
-            this._replyLater(this.lang() === 'zh' ? '已开启列表循环播放。' : 'Playlist repeat is on.');
+            this._replyLater(this._t({zh:'已开启列表循环播放。','zh-TW':'已開啟列表迴圈播放。',en:'Playlist repeat is on.',th:'เปิดการเล่นวนซ้ำรายการแล้ว',ja:'リストリピートをオンにしました'}));
         });
     },
 
@@ -1655,7 +1707,7 @@ const Fingo = {
         this._replyMediaResult(() => {
             MediaApp.repeatMode = 'none';
             if (typeof MediaApp.render === 'function') MediaApp.render();
-            this._replyLater(this.lang() === 'zh' ? '已退出单曲循环。' : 'Single-track repeat is off.');
+            this._replyLater(this._t({zh:'已退出单曲循环。','zh-TW':'已退出單曲迴圈。',en:'Single-track repeat is off.',th:'ปิดการเล่นวนซ้ำเพลงเดียวแล้ว',ja:'シングルリピートをオフにしました'}));
         });
     },
 
@@ -1663,7 +1715,7 @@ const Fingo = {
         this._replyMediaResult(() => {
             MediaApp.repeatMode = 'one';
             if (typeof MediaApp.render === 'function') MediaApp.render();
-            this._replyLater(this.lang() === 'zh' ? '已开启单曲循环。' : 'Single-track repeat is on.');
+            this._replyLater(this._t({zh:'已开启单曲循环。','zh-TW':'已開啟單曲迴圈。',en:'Single-track repeat is on.',th:'เปิดการเล่นวนซ้ำเพลงเดียวแล้ว',ja:'シングルリピートをオンにしました'}));
         });
     },
 
@@ -1671,7 +1723,7 @@ const Fingo = {
         this._replyMediaResult(() => {
             MediaApp.repeatMode = 'none';
             if (typeof MediaApp.render === 'function') MediaApp.render();
-            this._replyLater(this.lang() === 'zh' ? '已关闭循环播放。' : 'Repeat is off.');
+            this._replyLater(this._t({zh:'已关闭循环播放。','zh-TW':'已關閉迴圈播放。',en:'Repeat is off.',th:'ปิดการเล่นวนซ้ำแล้ว',ja:'リピートをオフにしました'}));
         });
     },
 
@@ -1822,7 +1874,7 @@ const Fingo = {
             : [];
 
         const systemPrompt = options.systemPrompt
-            || 'You are Daola, a helpful assistant built into NyouOS. Reply concisely. If user asks about shortcuts, provide this mapping: Alt opens Start Menu; Alt+F Daola AI; Alt+I Settings; Alt+L lock screen; Alt+E Files; Alt+A Control Center; Ctrl+A select all files/icons in Desktop or Files; Alt+D minimize all windows; Alt+M minimize topmost window; Alt+W Task View. If user asks about fullscreen, ask whether to disable "Auto Web Fullscreen On Boot" and wait for yes/no confirmation. If user asks what languages you support, say you currently support Chinese and English and are learning more languages. On greeting, proactively offer a quick-start guide and ask yes/no.';
+            || 'You are Daola, a helpful assistant built into RynoOS. Reply concisely. If user asks about shortcuts, provide this mapping: Alt opens Start Menu; Alt+F Daola AI; Alt+I Settings; Alt+L lock screen; Alt+E Files; Alt+A Control Center; Ctrl+A select all files/icons in Desktop or Files; Alt+D minimize all windows; Alt+M minimize topmost window; Alt+W Task View. If user asks about fullscreen, ask whether to disable "Auto Web Fullscreen On Boot" and wait for yes/no confirmation. If user asks what languages you support, say you currently support Simplified Chinese, Traditional Chinese, English, Thai and Japanese. On greeting, proactively offer a quick-start guide and ask yes/no.';
         const userMessage = { role: 'user', content: String(text || '').trim() };
         const messages = [
             { role: 'system', content: systemPrompt },
@@ -1858,9 +1910,9 @@ const Fingo = {
         if (!input) return '';
 
         const token = String(apiKey || '').trim();
-        const lang = options.lang === 'zh' ? 'zh' : 'en';
+        const lang = options.lang || this.lang();
         if (!token) {
-            throw new Error(lang === 'zh' ? 'API Key 未设置。' : 'API Key is not set.');
+            throw new Error(this._t({zh:'API Key 未设置。','zh-TW':'API Key 未設定。',en:'API Key is not set.',th:'ยังไม่ได้ตั้งค่า API Key',ja:'API Key が設定されていません'}));
         }
 
         const { url, body } = this._buildCustomApiPayload(input, options);
@@ -1883,7 +1935,7 @@ const Fingo = {
 
         const reply = data?.choices?.[0]?.message?.content;
         if (typeof reply === 'string' && reply.trim()) return reply.trim();
-        return lang === 'zh' ? '未收到回复。' : 'No response.';
+        return this._t({zh:'未收到回复。','zh-TW':'未收到回覆。',en:'No response.',th:'ไม่ได้รับการตอบกลับ',ja:'応答がありません'});
     },
 
     async _callApi(text, apiKey) {
@@ -1900,7 +1952,7 @@ const Fingo = {
 
         const sysMsg = {
             role: 'system',
-            content: 'You are Daola, a helpful assistant built into NyouOS. Reply concisely. If user asks about shortcuts, provide this mapping: Alt opens Start Menu; Alt+F Daola AI; Alt+I Settings; Alt+L lock screen; Alt+E Files; Alt+A Control Center; Ctrl+A select all files/icons in Desktop or Files; Alt+D minimize all windows; Alt+M minimize topmost window; Alt+W Task View. If user asks about fullscreen, ask whether to disable "Auto Web Fullscreen On Boot" and wait for yes/no confirmation. If user asks what languages you support, say you currently support Chinese and English and are learning more languages. On greeting, proactively offer a quick-start guide and ask yes/no.'
+            content: 'You are Daola, a helpful assistant built into RynoOS. Reply concisely. If user asks about shortcuts, provide this mapping: Alt opens Start Menu; Alt+F Daola AI; Alt+I Settings; Alt+L lock screen; Alt+E Files; Alt+A Control Center; Ctrl+A select all files/icons in Desktop or Files; Alt+D minimize all windows; Alt+M minimize topmost window; Alt+W Task View. If user asks about fullscreen, ask whether to disable "Auto Web Fullscreen On Boot" and wait for yes/no confirmation. If user asks what languages you support, say you currently support Simplified Chinese, Traditional Chinese, English, Thai and Japanese. On greeting, proactively offer a quick-start guide and ask yes/no.'
         };
 
         let url, body, headers;
@@ -1914,7 +1966,7 @@ const Fingo = {
         headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` };
 
         // 显示加载占位
-        const loadingMsg = this.addMessage(lang === 'zh' ? '思考中...' : 'Thinking...', 'bot');
+        const loadingMsg = this.addMessage(this._t({zh:'思考中...','zh-TW':'思考中...',en:'Thinking...',th:'กำลังคิด...',ja:'考え中...'}), 'bot');
 
         const _updateReply = (txt) => {
             if (loadingMsg) {
@@ -1936,9 +1988,9 @@ const Fingo = {
             const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
-            _updateReply(data.choices?.[0]?.message?.content || (lang === 'zh' ? '未收到回复' : 'No response'));
+            _updateReply(data.choices?.[0]?.message?.content || (this._t({zh:'未收到回复','zh-TW':'未收到回覆',en:'No response',th:'ไม่ได้รับการตอบกลับ',ja:'応答がありません'})));
         } catch (e) {
-            _updateReply(lang === 'zh' ? `API 错误，请检查 API Key 是否正确。\n(${e.message})` : `API error, please check your API Key.\n(${e.message})`);
+            _updateReply(this._t({zh:`API 错误，请检查 API Key 是否正确。\n(${e.message})`,'zh-TW':`API 錯誤，請檢查 API Key 是否正確。\n(${e.message})`,en:`API error, please check your API Key.\n(${e.message})`,th:`API ผิดพลาด โปรดตรวจสอบ API Key\n(${e.message})`,ja:`API エラーです。API Key を確認してください。\n(${e.message})`}));
         }
     }
 };

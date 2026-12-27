@@ -1,13 +1,13 @@
 NyouOS - A Fluent-style web desktop operating system in pure HTML/CSS/JS
 
 This project is a fork and continuation of FluentOS-On-Web by YoYoPAN1115.
-  Copyright (c) 2026 YoYoPAN1115 (original project, MIT License)
-  Copyright (C) 2025-2026 KevinAnanda (modifications and continuation)
+  Copyright (c)  YoYoPAN1115 (original project, MIT License)
+  Copyright (C)  KevinAnanda (modifications and continuation)
 
   Upstream (original): https://github.com/YoYoPAN1115/FluentOS-On-Web
-  NyouOS on GitHub:    https://github.com/kevinananda2026/nyouos
-  NyouOS on Gitee:     https://gitee.com/black-kevin
-  Project website:     https://nyouos.pages.dev
+  NyouOS on GitHub:    https://github.com/kevinananda2026/rynoos
+  NyouOS on Gitee:     https://gitee.com/kevinananda2026/rynoos
+  Project website:     https://rynoos.pages.dev
 
 The original FluentOS-On-Web was released under the MIT License.
 Starting from this fork, the project is redistributed and modified under

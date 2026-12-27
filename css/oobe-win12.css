@@ -1,0 +1,103 @@
+/* OOBE 完成页（欢迎使用 RynoOS）——Windows 12 风格覆盖层
+   仅覆盖 .oobe-completion 视觉，不动 oobe.js 逻辑。 */
+
+/* 风景壁纸背景（呼应安装程序 Fluent-3），取代默认紫色 bloom */
+.oobe-completion::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: url("../Theme/Picture/Fluent-3.jpg") center / cover no-repeat;
+    filter: saturate(1.12) brightness(0.96);
+    transform: scale(1.08);
+}
+.oobe-completion::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+        radial-gradient(120% 90% at 50% 38%, rgba(10, 12, 30, 0.18), rgba(10, 12, 30, 0.46) 100%);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+/* 居中磨砂卡片（类似安装程序对话框） */
+.oobe-completion-content {
+    max-width: 560px;
+    padding: 52px 60px;
+    gap: 22px;
+    background: rgba(255, 255, 255, 0.74);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 26px;
+    box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: blur(34px) saturate(1.5);
+    backdrop-filter: blur(34px) saturate(1.5);
+}
+
+/* 头像：保留圆形，但减弱 macOS 光环，改用 Windows 蓝细环 */
+.oobe-completion-avatar-wrap {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.5));
+    box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.28),
+        0 0 0 1px rgba(255, 255, 255, 0.5),
+        0 0 0 4px rgba(10, 102, 224, 0.28);
+}
+
+/* 标题：深色（不再白字 + 模糊） */
+.oobe-completion-title {
+    color: #1a1a1f;
+    font-weight: 700;
+    letter-spacing: 0.012em;
+    text-shadow: none;
+}
+
+/* 副标题：深灰 */
+.oobe-completion-subtitle {
+    color: #35353c;
+    font-weight: 480;
+    text-shadow: none;
+}
+
+/* 按钮：Windows 12 蓝（呼应安装程序「下一步」）矩形圆角按钮 */
+.oobe-completion-button {
+    min-width: 168px;
+    height: 50px;
+    padding: 0 38px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #0a66e0;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 640;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    box-shadow: 0 12px 28px rgba(10, 102, 224, 0.42), inset 0 1px rgba(255, 255, 255, 0.28);
+    text-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+.oobe-completion-button:hover {
+    background: #085bc6;
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 16px 34px rgba(10, 102, 224, 0.5), inset 0 1px rgba(255, 255, 255, 0.28);
+}
+.oobe-completion-button:active {
+    transform: translateY(0) scale(0.98);
+    background: #064ea6;
+}
+.oobe-completion-button:focus-visible {
+    outline: 3px solid rgba(10, 102, 224, 0.6);
+    outline-offset: 4px;
+}
+
+/* 完成页的光环/粒子在浅色卡片上仍保留，但调低强度以免干扰 */
+#oobe-screen.oobe-completion-visible .oobe-completion-glow {
+    opacity: 0.4;
+}

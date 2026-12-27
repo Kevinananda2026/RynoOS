@@ -138,7 +138,9 @@ function wEsc(s) {
 }
 
 function wUiText(zh, en) {
-    return (typeof I18n !== 'undefined' && I18n.currentLang === 'en') ? en : zh;
+    if (typeof I18n !== 'undefined' && I18n.currentLang === 'en') return en;
+    if (typeof I18n !== 'undefined' && I18n.currentLang === 'zh-TW' && I18n.zhTw) return I18n.zhTw(zh);
+    return zh;
 }
 
 /** Run an interval tied to an element lifecycle; stop when the element leaves the DOM. */
@@ -206,7 +208,9 @@ function wWeekday(d) {
     const fallbackEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const v = t(keys[d.getDay()]);
     if (v && v !== keys[d.getDay()]) return v;
-    const lang = (typeof I18n !== 'undefined' && I18n.currentLang === 'en') ? fallbackEn : fallbackZh;
+    const zhArr = (typeof I18n !== 'undefined' && I18n.currentLang === 'zh-TW' && I18n.zhTw)
+        ? fallbackZh.map((s) => I18n.zhTw(s)) : fallbackZh;
+    const lang = (typeof I18n !== 'undefined' && I18n.currentLang === 'en') ? fallbackEn : zhArr;
     return lang[d.getDay()];
 }
 
@@ -976,8 +980,8 @@ function wBingFallbackImage() {
     const dateKey = new Date().toISOString().slice(0, 10);
     return wNormalizeBingImage({
         url: W_PHOTO_FALLBACK_IMAGE,
-        copyright: wUiText('NyouOS \u58c1\u7eb8', 'NyouOS wallpaper'),
-        title: wUiText('NyouOS \u58c1\u7eb8', 'NyouOS wallpaper'),
+        copyright: wUiText('RynoOS \u58c1\u7eb8', 'RynoOS wallpaper'),
+        title: wUiText('RynoOS \u58c1\u7eb8', 'RynoOS wallpaper'),
         startdate: dateKey.replace(/-/g, '')
     });
 }

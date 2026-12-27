@@ -46,7 +46,7 @@ const Storage = {
 
     migrateWelcomeNote(fsData) {
         if (!fsData || typeof fsData !== 'object') return;
-        const newContent = '欢迎使用 NyouOS！\n\n这是一个基于 Web 技术构建的仿真操作系统。\n\n功能特性：\n- 完整的开机、锁屏、登录流程\n- 文件管理系统\n- 系统设置\n- 通知中心\n- 控制中心\n\n默认 PIN：1234\n\n享受探索！';
+        const newContent = '欢迎使用 RynoOS！\n\n这是一个基于 Web 技术构建的仿真操作系统。\n\n功能特性：\n- 完整的开机、锁屏、登录流程\n- 文件管理系统\n- 系统设置\n- 通知中心\n- 控制中心\n\n默认 PIN：1234\n\n享受探索！';
         let fixed = false;
         const walk = (node) => {
             if (!node) return;
@@ -60,7 +60,7 @@ const Storage = {
         if (fixed) {
             try {
                 localStorage.setItem(this.keys.FS, JSON.stringify(fsData));
-                console.log('[Storage] Migrated legacy welcome note to NyouOS.');
+                console.log('[Storage] Migrated legacy welcome note to RynoOS.');
             } catch (error) {
                 console.error('Storage welcome migration save error:', error);
             }
@@ -284,12 +284,12 @@ const Storage = {
                 enableAnimation: true,
                 materialType: 'gaussian',
                 blurIntensity: 40,
-                accentColor: '#0078d4',
+                accentColor: '#6750a4',
                 accentColorAuto: false,
                 accentColorExpanded: false,
                 accentColorReadability: false,
-                wallpaperAccentColor: '#0078d4',
-                recentAccentColors: ['#d83b01', '#0078d4', '#00b7c3', '#4c4a48', '#e81123'],
+                wallpaperAccentColor: '#6750a4',
+                recentAccentColors: ['#d83b01', '#6750a4', '#00b7c3', '#4c4a48', '#e81123'],
                 autoEnterFullscreen: true,
                 enableExternalFileImport: true,
                 externalFileImportDefaultVersion: 1,
@@ -318,7 +318,7 @@ const Storage = {
                 tombstoneBackgroundEnabled: true,
                 tombstoneFreezeDelayMs: 60 * 1000,
                 tombstoneDimFrozenAppsEnabled: false,
-                hideDeveloperCenter: true,
+                hideDeveloperCenter: false,
                 windowEdgeSnapEnabled: true,
                 windowHoverSnapEnabled: true,
                 windowBoundsMemory: {}
@@ -357,7 +357,7 @@ const Storage = {
                                     id: 'welcome',
                                     name: '欢迎.txt',
                                     type: 'file',
-                                    content: '欢迎使用 NyouOS！\n\n这是一个基于 Web 技术构建的仿真操作系统。\n\n功能特性：\n- 完整的开机、锁屏、登录流程\n- 文件管理系统\n- 系统设置\n- 通知中心\n- 控制中心\n\n默认 PIN：1234\n\n享受探索！',
+                                    content: '欢迎使用 RynoOS！\n\n这是一个基于 Web 技术构建的仿真操作系统。\n\n功能特性：\n- 完整的开机、锁屏、登录流程\n- 文件管理系统\n- 系统设置\n- 通知中心\n- 控制中心\n\n默认 PIN：1234\n\n享受探索！',
                                     size: 256,
                                     created: new Date().toISOString(),
                                     modified: new Date().toISOString()
@@ -420,7 +420,7 @@ const Storage = {
                 {
                     id: 'welcome',
                     title: '欢迎',
-                    message: '欢迎使用 NyouOS！',
+                    message: '欢迎使用 RynoOS！',
                     type: 'info',
                     time: new Date().toISOString()
                 }

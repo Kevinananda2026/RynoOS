@@ -1083,7 +1083,11 @@ const FluentWindow = {
             instance._switching = true;
             instance.pageEl.classList.add('fw-page-leave');
             const fadeMs = opts.pageFadeMs;
-            setTimeout(() => {
+            // 记录导航相关定时器，destroy 时清理，避免窗口被整帧重建后
+            // 挂起的回调仍往已脱离文档的 pageEl 渲染并篡改宿主 App 状态。
+            clearTimeout(instance._navRenderTimer);
+            instance._navRenderTimer = setTimeout(() => {
+                if (instance._destroyed) return;
                 renderPage();
                 if (navOptions.preserveScroll === false) {
                     instance.cardEl.scrollTop = 0;
@@ -1095,8 +1099,9 @@ const FluentWindow = {
                 void instance.pageEl.offsetHeight;
                 requestAnimationFrame(() => {
                     requestAnimationFrame(() => {
+                        if (instance._destroyed) return;
                         instance.pageEl.classList.remove('fw-page-enter');
-                        setTimeout(() => {
+                        instance._navUnlockTimer = setTimeout(() => {
                             instance._switching = false;
                             instance._suppressScrollSave = false;
                         }, fadeMs + 90);
@@ -1210,6 +1215,11 @@ const FluentWindow = {
 
         // ---------- 销毁 ----------
         instance.destroy = () => {
+            instance._destroyed = true;
+            clearTimeout(instance._navRenderTimer);
+            clearTimeout(instance._navUnlockTimer);
+            instance._navRenderTimer = null;
+            instance._navUnlockTimer = null;
             if (instance._ro) {
                 try { instance._ro.disconnect(); } catch (e) {}
                 instance._ro = null;

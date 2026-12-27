@@ -112,9 +112,9 @@ body.button-glow-enabled .widget-edge-glow {
     /* 涓嶇敤 screen 娣峰悎锛氭棩鍘嗙瓑娴呰壊鍗婇€忔槑鍗＄墖涓婄櫧鑹查珮鍏変細瀹屽叏鐪嬩笉瑙?*/
     background:
         radial-gradient(circle,
-            rgba(var(--accent-rgb, 0, 120, 212), 0.34) 0%,
+            rgba(var(--accent-rgb, 103, 80, 164), 0.34) 0%,
             rgba(255, 255, 255, 0.38) 26%,
-            rgba(var(--accent-rgb, 0, 120, 212), 0.14) 50%,
+            rgba(var(--accent-rgb, 103, 80, 164), 0.14) 50%,
             transparent 74%);
     filter: blur(8px);
     mix-blend-mode: soft-light;
@@ -130,9 +130,9 @@ body.button-glow-enabled .widget-glow-ripple {
     transform: translate(-50%, -50%) scale(0);
     background:
         radial-gradient(circle,
-            rgba(var(--accent-rgb, 0, 120, 212), 0.28) 0%,
+            rgba(var(--accent-rgb, 103, 80, 164), 0.28) 0%,
             rgba(255, 255, 255, 0.30) 32%,
-            rgba(var(--accent-rgb, 0, 120, 212), 0.10) 54%,
+            rgba(var(--accent-rgb, 103, 80, 164), 0.10) 54%,
             transparent 74%);
     mix-blend-mode: soft-light;
     animation: widget-glow-ripple-out 640ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -142,8 +142,8 @@ body.button-glow-enabled.dark-mode .widget-edge-glow {
     background:
         radial-gradient(circle,
             rgba(255, 255, 255, 0.36) 0%,
-            rgba(var(--accent-rgb, 0, 120, 212), 0.24) 30%,
-            rgba(var(--accent-rgb, 0, 120, 212), 0.10) 52%,
+            rgba(var(--accent-rgb, 103, 80, 164), 0.24) 30%,
+            rgba(var(--accent-rgb, 103, 80, 164), 0.10) 52%,
             transparent 76%);
     mix-blend-mode: screen;
 }
@@ -294,13 +294,26 @@ body.widgets-edit-mode .fluent-widget-edit {
     width: min(1060px, calc(100vw - 32px));
     z-index: 10500;
     pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
     transform: translateY(calc(100% + 140px));
-    transition: transform 0.32s cubic-bezier(0.55, 0, 0.75, 0.25);
+    transition: transform 0.32s cubic-bezier(0.55, 0, 0.75, 0.25), opacity 0.32s ease, visibility 0.32s step-end;
 }
 
 #widgets-drawer.open {
     transform: none;
-    transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity: 1;
+    visibility: visible;
+    transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease 0.1s, visibility 0s step-end 0.1s;
+}
+
+/* 兜底：只要不是 .open 状态，抽屉（含其背景层）必须完全移出屏幕、不可见、不接收点击，
+   避免锁屏→桌面时残留半截抽屉/背景遮挡界面 */
+#widgets-drawer:not(.open) {
+    transform: translateY(calc(100% + 140px)) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
 }
 
 body:not(.animations-enabled) #widgets-drawer {
@@ -392,8 +405,8 @@ body:not(.animations-enabled) #widgets-drawer {
     font-size: 11px;
     font-weight: 500;
     color: var(--accent);
-    background: var(--accent-soft, rgba(0, 120, 212, 0.12));
-    border: 1px solid rgba(var(--accent-rgb, 0, 120, 212), 0.3);
+    background: var(--accent-soft, rgba(103, 80, 164, 0.12));
+    border: 1px solid rgba(var(--accent-rgb, 103, 80, 164), 0.3);
     border-radius: 999px;
     padding: 2px 10px;
 }
@@ -512,7 +525,7 @@ body:not(.animations-enabled) #widgets-collapsed-bar {
 
 /* 閫変腑鎬侊細鏂囧瓧/鍥炬爣棰滆壊闅忎富棰樿壊鏄庡害鑷€傚簲锛堟祬鑹蹭富棰樿壊鈫掗粦锛屾繁鑹蹭富棰樿壊鈫掔櫧锛?*/
 .widgets-sidebar-item.active {
-    background: rgba(var(--accent-rgb, 0, 120, 212), 0.4);
+    background: rgba(var(--accent-rgb, 103, 80, 164), 0.4);
     color: var(--accent-contrast, #ffffff);
     font-weight: 600;
 }
@@ -763,8 +776,8 @@ body.animations-enabled .widget-ghost.snapping {
 .widget-drop-indicator {
     position: absolute;
     border-radius: 20px;
-    border: 2px dashed rgba(var(--accent-rgb, 0, 120, 212), 0.85);
-    background: rgba(var(--accent-rgb, 0, 120, 212), 0.12);
+    border: 2px dashed rgba(var(--accent-rgb, 103, 80, 164), 0.85);
+    background: rgba(var(--accent-rgb, 103, 80, 164), 0.12);
     pointer-events: none;
     z-index: 2;
 }
@@ -985,13 +998,13 @@ body.dark-mode .fluent-widget-body.w-news .w-news-rank:not(.r1):not(.r2):not(.r3
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background: linear-gradient(160deg, rgba(var(--accent-rgb, 0, 120, 212), 0.18), rgba(255, 255, 255, 0.7));
+    background: linear-gradient(160deg, rgba(var(--accent-rgb, 103, 80, 164), 0.18), rgba(255, 255, 255, 0.7));
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
     overflow: hidden;
 }
 
 .dark-mode .w-favorite-icon {
-    background: linear-gradient(160deg, rgba(var(--accent-rgb, 0, 120, 212), 0.3), rgba(255, 255, 255, 0.12));
+    background: linear-gradient(160deg, rgba(var(--accent-rgb, 103, 80, 164), 0.3), rgba(255, 255, 255, 0.12));
 }
 
 .w-favorite-icon img {
@@ -1310,7 +1323,7 @@ body.dark-mode .fluent-widget-body.w-news .w-news-rank:not(.r1):not(.r2):not(.r3
 }
 
 .widget-edit-option.selected {
-    background: rgba(var(--accent-rgb, 0, 120, 212), 0.56);
+    background: rgba(var(--accent-rgb, 103, 80, 164), 0.56);
 }
 
 .widget-edit-option img {
@@ -1667,9 +1680,9 @@ body.button-glow-enabled .favorite-add-close.button-glow-target {
 }
 
 .favorite-add-input:focus {
-    border-color: rgba(var(--accent-rgb, 0, 120, 212), 0.55);
+    border-color: rgba(var(--accent-rgb, 103, 80, 164), 0.55);
     background: rgba(255, 255, 255, 0.68);
-    box-shadow: 0 0 0 3px rgba(var(--accent-rgb, 0, 120, 212), 0.12);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb, 103, 80, 164), 0.12);
 }
 
 .dark-mode .favorite-add-input {

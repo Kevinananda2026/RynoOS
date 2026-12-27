@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NyouOS</title>
-    <link rel="preload" href="Theme/Icon/nyouos_logo.png" as="image" fetchpriority="high">
-    <link rel="stylesheet" href="css/main.css">
+    <title>RynoOS</title>
+    <link rel="icon" href="Theme/Icon/rynoos_logo.svg" type="image/svg+xml">
+    <link rel="preload" href="Theme/Icon/rynoos_logo.svg" as="image" fetchpriority="high">
+    <link rel="stylesheet" href="css/main.css?v=6">
     <link rel="stylesheet" href="css/animations.css">
-    <link rel="stylesheet" href="css/fluent-ui.css">
+    <link rel="stylesheet" href="css/fluent-ui.css?v=4">
     <link rel="stylesheet" href="css/fluent-window.css">
     <link rel="stylesheet" href="css/startmenu-new.css">
     <link rel="stylesheet" href="css/notification-compact.css">
@@ -17,25 +18,55 @@
     <link rel="stylesheet" href="css/app-installer.css">
     <link rel="stylesheet" href="css/lingyi.css">
     <link rel="stylesheet" href="css/fingo.css">
-    <link rel="stylesheet" href="css/oobe.css">
-    <link rel="stylesheet" href="css/widgets.css">
+    <link rel="stylesheet" href="css/oobe.css?v=3">
+    <link rel="stylesheet" href="css/oobe-win12.css">
+    <link rel="stylesheet" href="css/oobe-fit.css?v=3">
+    <link rel="stylesheet" href="css/installer.css?v=2">
+    <link rel="stylesheet" href="css/widgets.css?v=2">
     <link rel="stylesheet" href="css/mica.css">
+    <link rel="stylesheet" href="css/md3-ui.css">
+    <link rel="stylesheet" href="css/office.css?v=1">
+    <link rel="stylesheet" href="css/macos26.css">
+    <link rel="stylesheet" href="css/win11-shell.css?v=2">
+    <link rel="stylesheet" href="css/whiteboard.css?v=1">
+    <link rel="stylesheet" href="css/daola.css?v=6">
+    <link rel="stylesheet" href="css/daola-glass.css?v=4">
+    <link rel="stylesheet" href="css/daola-memory.css?v=2">
+    <link rel="stylesheet" href="css/daola-rynoby.css?v=5">
+    <link rel="stylesheet" href="css/car-mode.css?v=1">
+    <link rel="stylesheet" href="css/newyear-easter.css?v=9">
+    <!-- PPT 视觉校准层必须最后加载，用于覆盖旧外壳样式 -->
+    <link rel="stylesheet" href="css/ppt-ui.css?v=4">
+    <!-- 灵动小岛：屏幕顶部中央胶囊（RynoOS 自研，非 Apple 素材） -->
+    <link rel="stylesheet" href="css/smart-island.css?v=7">
 </head>
 <body>
     <!-- 主容器 -->
     <div id="app">
+        <!-- 灵动小岛：跨界面常驻（开机/安装/OOBE/锁屏/登录/桌面均可见），RynoOS 自研 -->
+        <div id="smart-island" aria-hidden="true"><span class="si-camera"></span><div class="si-content"></div></div>
         <!-- 开机屏幕 -->
         <div id="boot-screen" class="screen">
+            <video id="boot-intro-video" class="boot-intro-video" playsinline webkit-playsinline muted preload="auto"></video>
             <div class="boot-content">
                 <div class="boot-logo-wrapper">
-                    <img src="Theme/Icon/nyouos_logo.png" alt="NyouOS" class="boot-logo" fetchpriority="high" decoding="async">
+                    <img src="Theme/Icon/rynoos_logo.svg" alt="RynoOS" class="boot-logo" fetchpriority="high" decoding="async">
                 </div>
                 <div class="boot-loading-ring">
                     <svg viewBox="0 0 36 36">
                         <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="3"/>
-                        <circle class="boot-ring-arc" cx="18" cy="18" r="14" fill="none" stroke="#0078d4" stroke-width="3" stroke-linecap="round"/>
+                        <circle class="boot-ring-arc" cx="18" cy="18" r="14" fill="none" stroke="#6750a4" stroke-width="3" stroke-linecap="round"/>
                     </svg>
                 </div>
+            </div>
+        </div>
+
+        <!-- 安装程序（系统安装向导，首次启动显示） -->
+        <div id="installer-screen" class="screen hidden installer-theme-light">
+            <div class="installer-background" id="installer-background"></div>
+            <div class="installer-background-mask"></div>
+            <div class="installer-shell">
+                <div class="installer-window" id="installer-window" role="dialog" aria-modal="true" aria-label="RynoOS 安装程序"></div>
             </div>
         </div>
 
@@ -48,11 +79,11 @@
                     <section class="oobe-step active" data-step="0">
                         <div class="oobe-welcome-layout">
                             <div class="oobe-welcome-visual">
-                                <img class="oobe-welcome-logo" id="oobe-welcome-logo" src="Theme/Icon/nyouos_logo.png" alt="NyouOS" decoding="async">
+                                <img class="oobe-welcome-logo" id="oobe-welcome-logo" src="Theme/Icon/rynoos_logo.svg" alt="RynoOS" decoding="async">
                             </div>
                             <div class="oobe-welcome-copy">
                                 <div class="oobe-welcome-brand" id="oobe-welcome-brand" aria-hidden="true">
-                                    <span id="oobe-welcome-brand-text">NyouOS 青山湖</span>
+                                    <span id="oobe-welcome-brand-text">RynoOS 青山湖</span>
                                 </div>
                                 <div class="oobe-welcome-text" id="oobe-welcome-text" aria-live="polite"></div>
                             </div>
@@ -67,8 +98,9 @@
                             </div>
                             <div class="oobe-panel">
                                 <div class="oobe-panel-scroll">
+                                    <div class="oobe-step-badge"><img src="Theme/Icon/Symbol_icon/fill/Globe.svg" alt=""></div>
                                     <h1 id="oobe-title-language">语言 &amp; Language</h1>
-                                    <p id="oobe-subtitle-language">选择 NyouOS 的显示语言。</p>
+                                    <p id="oobe-subtitle-language">选择 RynoOS 的显示语言。</p>
                                     <div class="oobe-language-options" id="oobe-language-options">
                                         <button class="oobe-option-btn" data-lang="zh" type="button">
                                             <span class="oobe-language-mark">中</span>
@@ -89,6 +121,16 @@
                                             <span class="oobe-option-copy"><span class="oobe-option-title">日本語</span><span class="oobe-option-desc">日本語ユーザー向け</span></span>
                                             <img class="oobe-option-check" src="Theme/Icon/Symbol_icon/stroke/Check.svg" alt="">
                                         </button>
+                                        <button class="oobe-option-btn" data-lang="ms" type="button">
+                                            <span class="oobe-language-mark">BM</span>
+                                            <span class="oobe-option-copy"><span class="oobe-option-title">Bahasa Melayu</span><span class="oobe-option-desc">Untuk pengguna Bahasa Melayu</span></span>
+                                            <img class="oobe-option-check" src="Theme/Icon/Symbol_icon/stroke/Check.svg" alt="">
+                                        </button>
+                                        <button class="oobe-option-btn" data-lang="zh-TW" type="button">
+                                            <span class="oobe-language-mark">繁</span>
+                                            <span class="oobe-option-copy"><span class="oobe-option-title">繁體中文</span><span class="oobe-option-desc">推薦繁體中文使用者</span></span>
+                                            <img class="oobe-option-check" src="Theme/Icon/Symbol_icon/stroke/Check.svg" alt="">
+                                        </button>
                                     </div>
                                 </div>
                                 <div class="oobe-actions">
@@ -99,13 +141,232 @@
                         </div>
                     </section>
 
+                    <!-- OOBE Daola AI 本地记忆安全询问步骤 (1.1) — 选完语言后立即出现 -->
+                    <section class="oobe-step" data-step="1.1" id="oobe-memory-step" style="display:none">
+                        <div class="oobe-step-layout">
+                            <div class="oobe-visual oobe-illustration-visual">
+                                <div class="oobe-car-hero">
+                                    <div class="oobe-car-hero-glyph"><img src="Theme/Icon/App_icon/daola.svg" alt=""></div>
+                                    <div class="oobe-car-hero-title">Daola AI</div>
+                                    <div class="oobe-car-hero-sub" id="oobe-memory-hero-sub">本地记忆</div>
+                                </div>
+                            </div>
+                            <div class="oobe-panel">
+                                <div class="oobe-panel-scroll">
+                                    <div class="oobe-step-badge"><img src="Theme/Icon/App_icon/daola.svg" alt=""></div>
+                                    <h1 id="oobe-title-memory">Daola AI 本地记忆</h1>
+                                    <p id="oobe-subtitle-memory"></p>
+                                    <div class="oobe-setting-block" style="margin-top:18px;">
+                                        <div class="oobe-setting-title" id="oobe-memory-ask-title">请选择</div>
+                                        <p id="oobe-memory-desc" style="font-size:13.5px;line-height:1.8;color:var(--text-secondary,#666);margin:6px 0 12px;"></p>
+                                        <div class="oobe-child-options" id="oobe-memory-options">
+                                            <button class="oobe-option-btn" data-memory-answer="on" type="button">
+                                                <span class="oobe-option-copy"><span class="oobe-option-title" id="oobe-memory-yes-title">打开本地记忆</span></span>
+                                                <img class="oobe-option-check" src="Theme/Icon/Symbol_icon/stroke/Check.svg" alt="">
+                                            </button>
+                                            <button class="oobe-option-btn" data-memory-answer="off" type="button">
+                                                <span class="oobe-option-copy"><span class="oobe-option-title" id="oobe-memory-no-title">关闭本地记忆</span></span>
+                                                <img class="oobe-option-check" src="Theme/Icon/Symbol_icon/stroke/Check.svg" alt="">
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="oobe-actions">
+                                    <button class="fluent-icon-btn" id="oobe-back-memory" type="button" title="返回"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Left.svg" alt=""></button>
+                                    <button class="oobe-next-button is-disabled" id="oobe-next-memory" type="button" disabled title="下一步" aria-label="下一步"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Right.svg" alt=""></button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- OOBE RynoOS for Car 询问步骤 (1.2) — 仅简体中文显示 -->
+                    <section class="oobe-step" data-step="1.2" id="oobe-car-step" style="display:none">
+                        <div class="oobe-step-layout">
+                            <div class="oobe-visual oobe-illustration-visual">
+                                <div class="oobe-car-hero">
+                                    <div class="oobe-car-hero-badge">BETA</div>
+                                    <div class="oobe-car-hero-glyph"><img src="Theme/Icon/Symbol_icon/stroke/Dashboard.svg" alt=""></div>
+                                    <div class="oobe-car-hero-title">RynoOS for Car</div>
+                                    <div class="oobe-car-hero-sub">为驾驶而生的简洁界面</div>
+                                </div>
+                            </div>
+                            <div class="oobe-panel">
+                                <div class="oobe-panel-scroll">
+                                    <div class="oobe-step-badge"><img src="Theme/Icon/Symbol_icon/stroke/Dashboard.svg" alt=""></div>
+                                    <h1 id="oobe-title-car">是否打开 RynoOS for Car（BETA）？</h1>
+                                    <p id="oobe-subtitle-car">RynoOS for Car 是一个仿 CarPlay 的车机模式：只包含开车用得到的功能，例如高德地图导航、音乐、电话和信息。它是 BETA 版，且仅支持简体中文。</p>
+                                    <div class="oobe-setting-block" style="margin-top:18px;">
+                                        <div class="oobe-setting-title" id="oobe-car-ask-title">你想现在打开车机端吗？</div>
+                                        <p id="oobe-car-desc" style="font-size:13.5px;line-height:1.8;color:var(--text-secondary,#666);margin:6px 0 12px;">随时可以在「设置」里打开或关闭；车机端也带有儿童模式。</p>
+                                        <div class="oobe-child-options" id="oobe-car-options">
+                                            <button class="oobe-option-btn" data-car-answer="yes" type="button">
+                                                <span class="oobe-option-copy"><span class="oobe-option-title">是，打开 RynoOS for Car（BETA）</span></span>
+                                                <img class="oobe-option-check" src="Theme/Icon/Symbol_icon/stroke/Check.svg" alt="">
+                                            </button>
+                                            <button class="oobe-option-btn" data-car-answer="no" type="button">
+                                                <span class="oobe-option-copy"><span class="oobe-option-title">否，暂时不用</span></span>
+                                                <img class="oobe-option-check" src="Theme/Icon/Symbol_icon/stroke/Check.svg" alt="">
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="oobe-actions">
+                                    <button class="fluent-icon-btn" id="oobe-back-car" type="button" title="返回"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Left.svg" alt=""></button>
+                                    <button class="oobe-next-button is-disabled" id="oobe-next-car" type="button" disabled title="下一步" aria-label="下一步"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Right.svg" alt=""></button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- OOBE 数据导入步骤 (1.5) -->
+                    <section class="oobe-step" data-step="1.5" id="oobe-import-step" style="display:none">
+                        <div class="oobe-step-layout">
+                            <div class="oobe-visual oobe-illustration-visual">
+                                <img class="oobe-illustration oobe-tilt-target" src="Theme/illustrations/profile-data.svg" alt="" loading="lazy" decoding="async">
+                            </div>
+                            <div class="oobe-panel">
+                                <div class="oobe-panel-scroll">
+                                    <div class="oobe-step-badge"><img src="Theme/Icon/Symbol_icon/stroke/Download.svg" alt=""></div>
+                                    <h1 id="oobe-title-import">Import your data</h1>
+                                    <p id="oobe-subtitle-import">Restore your data from a previous RynoOS backup.</p>
+                                    <div class="oobe-setting-block" style="margin-top:18px;">
+                                        <div class="oobe-setting-title" id="oobe-import-ask-title">Import data?</div>
+                                        <p id="oobe-import-desc" style="font-size:13.5px;line-height:1.8;color:var(--text-secondary,#666);margin:6px 0 12px;"></p>
+                                        <div class="oobe-child-options" id="oobe-import-options">
+                                            <button class="oobe-option-btn" data-import-answer="yes" type="button">
+                                                <span class="oobe-option-copy"><span class="oobe-option-title" id="oobe-import-yes-title">Yes, import data</span></span>
+                                                <img class="oobe-option-check" src="Theme/Icon/Symbol_icon/stroke/Check.svg" alt="">
+                                            </button>
+                                            <button class="oobe-option-btn" data-import-answer="no" type="button">
+                                                <span class="oobe-option-copy"><span class="oobe-option-title" id="oobe-import-no-title">No, skip</span></span>
+                                                <img class="oobe-option-check" src="Theme/Icon/Symbol_icon/stroke/Check.svg" alt="">
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="oobe-setting-block" id="oobe-import-file-block" style="display:none;margin-top:16px;">
+                                        <button class="fluent-btn fluent-btn-secondary" id="oobe-import-pick" type="button"><span id="oobe-import-pick-text">Choose .rfl file</span></button>
+                                        <input id="oobe-import-file" type="file" accept=".rfl,application/octet-stream" hidden>
+                                        <div id="oobe-import-file-name" style="font-size:13px;color:var(--text-secondary,#666);margin-top:8px;"></div>
+                                        <div id="oobe-import-welcome-box" style="display:none;margin-top:14px;padding:14px;border-radius:8px;background:var(--bg-tertiary,#eef4fb);text-align:center;">
+                                            <div id="oobe-import-welcome" style="font-size:22px;font-weight:700;"></div>
+                                            <div id="oobe-import-versions" style="font-size:12px;color:var(--text-secondary,#666);margin-top:4px;"></div>
+                                            <div id="oobe-import-diff" style="font-size:13px;color:var(--accent,#0f6cbd);font-weight:600;margin-top:8px;"></div>
+                                        </div>
+                                    </div>
+                                    <div class="oobe-inline-status" id="oobe-import-status"></div>
+                                </div>
+                                <div class="oobe-actions is-centered">
+                                    <button class="fluent-icon-btn" id="oobe-back-15" type="button" title="Back"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Left.svg" alt=""></button>
+                                    <button class="oobe-next-button" id="oobe-next-15" type="button" title="Next" aria-label="Next"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Right.svg" alt=""></button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="oobe-step" data-step="1.6" id="oobe-child-step" style="display:none">
+                        <div class="oobe-step-layout">
+                            <div class="oobe-visual oobe-illustration-visual">
+                                <img class="oobe-illustration oobe-tilt-target" src="Theme/illustrations/profile-data.svg" alt="" loading="lazy" decoding="async">
+                            </div>
+                            <div class="oobe-panel">
+                                <div class="oobe-panel-scroll">
+                                    <h1 id="oobe-title-child">您是否为未成年人？</h1>
+                                    <p id="oobe-subtitle-child">儿童模式需要家长参与设置，用于管理屏幕使用时间。</p>
+                                    <div class="oobe-setting-block">
+                                        <div class="oobe-setting-title" id="oobe-child-ask-title">请选择</div>
+                                        <div class="oobe-child-options" id="oobe-child-options">
+                                            <button class="oobe-option-btn" data-child-answer="no" type="button">
+                                                <span class="oobe-option-copy"><span class="oobe-option-title" id="oobe-child-no-title">否，我不是未成年人</span></span>
+                                                <img class="oobe-option-check" src="Theme/Icon/Symbol_icon/stroke/Check.svg" alt="">
+                                            </button>
+                                            <button class="oobe-option-btn" data-child-answer="yes" type="button">
+                                                <span class="oobe-option-copy"><span class="oobe-option-title" id="oobe-child-yes-title">是，我是未成年人</span></span>
+                                                <img class="oobe-option-check" src="Theme/Icon/Symbol_icon/stroke/Check.svg" alt="">
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="oobe-setting-block">
+                                        <div class="oobe-setting-title" id="oobe-child-privacy-note-title">隐私说明</div>
+                                        <p id="oobe-child-privacy-note" style="font-size:14px;line-height:1.8;">RynoOS儿童模式：所有家长账号、密码哈希、屏幕时间设置仅保存在本机，不会上传任何服务器；不收集姓名、生日等个人信息；本功能由监护人自愿开启，监护人对密码保管负责。</p>
+                                    </div>
+                                </div>
+                                <div class="oobe-actions">
+                                    <button class="fluent-icon-btn" id="oobe-back-16" type="button" title="Back"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Left.svg" alt=""></button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="oobe-step" data-step="1.7" id="oobe-parent-step" style="display:none">
+                        <div class="oobe-step-layout">
+                            <div class="oobe-visual oobe-illustration-visual">
+                                <img class="oobe-illustration oobe-tilt-target" src="Theme/illustrations/password.svg" alt="" loading="lazy" decoding="async">
+                            </div>
+                            <div class="oobe-panel">
+                                <div class="oobe-panel-scroll">
+                                    <h1 id="oobe-title-parent">家长是否在身旁？</h1>
+                                    <p id="oobe-subtitle-parent">儿童模式必须由家长在场确认后才可以继续设置。</p>
+                                    <div class="oobe-setting-block">
+                                        <div class="oobe-setting-title" id="oobe-parent-ask-title">请选择</div>
+                                        <div class="oobe-child-options" id="oobe-parent-options">
+                                            <button class="oobe-option-btn" data-parent-answer="no" type="button">
+                                                <span class="oobe-option-copy"><span class="oobe-option-title" id="oobe-parent-no-title">否，家长不在</span></span>
+                                                <img class="oobe-option-check" src="Theme/Icon/Symbol_icon/stroke/Check.svg" alt="">
+                                            </button>
+                                            <button class="oobe-option-btn" data-parent-answer="yes" type="button">
+                                                <span class="oobe-option-copy"><span class="oobe-option-title" id="oobe-parent-yes-title">是，家长在旁边</span></span>
+                                                <img class="oobe-option-check" src="Theme/Icon/Symbol_icon/stroke/Check.svg" alt="">
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="oobe-actions">
+                                    <button class="fluent-icon-btn" id="oobe-back-17" type="button" title="Back"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Left.svg" alt=""></button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="oobe-step" data-step="1.8" id="oobe-parent-setup-step" style="display:none">
+                        <div class="oobe-step-layout">
+                            <div class="oobe-visual oobe-illustration-visual">
+                                <img class="oobe-illustration oobe-tilt-target" src="Theme/illustrations/password.svg" alt="" loading="lazy" decoding="async">
+                            </div>
+                            <div class="oobe-panel">
+                                <div class="oobe-panel-scroll">
+                                    <div class="oobe-step-badge"><img src="Theme/Icon/Symbol_icon/fill/Lock.svg" alt=""></div>
+                                    <h1 id="oobe-title-parent-setup">设置屏幕使用时间密码</h1>
+                                    <p id="oobe-subtitle-parent-setup">家长设置一个密码，用于儿童使用受限功能时授权。</p>
+                                    <div class="oobe-setting-block">
+                                        <div class="oobe-setting-title" id="oobe-parent-password-title">家长密码</div>
+                                        <input id="oobe-parent-password" class="oobe-input" type="password" autocomplete="off" placeholder="">
+                                    </div>
+                                    <div class="oobe-setting-block">
+                                        <div class="oobe-setting-title" id="oobe-parent-password-confirm-title">确认密码</div>
+                                        <input id="oobe-parent-password-confirm" class="oobe-input" type="password" autocomplete="off" placeholder="">
+                                    </div>
+                                    <div class="oobe-inline-status" id="oobe-parent-setup-status"></div>
+                                    <div class="oobe-setting-block">
+                                        <div class="oobe-setting-title" id="oobe-parent-privacy-title">隐私声明</div>
+                                        <p id="oobe-parent-privacy-text" style="font-size:14px;line-height:1.8;">RynoOS儿童模式：所有家长账号、密码哈希、屏幕时间设置仅保存在本机，不会上传任何服务器；不收集姓名、生日等个人信息；本功能由监护人自愿开启，监护人对密码保管负责。</p>
+                                    </div>
+                                </div>
+                                <div class="oobe-actions">
+                                    <button class="fluent-icon-btn" id="oobe-back-18" type="button" title="Back"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Left.svg" alt=""></button>
+                                    <button class="oobe-next-button is-disabled" id="oobe-next-18" type="button" disabled title="下一步" aria-label="下一步"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Right.svg" alt=""></button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
                     <section class="oobe-step" data-step="2">
                         <div class="oobe-step-layout">
                             <div class="oobe-visual oobe-preview-visual"><div class="oobe-system-preview oobe-tilt-target" id="oobe-theme-preview-host"></div></div>
                             <div class="oobe-panel">
                                 <div class="oobe-panel-scroll">
+                                    <div class="oobe-step-badge"><img src="Theme/Icon/Symbol_icon/fill/Sun.svg" alt=""></div>
                                     <h1 id="oobe-title-theme">系统主题</h1>
-                                    <p id="oobe-subtitle-theme">让 NyouOS 看起来更像你。</p>
+                                    <p id="oobe-subtitle-theme">让 RynoOS 看起来更像你。</p>
                                     <div class="oobe-setting-block">
                                         <div class="oobe-setting-title" id="oobe-theme-title">颜色模式</div>
                                         <div id="oobe-theme-control"></div>
@@ -119,12 +380,20 @@
                                         </div>
                                         <div class="oobe-wallpaper-status" id="oobe-wallpaper-status" aria-live="polite"></div>
                                         <div class="oobe-wallpaper-grid" id="oobe-wallpaper-grid">
+                                            <button type="button" data-wallpaper="Theme/Picture/Mountain-water-4K.png"><img src="Theme/Preload/OOBE/wallpapers/Mountain-water-4K.png" alt="" loading="lazy" decoding="async"></button>
                                             <button type="button" data-wallpaper="Theme/Picture/Fluent-1.png"><img src="Theme/Preload/OOBE/wallpapers/Fluent-1.jpg" alt="" loading="lazy" decoding="async"></button>
                                             <button type="button" data-wallpaper="Theme/Picture/Fluent-2.png"><img src="Theme/Preload/OOBE/wallpapers/Fluent-2.jpg" alt="" loading="lazy" decoding="async"></button>
                                             <button type="button" data-wallpaper="Theme/Picture/Fluent-3.jpg"><img src="Theme/Preload/OOBE/wallpapers/Fluent-3.jpg" alt="" loading="lazy" decoding="async"></button>
                                             <button type="button" data-wallpaper="Theme/Picture/Fluent-4.jpg"><img src="Theme/Preload/OOBE/wallpapers/Fluent-4.jpg" alt="" loading="lazy" decoding="async"></button>
                                             <button type="button" data-wallpaper="Theme/Picture/Fluent-5.png"><img src="Theme/Preload/OOBE/wallpapers/Fluent-5.jpg" alt="" loading="lazy" decoding="async"></button>
                                             <button type="button" data-wallpaper="Theme/Picture/Fluent-6.jpg"><img src="Theme/Preload/OOBE/wallpapers/Fluent-6.jpg" alt="" loading="lazy" decoding="async"></button>
+                                            <button type="button" data-wallpaper="Theme/Picture/泰国白云.jpg"><img src="Theme/Preload/OOBE/wallpapers/泰国白云.jpg" alt="" loading="lazy" decoding="async"></button>
+                                            <button type="button" data-wallpaper="dynamic:flow-light" class="oobe-wallpaper-dynamic"><span class="oobe-dynamic-preview" data-dynamic="flow-light"></span></button>
+                                            <button type="button" data-wallpaper="dynamic:breathing" class="oobe-wallpaper-dynamic"><span class="oobe-dynamic-preview" data-dynamic="breathing"></span></button>
+                                            <button type="button" data-wallpaper="dynamic:aurora" class="oobe-wallpaper-dynamic"><span class="oobe-dynamic-preview" data-dynamic="aurora"></span></button>
+                                            <button type="button" data-wallpaper="dynamic:ripple" class="oobe-wallpaper-dynamic"><span class="oobe-dynamic-preview" data-dynamic="ripple"></span></button>
+                                            <button type="button" data-wallpaper="dynamic:star-shift" class="oobe-wallpaper-dynamic"><span class="oobe-dynamic-preview" data-dynamic="star-shift"></span></button>
+                                            <button type="button" data-wallpaper="dynamic:light-wheel" class="oobe-wallpaper-dynamic"><span class="oobe-dynamic-preview" data-dynamic="light-wheel"></span></button>
                                         </div>
                                     </div>
                                     <div class="oobe-setting-card"><div><strong id="oobe-window-blur-title">全局窗口模糊</strong><span id="oobe-window-blur-desc">让壁纸透过 Fluent 窗口。</span></div><div id="oobe-window-blur-toggle"></div></div>
@@ -140,11 +409,12 @@
                             <div class="oobe-visual oobe-preview-visual"><div class="oobe-system-preview oobe-tilt-target" id="oobe-accent-preview-host"></div></div>
                             <div class="oobe-panel">
                                 <div class="oobe-panel-scroll">
+                                    <div class="oobe-step-badge"><img src="Theme/Icon/Symbol_icon/fill/Star.svg" alt=""></div>
                                     <h1 id="oobe-title-accent">主题颜色</h1>
                                     <p id="oobe-subtitle-accent">选择用于按钮、焦点和高亮的颜色。</p>
                                     <div class="oobe-accent-current"><span id="oobe-accent-current-swatch"></span><div><strong id="oobe-accent-current-title">当前颜色</strong><small id="oobe-accent-current-value">#0078D4</small></div></div>
                                     <div class="oobe-accent-grid" id="oobe-accent-grid"></div>
-                                    <div class="oobe-custom-color-row"><div><strong id="oobe-custom-color-title">自定义颜色</strong><span id="oobe-custom-color-desc">从调色板中选择任意颜色。</span></div><button class="oobe-custom-color-button" id="oobe-custom-color-button" type="button" aria-label="Custom color">+</button><input id="oobe-custom-color-input" class="oobe-custom-color-input" type="color" value="#0078d4" tabindex="-1" aria-hidden="true"></div>
+                                    <div class="oobe-custom-color-row"><div><strong id="oobe-custom-color-title">自定义颜色</strong><span id="oobe-custom-color-desc">从调色板中选择任意颜色。</span></div><button class="oobe-custom-color-button" id="oobe-custom-color-button" type="button" aria-label="Custom color">+</button><input id="oobe-custom-color-input" class="oobe-custom-color-input" type="color" value="#6750a4" tabindex="-1" aria-hidden="true"></div>
                                 </div>
                                 <div class="oobe-actions"><button class="fluent-icon-btn" id="oobe-back-3" type="button" title="Back"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Left.svg" alt=""></button><button class="oobe-next-button" id="oobe-next-3" type="button" title="下一步" aria-label="下一步"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Right.svg" alt=""></button></div>
                             </div>
@@ -163,21 +433,21 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="oobe-panel"><div class="oobe-panel-scroll"><h1 id="oobe-title-fingo">Daola AI</h1><p id="oobe-subtitle-fingo">选择 Daola 的工作方式，也可以在左侧临时对话。</p><div class="oobe-fingo-settings-shell"><div id="oobe-fingo-settings-scroll-host"></div></div></div><div class="oobe-actions"><button class="fluent-icon-btn" id="oobe-back-4" type="button" title="Back"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Left.svg" alt=""></button><button class="oobe-next-button" id="oobe-next-4" type="button" title="下一步" aria-label="下一步"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Right.svg" alt=""></button></div></div>
+                            <div class="oobe-panel"><div class="oobe-panel-scroll"><div class="oobe-step-badge"><img src="Theme/Icon/Symbol_icon/fill/Robot.svg" alt=""></div><h1 id="oobe-title-fingo">Daola AI</h1><p id="oobe-subtitle-fingo">选择 Daola 的工作方式，也可以在左侧临时对话。</p><div class="oobe-fingo-settings-shell"><div id="oobe-fingo-settings-scroll-host"></div></div></div><div class="oobe-actions"><button class="fluent-icon-btn" id="oobe-back-4" type="button" title="Back"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Left.svg" alt=""></button><button class="oobe-next-button" id="oobe-next-4" type="button" title="下一步" aria-label="下一步"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Right.svg" alt=""></button></div></div>
                         </div>
                     </section>
 
                     <section class="oobe-step" data-step="5">
                         <div class="oobe-step-layout">
                             <div class="oobe-visual oobe-illustration-visual"><img class="oobe-illustration oobe-tilt-target" src="Theme/illustrations/profile-data.svg" alt="" loading="lazy" decoding="async"></div>
-                            <div class="oobe-panel"><div class="oobe-panel-scroll"><h1 id="oobe-title-user">用户设置</h1><p id="oobe-subtitle-user">设置头像、用户名和邮箱。</p><div class="oobe-user-settings-shell"><div id="oobe-user-settings-scroll-host"><div class="oobe-user-settings-body" id="oobe-user-settings-body"><div class="oobe-setting-block"><div class="oobe-setting-title" id="oobe-user-avatar-title">头像</div><div class="oobe-avatar-grid" id="oobe-user-avatar-grid"></div><div class="oobe-avatar-actions"><button class="fluent-btn fluent-btn-secondary fluent-btn-small" id="oobe-user-upload-avatar" type="button">上传头像</button><button class="fluent-btn fluent-btn-secondary fluent-btn-small" id="oobe-user-default-avatar" type="button">恢复默认</button><input id="oobe-user-avatar-file" type="file" accept="image/*" hidden></div></div><div class="oobe-setting-block"><div class="oobe-setting-title" id="oobe-user-name-title">用户名</div><input id="oobe-user-name-input" class="oobe-input" type="text" maxlength="40"></div><div class="oobe-setting-block"><div class="oobe-setting-title" id="oobe-user-email-title">邮箱</div><input id="oobe-user-email-input" class="oobe-input" type="email" maxlength="80"></div><div class="oobe-inline-status" id="oobe-user-inline-status"></div></div></div></div></div><div class="oobe-actions"><button class="fluent-icon-btn" id="oobe-back-5" type="button" title="Back"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Left.svg" alt=""></button><button class="oobe-next-button" id="oobe-next-5" type="button" title="下一步" aria-label="下一步"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Right.svg" alt=""></button></div></div>
+                            <div class="oobe-panel"><div class="oobe-panel-scroll"><div class="oobe-step-badge"><img src="Theme/Icon/Symbol_icon/fill/User.svg" alt=""></div><h1 id="oobe-title-user">用户设置</h1><p id="oobe-subtitle-user">设置头像、用户名和邮箱。</p><div class="oobe-user-settings-shell"><div id="oobe-user-settings-scroll-host"><div class="oobe-user-settings-body" id="oobe-user-settings-body"><div class="oobe-setting-block"><div class="oobe-setting-title" id="oobe-user-avatar-title">头像</div><div class="oobe-avatar-grid" id="oobe-user-avatar-grid"></div><div class="oobe-avatar-actions"><button class="fluent-btn fluent-btn-secondary fluent-btn-small" id="oobe-user-upload-avatar" type="button">上传头像</button><button class="fluent-btn fluent-btn-secondary fluent-btn-small" id="oobe-user-default-avatar" type="button">恢复默认</button><input id="oobe-user-avatar-file" type="file" accept="image/*" hidden></div></div><div class="oobe-setting-block"><div class="oobe-setting-title" id="oobe-user-name-title">用户名</div><input id="oobe-user-name-input" class="oobe-input" type="text" maxlength="40"></div><div class="oobe-setting-block"><div class="oobe-setting-title" id="oobe-user-email-title">邮箱</div><input id="oobe-user-email-input" class="oobe-input" type="email" maxlength="80"></div><div class="oobe-inline-status" id="oobe-user-inline-status"></div></div></div></div></div><div class="oobe-actions"><button class="fluent-icon-btn" id="oobe-back-5" type="button" title="Back"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Left.svg" alt=""></button><button class="oobe-next-button" id="oobe-next-5" type="button" title="下一步" aria-label="下一步"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Right.svg" alt=""></button></div></div>
                         </div>
                     </section>
 
-                    <section class="oobe-step" data-step="6">
+                    <section class="oobe-step" data-step="7">
                         <div class="oobe-step-layout">
                             <div class="oobe-visual oobe-illustration-visual"><img class="oobe-illustration oobe-tilt-target" src="Theme/illustrations/password.svg" alt="" loading="lazy" decoding="async"></div>
-                            <div class="oobe-panel"><div class="oobe-panel-scroll"><h1 id="oobe-title-password">设置密码</h1><p id="oobe-subtitle-password">输入 4-10 位 PIN，用于锁屏登录。</p><div class="oobe-setting-block"><div class="oobe-setting-title" id="oobe-pin-title">PIN 密码</div><input id="oobe-pin-input" class="oobe-input" type="password" maxlength="10"></div><div class="oobe-inline-status" id="oobe-preload-status"></div></div><div class="oobe-actions"><button class="fluent-icon-btn" id="oobe-back-6" type="button" title="Back"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Left.svg" alt=""></button><button class="oobe-next-button" id="oobe-finish" type="button" title="完成并进入桌面" aria-label="完成并进入桌面"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Right.svg" alt=""></button></div></div>
+                            <div class="oobe-panel"><div class="oobe-panel-scroll"><div class="oobe-step-badge"><img src="Theme/Icon/Symbol_icon/fill/Key.svg" alt=""></div><h1 id="oobe-title-password">设置密码</h1><p id="oobe-subtitle-password">输入 4-10 位 PIN，用于锁屏登录。</p><div class="oobe-setting-block"><div class="oobe-setting-title" id="oobe-pin-title">PIN 密码</div><input id="oobe-pin-input" class="oobe-input" type="password" maxlength="10"></div><div class="oobe-inline-status" id="oobe-preload-status"></div></div><div class="oobe-actions"><button class="fluent-icon-btn" id="oobe-back-7" type="button" title="Back"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Left.svg" alt=""></button><button class="oobe-next-button" id="oobe-finish" type="button" title="完成并进入桌面" aria-label="完成并进入桌面"><img src="Theme/Icon/Symbol_icon/stroke/Arrow Right.svg" alt=""></button></div></div>
                         </div>
                     </section>
                 </div>
@@ -186,8 +456,12 @@
                 <div class="oobe-completion-glow" aria-hidden="true"></div>
                 <canvas class="oobe-completion-particles" id="oobe-completion-particles" aria-hidden="true"></canvas>
                 <div class="oobe-completion-content">
-                    <h1 class="oobe-completion-title" id="oobe-completion-title" aria-live="polite">大功告成</h1>
-                    <button class="oobe-completion-button" id="oobe-enter-desktop" type="button">进入桌面</button>
+                    <div class="oobe-completion-avatar-wrap">
+                        <img class="oobe-completion-avatar" id="oobe-completion-avatar" src="Theme/Profile_img/UserAva.jpg" alt="" decoding="async">
+                    </div>
+                    <h1 class="oobe-completion-title" id="oobe-completion-title" aria-live="polite">欢迎使用 RynoOS</h1>
+                    <p class="oobe-completion-subtitle" id="oobe-completion-subtitle" aria-live="polite"></p>
+                    <button class="oobe-completion-button" id="oobe-enter-desktop" type="button">继续</button>
                 </div>
             </section>
         </div>
@@ -200,7 +474,7 @@
                     <div class="boot-loading-ring power-loading-ring">
                         <svg viewBox="0 0 36 36">
                             <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(0,120,212,0.15)" stroke-width="3"/>
-                            <circle class="boot-ring-arc" cx="18" cy="18" r="14" fill="none" stroke="#0078d4" stroke-width="3" stroke-linecap="round"/>
+                            <circle class="boot-ring-arc" cx="18" cy="18" r="14" fill="none" stroke="#6750a4" stroke-width="3" stroke-linecap="round"/>
                         </svg>
                     </div>
                     <span class="power-overlay-text" id="power-overlay-text">正在关机...</span>
@@ -208,15 +482,30 @@
             </div>
         </div>
 
-        <!-- 锁屏 -->
+        <!-- 锁屏（macOS 风格：头像 + 密码 + 提示，均在同一个界面） -->
         <div id="lock-screen" class="screen hidden">
             <div class="lock-wallpaper"></div>
             <div class="lock-time-container">
                 <div class="lock-time" id="lock-time">23:24</div>
                 <div class="lock-date" id="lock-date">2025/10/21</div>
             </div>
+            <div class="lock-user" id="lock-user" title="点击输入密码">
+                <img src="Theme/Profile_img/UserAva.jpg" alt="User" id="lock-avatar">
+            </div>
+            <div class="lock-auth" id="lock-auth">
+                <div class="lock-username" id="lock-username">Owner</div>
+                <form class="lock-password" id="lock-password-form" autocomplete="off">
+                    <input type="password" id="lock-password" class="lock-password-input" placeholder="输入密码" maxlength="32" autocomplete="off">
+                    <button type="button" class="lock-password-toggle" id="lock-password-toggle" aria-label="显示密码" title="显示密码">
+                        <img src="Theme/Icon/Symbol_icon/stroke/Eye.svg" alt="">
+                    </button>
+                    <button type="submit" class="lock-password-submit" id="lock-password-submit" aria-label="解锁" title="解锁">
+                        <img src="Theme/Icon/Symbol_icon/stroke/Arrow Right.svg" alt="">
+                    </button>
+                </form>
+                <div class="lock-error hidden" id="lock-error">密码错误</div>
+            </div>
             <div class="lock-notifications" id="lock-notifications" aria-live="polite"></div>
-            <div class="lock-hint">轻点屏幕以登录</div>
         </div>
 
         <!-- 登录屏幕 -->
@@ -243,6 +532,41 @@
 
         <!-- 桌面 -->
         <div id="desktop-screen" class="screen hidden">
+            <!-- macOS 26 顶部菜单栏 -->
+            <div id="menu-bar">
+                <div class="mac-menubar-left">
+                    <button class="mac-menubar-brand" id="menubar-brand" aria-label="RynoOS 菜单" aria-haspopup="menu">
+                        <img src="Theme/Icon/rynoos_logo.svg" alt="RynoOS">
+                    </button>
+                    <button class="mac-menubar-status mac-menubar-daola" id="fingo-btn" title="Daola">
+                        <img src="Theme/Icon/Symbol_icon/fill/Message Round.svg" alt="Daola">
+                    </button>
+                    <span class="mac-menubar-app" id="menubar-app-name">RynoOS</span>
+                    <button class="mac-menubar-item" id="menubar-file" data-menu="file" aria-haspopup="menu">文件</button>
+                    <button class="mac-menubar-item" id="menubar-edit" data-menu="edit" aria-haspopup="menu">编辑</button>
+                    <button class="mac-menubar-item" id="menubar-view" data-menu="view" aria-haspopup="menu">显示</button>
+                    <button class="mac-menubar-item" id="menubar-window" data-menu="window" aria-haspopup="menu">窗口</button>
+                    <button class="mac-menubar-item" id="menubar-help" data-menu="help" aria-haspopup="menu">帮助</button>
+                </div>
+                <div class="mac-menubar-right">
+                    <button class="mac-menubar-status" id="menubar-controlcenter" title="控制中心">
+                        <img src="Theme/Icon/Symbol_icon/fill/Control Center.svg" alt="">
+                    </button>
+                    <button class="mac-menubar-status" id="menubar-wifi" title="Wi-Fi">
+                        <img src="Theme/Icon/Symbol_icon/stroke/Wifi.svg" alt="">
+                    </button>
+                    <button class="mac-menubar-status" id="menubar-battery" title="电池">
+                        <img src="Theme/Icon/Symbol_icon/fill/Battery.svg" alt="">
+                    </button>
+                    <button class="mac-menubar-status" id="menubar-search" title="聚焦搜索">
+                        <img src="Theme/Icon/Symbol_icon/fill/Search.svg" alt="">
+                    </button>
+                    <span class="mac-menubar-sep"></span>
+                    <span class="mac-menubar-clock" id="menubar-clock">—</span>
+                </div>
+            </div>
+            <!-- 菜单栏下拉菜单容器 -->
+            <div class="mac-menubar-dropdown hidden" id="mac-dropdown"></div>
             <div class="desktop-wallpaper"></div>
             
             <!-- 桌面图标 -->
@@ -266,36 +590,18 @@
             <!-- 窗口容器 -->
             <div id="windows-container"></div>
 
-            <!-- 任务栏 -->
-            <div class="taskbar" id="taskbar">
-                <div class="taskbar-left">
-                    <button class="taskbar-btn taskbar-start" id="start-btn">
-                        <img src="Theme/Icon/Symbol_icon/stroke/Home.svg" alt="开始" class="icon-stroke">
-                        <img src="Theme/Icon/Symbol_icon/fill/Home.svg" alt="开始" class="icon-fill">
-                    </button>
-                    <button class="taskbar-btn taskbar-taskview" id="taskview-btn" title="多任务视图 (Ctrl+W)">
-                        <img src="Theme/Icon/Symbol_icon/stroke/Layout Grid.svg" alt="任务视图">
-                    </button>
-                </div>
-                <div class="taskbar-center" id="taskbar-apps">
+            <!-- 任务栏 / Dock -->
+            <div class="taskbar dock" id="taskbar">
+                <div class="dock-apps" id="taskbar-apps">
                     <!-- 动态生成应用图标 -->
                 </div>
-                <div class="taskbar-right">
-                    <button class="taskbar-btn" id="fingo-btn" title="Daola">
-                        <img src="Theme/Icon/Symbol_icon/stroke/Message Round.svg" alt="Daola" class="icon-stroke">
-                        <img src="Theme/Icon/Symbol_icon/fill/Message Round.svg" alt="Daola" class="icon-fill">
-                    </button>
-                    <button class="taskbar-btn taskbar-control" id="control-center-btn">
-                        <img src="Theme/Icon/Symbol_icon/stroke/Settings.svg" alt="控制中心" class="icon-stroke">
-                        <img src="Theme/Icon/Symbol_icon/fill/Settings.svg" alt="控制中心" class="icon-fill">
-                    </button>
-                    <button class="taskbar-btn taskbar-notification" id="notification-btn">
-                        <div class="notification-time-container">
-                            <div class="notification-time" id="taskbar-time">23:24</div>
-                            <div class="notification-date" id="taskbar-date">10/21</div>
-                        </div>
-                    </button>
-                </div>
+                <div class="dock-separator"></div>
+                <button class="taskbar-btn dock-item" id="launchpad-btn" title="启动台">
+                    <img src="Theme/Icon/Symbol_icon/fill/Layout Grid.svg" alt="启动台">
+                </button>
+                <button class="taskbar-btn dock-item" id="dock-trash" title="废纸篓">
+                    <img src="Theme/Icon/Symbol_icon/fill/Trash.svg" alt="废纸篓">
+                </button>
             </div>
 
             <!-- Fingo 模糊层 - 位于任务栏下方 -->
@@ -331,64 +637,13 @@
                 </div>
             </div>
 
-            <!-- 开始菜单 -->
-            <div class="start-menu hidden" id="start-menu">
-                <!-- 搜索栏 -->
-                <div class="start-search">
+            <!-- 启动台 (Launchpad) -->
+            <div class="launchpad hidden" id="launchpad">
+                <div class="launchpad-search">
                     <img src="Theme/Icon/Symbol_icon/stroke/Search.svg" alt="搜索">
-                    <input type="text" id="start-search-input">
+                    <input type="text" id="launchpad-search-input" placeholder="搜索" autocomplete="off">
                 </div>
-                
-                <!-- 已固定应用 -->
-                <div class="start-section">
-                    <div class="start-section-header">
-                        <span id="start-pinned-title">已固定</span>
-                        <button class="start-section-link" id="all-apps-btn">
-                            <span id="start-all-apps-text">所有应用</span>
-                            <img src="Theme/Icon/Symbol_icon/stroke/Chevron Right.svg" alt="">
-                        </button>
-                    </div>
-                    <div class="start-apps-grid" id="start-apps-grid">
-                        <!-- 动态生成 -->
-                    </div>
-                </div>
-                
-                <!-- 推荐的项目 -->
-                <div class="start-section">
-                    <div class="start-section-header">
-                        <span id="start-recommended-title">推荐的项目</span>
-                        <button class="start-section-link" id="more-recent-btn">
-                            <span id="start-more-text">更多</span>
-                            <img src="Theme/Icon/Symbol_icon/stroke/Chevron Right.svg" alt="">
-                        </button>
-                    </div>
-                    <div class="start-recent-items" id="start-recent-items">
-                        <!-- 动态生成最近文件 -->
-                    </div>
-                </div>
-                
-                <!-- 底部栏 -->
-                <div class="start-footer">
-                    <div class="start-footer-shortcuts">
-                        <button class="start-footer-btn" id="pictures-folder-btn">
-                            <img src="Theme/Icon/Symbol_icon/stroke/Image.svg" alt="">
-                            <span id="start-pictures-text">图片</span>
-                        </button>
-                        <button class="start-footer-btn" id="downloads-folder-btn">
-                            <img src="Theme/Icon/Symbol_icon/stroke/Download.svg" alt="">
-                            <span id="start-downloads-text">下载</span>
-                        </button>
-                    </div>
-                    <div class="start-power">
-                        <button class="start-power-btn" id="fullscreen-btn" type="button">
-                            <img src="Theme/Icon/Symbol_icon/stroke/Maximize.svg" alt="进入全屏">
-                        </button>
-                        <button class="start-power-btn" id="power-btn">
-                            <img src="Theme/Icon/Symbol_icon/stroke/Shut Down.svg" alt="电源" class="icon-stroke">
-                            <img src="Theme/Icon/Symbol_icon/fill/Shut Down.svg" alt="电源" class="icon-fill hidden">
-                        </button>
-                    </div>
-                </div>
+                <div class="launchpad-grid" id="launchpad-grid"></div>
             </div>
 
             <!-- 电源菜单（左键） -->
@@ -415,67 +670,70 @@
                 </div>
             </div>
 
-            <!-- 控制中心 -->
+            <!-- 控制中心 (macOS 26) -->
             <div class="control-center hidden" id="control-center">
-                <div class="control-center-grid">
-                    <!-- Wi-Fi -->
-                    <div class="control-tile control-tile-large" id="wifi-tile" data-active="true" role="button" tabindex="0">
-                        <img src="Theme/Icon/Symbol_icon/stroke/Broadcast.svg" alt="Wi-Fi" class="tile-icon icon-stroke">
-                        <img src="Theme/Icon/Symbol_icon/fill/Broadcast.svg" alt="Wi-Fi" class="tile-icon icon-fill">
-                        <div class="tile-label">
-                            <div class="tile-title" id="wifi-tile-title">Wi-Fi</div>
-                            <div class="tile-subtitle" id="wifi-tile-subtitle">已连接</div>
+                <div class="cc-modules">
+                    <!-- 连接模块 -->
+                    <div class="cc-module cc-module-connectivity">
+                        <div class="cc-connectivity-grid">
+                            <button class="cc-toggle" id="wifi-tile" data-active="true" type="button">
+                                <img src="Theme/Icon/Symbol_icon/fill/Broadcast.svg" alt="Wi-Fi">
+                                <span class="cc-toggle-label" id="wifi-tile-title">Wi-Fi</span>
+                                <span class="cc-toggle-sub" id="wifi-tile-subtitle">已连接</span>
+                            </button>
+                            <button class="cc-toggle" id="bluetooth-tile" data-active="false" type="button">
+                                <img src="Theme/Icon/Symbol_icon/stroke/Bluetooth_open.svg" alt="蓝牙">
+                                <span class="cc-toggle-label" id="bluetooth-tile-title">蓝牙</span>
+                                <span class="cc-toggle-sub" id="bluetooth-tile-subtitle">关闭</span>
+                            </button>
+                            <button class="cc-toggle" id="airdrop-tile" data-active="true" type="button">
+                                <img src="Theme/Icon/Symbol_icon/fill/AirDrop.svg" alt="隔空投送">
+                                <span class="cc-toggle-label">隔空投送</span>
+                                <span class="cc-toggle-sub" id="airdrop-tile-subtitle">关闭</span>
+                            </button>
+                            <button class="cc-toggle" id="focus-tile" data-active="false" type="button">
+                                <img src="Theme/Icon/Symbol_icon/fill/Focus.svg" alt="专注模式">
+                                <span class="cc-toggle-label">专注模式</span>
+                                <span class="cc-toggle-sub" id="focus-tile-subtitle">关</span>
+                            </button>
                         </div>
                     </div>
-                    <!-- 蓝牙 -->
-                    <div class="control-tile control-tile-large" id="bluetooth-tile" data-active="false" role="button" tabindex="0">
-                        <div class="tile-icon-container">
-                            <img src="Theme/Icon/Symbol_icon/stroke/Bluetooth_close.svg" alt="蓝牙" class="bluetooth-icon-off">
-                            <img src="Theme/Icon/Symbol_icon/stroke/Bluetooth_open.svg" alt="蓝牙" class="bluetooth-icon-on">
-                        </div>
-                        <div class="tile-label">
-                            <div class="tile-title" id="bluetooth-tile-title">蓝牙</div>
-                            <div class="tile-subtitle" id="bluetooth-tile-subtitle">关闭</div>
-                        </div>
-                    </div>
-                    <!-- 深色模式 -->
-                    <div class="control-tile control-tile-large" id="theme-tile" data-active="false" role="button" tabindex="0">
-                        <img src="Theme/Icon/Symbol_icon/stroke/Moon.svg" alt="深色模式" class="tile-icon icon-stroke">
-                        <img src="Theme/Icon/Symbol_icon/fill/Moon.svg" alt="深色模式" class="tile-icon icon-fill">
-                        <div class="tile-label">
-                            <div class="tile-title" id="theme-tile-title">深色</div>
+
+                    <!-- 显示模块 -->
+                    <div class="cc-module">
+                        <div class="cc-module-head"><span class="cc-module-title">显示</span></div>
+                        <div class="cc-slider-row">
+                            <img src="Theme/Icon/Symbol_icon/fill/Sun.svg" alt="亮度">
+                            <input class="fluent-slider" type="range" id="brightness-slider" min="20" max="100" value="100" aria-label="亮度">
+                            <span id="brightness-value">100</span>
                         </div>
                     </div>
-                    <!-- 模糊效果 -->
-                    <div class="control-tile control-tile-large" id="blur-tile" data-active="true" role="button" tabindex="0">
-                        <img src="Theme/Icon/Symbol_icon/stroke/Eye.svg" alt="模糊" class="tile-icon icon-stroke">
-                        <img src="Theme/Icon/Symbol_icon/fill/Eye.svg" alt="模糊" class="tile-icon icon-fill">
-                        <div class="tile-label">
-                            <div class="tile-title" id="blur-tile-title">模糊</div>
+
+                    <!-- 声音模块 -->
+                    <div class="cc-module">
+                        <div class="cc-module-head"><span class="cc-module-title">声音</span></div>
+                        <div class="cc-slider-row">
+                            <img src="Theme/Icon/Symbol_icon/fill/Volume Up.svg" alt="音量">
+                            <input class="fluent-slider" type="range" id="volume-slider" min="0" max="100" value="50" aria-label="音量">
+                            <span id="volume-value">50</span>
                         </div>
                     </div>
-                    <!-- 动画 -->
-                    <div class="control-tile control-tile-large" id="animation-tile" data-active="true" role="button" tabindex="0">
-                        <img src="Theme/Icon/Symbol_icon/stroke/Stars A.svg" alt="动画" class="tile-icon icon-stroke">
-                        <img src="Theme/Icon/Symbol_icon/fill/Stars A.svg" alt="动画" class="tile-icon icon-fill">
-                        <div class="tile-label">
-                            <div class="tile-title" id="animation-tile-title">动画</div>
-                        </div>
+
+                    <!-- 外观模块 -->
+                    <div class="cc-module cc-toggles-row">
+                        <button class="cc-pill" id="theme-tile" data-active="false" type="button">
+                            <img src="Theme/Icon/Symbol_icon/fill/Moon.svg" alt="深色模式">
+                            <span id="theme-tile-title">深色模式</span>
+                        </button>
+                        <button class="cc-pill" id="blur-tile" data-active="true" type="button">
+                            <img src="Theme/Icon/Symbol_icon/fill/Eye.svg" alt="模糊效果">
+                            <span id="blur-tile-title">模糊效果</span>
+                        </button>
+                        <button class="cc-pill" id="animation-tile" data-active="true" type="button">
+                            <img src="Theme/Icon/Symbol_icon/fill/Stars A.svg" alt="动画">
+                            <span id="animation-tile-title">动画</span>
+                        </button>
                     </div>
-                </div>
-                
-                <!-- 音量滑块 -->
-                <div class="control-slider">
-                    <img src="Theme/Icon/Symbol_icon/stroke/Volume Up.svg" alt="音量">
-                    <input class="fluent-slider" type="range" id="volume-slider" min="0" max="100" value="50" aria-label="音量">
-                    <span id="volume-value">50</span>
-                </div>
-                
-                <!-- 亮度滑块 -->
-                <div class="control-slider">
-                    <img src="Theme/Icon/Symbol_icon/stroke/Sun.svg" alt="亮度">
-                    <input class="fluent-slider" type="range" id="brightness-slider" min="20" max="100" value="100" aria-label="亮度">
-                    <span id="brightness-value">100</span>
                 </div>
             </div>
 
@@ -501,57 +759,93 @@
 
     <!-- JavaScript 模块 -->
     <script defer src="js/core/csp.js"></script>
-    <script defer src="js/core/wallpaper-store.js"></script>
-    <script defer src="js/core/storage.js"></script>
+    <script defer src="js/core/animated-wallpapers.js?v=3"></script>
+    <script defer src="js/core/wallpaper-store.js?v=4"></script>
+    <script defer src="js/core/storage.js?v=2"></script>
     <script defer src="js/core/developer-center-store.js"></script>
-    <script defer src="js/core/state.js"></script>
-    <script defer src="js/core/i18n.js"></script>
+    <script defer src="js/core/state.js?v=6"></script>
+    <script defer src="js/core/i18n.js?v=12"></script>
+    <script defer src="js/core/ryno-file.js?v=2"></script>
     <script defer src="js/core/recentfiles.js"></script>
-    <script defer src="js/core/fluent-ui.js"></script>
-    <script defer src="js/core/fluent-window.js"></script>
+    <script defer src="js/core/fluent-ui.js?v=2"></script>
+    <script defer src="js/core/fluent-window.js?v=2"></script>
     <script defer src="js/core/search-history.js"></script>
+    <script defer src="js/core/browser-history.js?v=1"></script>
     <script defer src="js/core/favorite-sites.js"></script>
-    <script defer src="js/core/file-import.js"></script>
+    <script defer src="js/core/file-import.js?v=1"></script>
     <script defer src="js/core/system-interaction-audio.js"></script>
     <script defer src="js/core/cross-app-drag.js"></script>
     <script defer src="js/core/lingyi.js"></script>
-    <script defer src="js/core/resource-manifest.js"></script>
-    <script defer src="js/core/storage-manifest.js"></script>
+    <script defer src="js/core/resource-manifest.js?v=8"></script>
+    <script defer src="js/core/storage-manifest.js?v=3"></script>
     <script defer src="js/core/storage-analyzer.js"></script>
-    <script defer src="js/ui/boot.js"></script>
-    <script defer src="js/ui/oobe.js"></script>
-    <script defer src="js/ui/lockscreen.js"></script>
+    <script defer src="js/ui/boot.js?v=1"></script>
+    <script defer src="js/ui/installer.js?v=2"></script>
+    <script defer src="js/ui/oobe.js?v=9"></script>
+    <script defer src="js/core/oobe-fit.js?v=2"></script>
+    <script defer src="js/ui/lockscreen.js?v=3"></script>
     <script defer src="js/ui/login.js"></script>
-    <script defer src="js/ui/desktop.js"></script>
-    <script defer src="js/ui/taskbar.js"></script>
+    <script defer src="js/ui/desktop.js?v=7"></script>
+    <script defer src="js/ui/daola-bar.js?v=5"></script>
+    <script defer src="js/ui/win11-shell.js?v=3"></script>
+    <script defer src="js/ui/taskbar.js?v=2"></script>
     <script defer src="js/ui/startmenu.js"></script>
     <script defer src="js/ui/controlcenter.js"></script>
     <script defer src="js/ui/notification-compact.js"></script>
     <script defer src="js/ui/taskview.js"></script>
-    <script defer src="js/ui/window.js"></script>
+    <script defer src="js/ui/window.js?v=6"></script>
     <script defer src="js/ui/widget-defs.js"></script>
-    <script defer src="js/ui/widgets.js"></script>
-    <script defer src="js/apps/files.js"></script>
-    <script defer src="js/apps/settings.js"></script>
+    <script defer src="js/ui/widgets.js?v=2"></script>
+    <script defer src="js/ui/bsod.js"></script>
+    <script defer src="js/apps/files.js?v=1"></script>
+    <script defer src="js/apps/settings.js?v=6"></script>
     <script defer src="js/apps/process-manager.js"></script>
-    <script defer src="js/apps/terminal.js"></script>
+    <script defer src="js/apps/terminal.js?v=1"></script>
     <script defer src="js/apps/tips.js"></script>
     <script defer src="js/apps/calculator.js"></script>
     <script defer src="js/apps/notes.js"></script>
-    <script defer src="js/apps/browser.js"></script>
+    <script defer src="js/apps/browser.js?v=2"></script>
     <script defer src="js/apps/clock.js"></script>
     <script defer src="js/apps/weather.js"></script>
     <script defer src="js/apps/camera.js"></script>
     <script defer src="js/apps/photos.js"></script>
-    <script defer src="js/apps/media.js"></script>
+    <script defer src="js/apps/media.js?v=2"></script>
+    <script defer src="js/apps/security.js"></script>
+    <script defer src="js/apps/focus-timer.js"></script>
+    <script defer src="js/apps/whiteboard.js?v=1"></script>
+    <script defer src="js/core/daola-glass.js?v=1"></script>
+    <script defer src="js/core/daola-memory.js?v=2"></script>
+    <script defer src="js/core/daola-local-chat.js?v=2"></script>
+    <script defer src="js/core/daola-bots.js?v=5"></script>
+    <script defer src="js/apps/daola.js?v=9"></script>
+    <script defer src="js/apps/daola-memory.js?v=1"></script>
+    <script defer src="js/core/daola-rynoby.js?v=5"></script>
+    <script defer src="js/apps/daola-arena.js?v=1"></script>
+    <script defer src="js/apps/typing-sentences.js?v=1"></script>
+    <script defer src="js/apps/typing-practice.js?v=1"></script>
+    <script defer src="vendor/jszip.min.js"></script>
+    <script defer src="js/core/office-format.js?v=1"></script>
+    <script defer src="js/apps/office-core.js?v=1"></script>
+    <script defer src="js/apps/office-word.js?v=1"></script>
+    <script defer src="js/apps/office-excel.js?v=1"></script>
+    <script defer src="js/apps/office-ppt.js?v=1"></script>
+    <script defer src="js/apps/office-hub.js?v=1"></script>
     <script defer src="js/third_parts_apps/pwa-loader.js"></script>
     <script defer src="js/core/developer-created-runtime.js"></script>
-    <script defer src="js/apps/app-installer.js"></script>
+    <script defer src="js/apps/app-installer.js?v=2"></script>
     <script defer src="js/apps/developer-center.js"></script>
-    <script defer src="js/third_parts_apps/pwa-catalog.js"></script>
+    <script defer src="js/third_parts_apps/pwa-catalog.js?v=1"></script>
     <script defer src="js/apps/appshop.js"></script>
     <script defer src="js/core/fingo-data.js"></script>
+    <script defer src="js/core/daola-custom-qa.js?v=4"></script>
     <script defer src="js/core/fingo.js"></script>
-    <script defer src="js/main.js"></script>
+    <script defer src="js/ui/menubar.js"></script>
+    <script defer src="js/ui/launchpad.js"></script>
+    <script defer src="js/core/child-mode.js?v=2"></script>
+    <script defer src="js/core/car-mode.js?v=1"></script>
+    <script defer src="js/core/newyear-easter.js?v=10"></script>
+    <!-- 灵动小岛 Live Activity 适配层：需在 WindowManager / State 之后、main 之前 -->
+    <script defer src="js/core/smart-island.js?v=6"></script>
+    <script defer src="js/main.js?v=6"></script>
 </body>
 </html>

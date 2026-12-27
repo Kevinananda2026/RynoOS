@@ -1,0 +1,114 @@
+/**
+ * RynoOS · OOBE 分辨率自适应补充样式
+ * 配合 js/core/oobe-fit.js：JS 测量真实视口 → --oobe-fit-scale + data-fit 档位。
+ * 目标：任何分辨率 / iframe 小窗下，语言选项完整可见、可点、不被水印遮挡。
+ * 注意：用 html #oobe-screen 提高特异性，压过 oobe.css 里的 @media 规则。
+ */
+
+/* 1) 整卡按 JS 比例等比缩放，transform-origin 居中 */
+html #oobe-screen .oobe-shell {
+    --oobe-fit-scale: 1;
+    transform: scale(var(--oobe-fit-scale));
+    transform-origin: center center;
+    will-change: transform;
+}
+
+/* 2) OOBE 期间隐藏桌面水印，避免"未激活·体验模式"盖住语言选项 */
+html body.oobe-active .toy-activation-watermark { display: none !important; }
+
+/* ========== 语言步骤：紧凑/超紧凑档都强制单栏铺满 ========== */
+html #oobe-screen[data-fit="compact"] .oobe-step[data-step="1"] .oobe-step-layout,
+html #oobe-screen[data-fit="ultra"] .oobe-step[data-step="1"] .oobe-step-layout {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    gap: 0 !important;
+}
+html #oobe-screen[data-fit="compact"] .oobe-step[data-step="1"] .oobe-illustration-visual,
+html #oobe-screen[data-fit="ultra"] .oobe-step[data-step="1"] .oobe-illustration-visual {
+    display: none !important;
+}
+
+/* ========== 紧凑档 ========== */
+html #oobe-screen[data-fit="compact"] .oobe-step[data-step="1"] { inset: 18px 14px 8px !important; }
+html #oobe-screen[data-fit="compact"] .oobe-panel h1 { font-size: 28px !important; margin: 0 0 6px !important; }
+html #oobe-screen[data-fit="compact"] .oobe-panel > .oobe-panel-scroll > p { font-size: 13px !important; margin: 0 0 10px !important; }
+html #oobe-screen[data-fit="compact"] .oobe-panel-scroll { padding: 8px 10px 6px 4px !important; }
+html #oobe-screen[data-fit="compact"] .oobe-language-options { gap: 7px !important; }
+html #oobe-screen[data-fit="compact"] .oobe-option-btn {
+    min-height: 52px !important; padding: 6px 12px !important;
+    grid-template-columns: 34px minmax(0, 1fr) 20px !important; gap: 10px !important;
+}
+html #oobe-screen[data-fit="compact"] .oobe-language-mark { width: 32px !important; height: 32px !important; font-size: 14px !important; }
+html #oobe-screen[data-fit="compact"] .oobe-option-title { font-size: 14px !important; }
+html #oobe-screen[data-fit="compact"] .oobe-option-desc { font-size: 10.5px !important; }
+html #oobe-screen[data-fit="compact"] .oobe-actions { flex-basis: 44px !important; }
+
+/* ========== 超紧凑档（矮屏 / 窄 iframe / 手机横屏） ========== */
+html #oobe-screen[data-fit="ultra"] .oobe-step[data-step="1"] { inset: 12px 10px 6px !important; }
+/* 极矮屏：语言步骤隐藏大标题与副标题，把宝贵高度全留给 6 个语言按钮 */
+html #oobe-screen[data-fit="ultra"] .oobe-step[data-step="1"] .oobe-panel h1,
+html #oobe-screen[data-fit="ultra"] .oobe-step[data-step="1"] .oobe-panel > .oobe-panel-scroll > p {
+    display: none !important;
+}
+html #oobe-screen[data-fit="ultra"] .oobe-panel h1 { font-size: 24px !important; margin: 0 0 5px !important; }
+html #oobe-screen[data-fit="ultra"] .oobe-panel > .oobe-panel-scroll > p { font-size: 12px !important; line-height: 1.4 !important; margin: 0 0 8px !important; }
+html #oobe-screen[data-fit="ultra"] .oobe-panel-scroll { padding: 6px 8px 4px 2px !important; }
+html #oobe-screen[data-fit="ultra"] .oobe-language-options { gap: 5px !important; }
+html #oobe-screen[data-fit="ultra"] .oobe-option-btn {
+    min-height: 44px !important; padding: 4px 10px !important;
+    grid-template-columns: 30px minmax(0, 1fr) 18px !important; gap: 8px !important;
+}
+html #oobe-screen[data-fit="ultra"] .oobe-language-mark { width: 28px !important; height: 28px !important; font-size: 13px !important; }
+html #oobe-screen[data-fit="ultra"] .oobe-option-title { font-size: 13px !important; }
+/* 极矮屏隐藏描述行，按钮单行不换行，3 行列表高度最小、全部可点 */
+html #oobe-screen[data-fit="ultra"] .oobe-step[data-step="1"] .oobe-option-desc { display: none !important; }
+/* 极矮屏强制 flex 链条：滚动区弹性占满、actions 固定底部不覆盖按钮 */
+html #oobe-screen[data-fit="ultra"] .oobe-step[data-step="1"] .oobe-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+}
+html #oobe-screen[data-fit="ultra"] .oobe-step[data-step="1"] .oobe-panel-scroll {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+}
+html #oobe-screen[data-fit="ultra"] .oobe-step[data-step="1"] .oobe-actions {
+    flex: 0 0 40px !important;
+    position: relative !important;
+    z-index: 2 !important;
+    margin: 0 !important;
+    padding-top: 0 !important;
+}
+/* 兜底：极矮屏不让滚动区裁掉按钮 */
+html #oobe-screen[data-fit="ultra"] .oobe-step[data-step="1"] .oobe-panel-scroll {
+    overflow: visible !important;
+}
+
+/* ========== 修正 macos26.css 遗留覆盖：它把 .oobe-language-options 改成 flex-column、
+   .oobe-option-btn 改成 width:100%，导致两列 never 生效。这里高特异性恢复 grid。 ========== */
+html #oobe-screen .oobe-language-options {
+    display: grid !important;
+}
+
+/* ========== 宽屏（≥600px）语言选项改两列 3 行，高度减半，一屏全可点 ========== */
+@media (min-width: 600px) {
+    html #oobe-screen .oobe-step[data-step="1"] .oobe-language-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    html #oobe-screen .oobe-step[data-step="1"] .oobe-language-options .oobe-option-btn {
+        width: auto !important;
+        min-width: 0 !important;
+    }
+    html #oobe-screen[data-fit="ultra"] .oobe-step[data-step="1"] .oobe-panel h1 { font-size: 22px !important; }
+}
+
+/* 极扁屏（高度 < 420）：隐藏底部按钮栏，避免它覆盖语言选项；选语言后可继续用其它入口 */
+html #oobe-screen[data-short="1"] .oobe-step[data-step="1"] .oobe-actions {
+    display: none !important;
+}
+
+/* 兜底：滚动区允许触摸滚动、不被父级拦截 */
+html #oobe-screen .oobe-panel-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}

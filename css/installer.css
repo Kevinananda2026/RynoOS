@@ -1,0 +1,546 @@
+/* ============================================================
+   RynoOS 安装程序 (Installer) — Windows 12 风格毛玻璃向导
+   强制浅色主题，匹配参考设计：模糊风景壁纸 + 居中白色磨砂对话框
+   ============================================================ */
+
+#installer-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: "Google Sans", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+.installer-background {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #c9d6e8;
+    background-image: url("../Theme/Picture/Fluent-3.jpg");
+    transform: scale(1.12);
+    filter: blur(10px) saturate(1.08) brightness(1.02);
+}
+
+.installer-background-mask {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(20, 28, 48, 0.28), rgba(20, 28, 48, 0.12) 55%, rgba(20, 28, 48, 0.30));
+    backdrop-filter: blur(2px);
+}
+
+.installer-shell {
+    position: relative;
+    width: min(780px, 94vw);
+    max-height: 90vh;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.installer-window {
+    width: 100%;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: blur(48px) saturate(160%);
+    backdrop-filter: blur(48px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 14px;
+    box-shadow: 0 26px 70px rgba(10, 20, 45, 0.38), 0 2px 8px rgba(10, 20, 45, 0.18);
+    overflow: hidden;
+    color: #1b1b1f;
+}
+
+/* ---------- 标题栏 ---------- */
+.installer-titlebar {
+    display: flex;
+    align-items: center;
+    height: 46px;
+    padding: 0 10px 0 14px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    flex: 0 0 auto;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.installer-titlebar-back {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 20px;
+    line-height: 1;
+    color: #3a3a44;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+}
+.installer-titlebar-back:hover { background: rgba(0, 0, 0, 0.06); }
+.installer-titlebar-back:disabled { opacity: 0; pointer-events: none; }
+
+.installer-titlebar-title {
+    flex: 1;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: #2b2b32;
+}
+
+.installer-titlebar-controls {
+    display: flex;
+    gap: 2px;
+}
+.installer-tc {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: transparent;
+    border-radius: 7px;
+    color: #4a4a54;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+}
+.installer-tc:hover { background: rgba(0, 0, 0, 0.06); }
+.installer-tc.close:hover { background: #e81123; color: #fff; }
+
+/* ---------- 主体 ---------- */
+.installer-body {
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.installer-aside {
+    width: 248px;
+    flex: 0 0 248px;
+    background: linear-gradient(160deg, rgba(43, 108, 255, 0.10), rgba(16, 196, 172, 0.10));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.installer-aside svg { width: 100%; height: auto; max-width: 200px; }
+
+.installer-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 30px;
+    overflow-y: auto;
+}
+
+.installer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #2b6cff;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+.installer-brand img { width: 20px; height: 20px; }
+
+.installer-content h1 {
+    font-size: 23px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    color: #14141a;
+    line-height: 1.25;
+}
+.installer-content h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 8px;
+    color: #1b1b1f;
+}
+.installer-content p {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #4a4a55;
+    margin: 0 0 14px;
+}
+.installer-content p.installer-sub {
+    color: #6a6a75;
+    margin-top: -4px;
+}
+
+/* ---------- 选项卡片 ---------- */
+.installer-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+}
+.installer-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1.5px solid rgba(0, 0, 0, 0.10);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    text-align: left;
+}
+.installer-card:hover { background: rgba(255, 255, 255, 0.85); border-color: rgba(43, 108, 255, 0.45); }
+.installer-card.selected {
+    border-color: #2b6cff;
+    background: rgba(43, 108, 255, 0.10);
+    box-shadow: 0 0 0 1px rgba(43, 108, 255, 0.35) inset;
+}
+.installer-card-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 10px;
+    background: linear-gradient(150deg, #2b6cff, #4f8bff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+.installer-card-icon svg { width: 22px; height: 22px; }
+.installer-card-body { flex: 1 1 auto; min-width: 0; }
+.installer-card-title {
+    font-size: 14.5px;
+    font-weight: 650;
+    color: #1b1b1f;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.installer-card-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #2b6cff;
+    background: rgba(43, 108, 255, 0.12);
+    border-radius: 5px;
+    padding: 1px 7px;
+}
+.installer-card-desc { font-size: 12.5px; color: #6a6a75; margin-top: 2px; line-height: 1.45; }
+.installer-card-check {
+    width: 20px; height: 20px; flex: 0 0 20px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.18);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 12px;
+}
+.installer-card.selected .installer-card-check {
+    background: #2b6cff; border-color: #2b6cff;
+}
+
+/* 语言选择列表（安装向导第一步） */
+.installer-lang-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+}
+.installer-lang-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 14px;
+    border: 1.5px solid rgba(0, 0, 0, 0.10);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    text-align: left;
+}
+.installer-lang-item:hover { background: rgba(255, 255, 255, 0.85); border-color: rgba(43, 108, 255, 0.45); }
+.installer-lang-item.selected {
+    border-color: #2b6cff;
+    background: rgba(43, 108, 255, 0.10);
+    box-shadow: 0 0 0 1px rgba(43, 108, 255, 0.35) inset;
+}
+.installer-lang-flag {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 9px;
+    background: linear-gradient(150deg, #2b6cff, #4f8bff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+}
+.installer-lang-body { flex: 1 1 auto; min-width: 0; }
+.installer-lang-name { font-size: 14px; font-weight: 650; color: #1b1b1f; }
+.installer-lang-native { font-size: 11.5px; color: #7a7a85; margin-top: 2px; }
+.installer-lang-check {
+    width: 20px; height: 20px; flex: 0 0 20px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.18);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 12px;
+    visibility: hidden;
+}
+.installer-lang-item.selected .installer-lang-check {
+    background: #2b6cff; border-color: #2b6cff; visibility: visible;
+}
+
+/* 版本卡片网格 */
+.installer-cards.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.installer-cards.grid .installer-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+.installer-cards.grid .installer-card-check { position: absolute; top: 12px; right: 12px; }
+.installer-cards.grid .installer-card { position: relative; }
+.installer-card-meta { font-size: 11px; color: #8a8a95; }
+
+/* ---------- 许可条款 ---------- */
+.installer-license-card {
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 10px;
+    padding: 14px 16px;
+    max-height: 168px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #55555f;
+    margin-bottom: 14px;
+}
+.installer-license-card h3 { font-size: 13px; color: #2b2b32; margin: 0 0 6px; }
+.installer-license-card strong { color: #2b2b32; }
+
+.installer-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    color: #2b2b32;
+    cursor: pointer;
+}
+.installer-checkbox input { width: 18px; height: 18px; accent-color: #2b6cff; cursor: pointer; }
+
+/* ---------- 磁盘列表 ---------- */
+.installer-disk-toolbar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+.installer-tool-btn {
+    border: 1px solid rgba(0,0,0,0.10);
+    background: rgba(255,255,255,0.6);
+    border-radius: 7px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: #3a3a44;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.installer-tool-btn:hover { background: rgba(255,255,255,0.95); }
+.installer-tool-sep { width: 1px; background: rgba(0,0,0,0.10); margin: 0 4px; }
+
+.installer-disk-list {
+    border: 1px solid rgba(0,0,0,0.10);
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.5);
+}
+.installer-disk {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.installer-disk:last-child { border-bottom: none; }
+.installer-disk:hover { background: rgba(43,108,255,0.06); }
+.installer-disk.selected { background: rgba(43,108,255,0.12); }
+.installer-disk-icon {
+    width: 34px; height: 34px; flex: 0 0 34px;
+    border-radius: 8px;
+    background: linear-gradient(150deg, #5b6b85, #8493ad);
+    display: flex; align-items: center; justify-content: center; color: #fff;
+}
+.installer-disk-body { flex: 1 1 auto; min-width: 0; }
+.installer-disk-name { font-size: 13.5px; font-weight: 600; color: #1b1b1f; }
+.installer-disk-desc { font-size: 11.5px; color: #7a7a85; }
+.installer-disk-check {
+    width: 18px; height: 18px; flex: 0 0 18px;
+    border-radius: 50%; border: 2px solid rgba(0,0,0,0.18);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px;
+}
+.installer-disk.selected .installer-disk-check { background: #2b6cff; border-color: #2b6cff; }
+
+/* ---------- 准备安装摘要 ---------- */
+.installer-summary {
+    background: rgba(255,255,255,0.55);
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 6px 0 10px;
+}
+.installer-summary li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: #2b2b32; padding: 5px 0;
+    list-style: none;
+}
+.installer-summary ul { margin: 0; padding: 0; }
+.installer-summary .dot {
+    width: 18px; height: 18px; flex: 0 0 18px; border-radius: 50%;
+    background: #2b6cff; color: #fff; font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+}
+.installer-link-inline {
+    color: #2b6cff; font-size: 12.5px; text-decoration: none; cursor: pointer;
+}
+.installer-link-inline:hover { text-decoration: underline; }
+
+/* ---------- 页脚 ---------- */
+.installer-footer {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 22px 16px;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+.installer-footer-right { display: flex; gap: 10px; align-items: center; }
+.installer-footer-left { display: flex; gap: 12px; align-items: center; }
+
+.installer-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 22px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s ease, opacity 0.15s ease, transform 0.05s ease;
+}
+.installer-btn:active { transform: scale(0.98); }
+.installer-btn-primary {
+    background: #2b6cff;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(43, 108, 255, 0.35);
+}
+.installer-btn-primary:hover { background: #1f5cf0; }
+.installer-btn-primary:disabled {
+    background: rgba(43, 108, 255, 0.35);
+    color: rgba(255, 255, 255, 0.85);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+.installer-btn-ghost {
+    background: transparent;
+    color: #2b6cff;
+}
+.installer-btn-ghost:hover { background: rgba(43, 108, 255, 0.10); }
+.installer-btn-ghost:disabled { display: none; }
+
+.installer-link {
+    background: none; border: none; color: #2b6cff;
+    font-size: 13px; cursor: pointer; font-family: inherit; padding: 4px;
+}
+.installer-link:hover { text-decoration: underline; }
+
+/* ---------- 安装中 / 进度 ---------- */
+.installer-progress-view {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px;
+    gap: 18px;
+}
+.installer-spinner {
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    border: 5px solid rgba(43, 108, 255, 0.20);
+    border-top-color: #2b6cff;
+    animation: installer-spin 0.9s linear infinite;
+}
+@keyframes installer-spin { to { transform: rotate(360deg); } }
+.installer-progress-view h2 { font-size: 22px; margin: 0; }
+.installer-progress-view p { font-size: 13px; color: #5a5a65; max-width: 360px; }
+.installer-progress-track {
+    width: 320px; max-width: 80%;
+    height: 6px; border-radius: 3px;
+    background: rgba(0,0,0,0.12);
+    overflow: hidden;
+}
+.installer-progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #2b6cff, #4f8bff);
+    transition: width 0.25s linear;
+}
+.installer-progress-status {
+    font-size: 12.5px; color: #6a6a75;
+    display: flex; align-items: center; gap: 8px;
+}
+.installer-progress-status .clock { opacity: 0.7; }
+
+/* ---------- 重启黑屏 ---------- */
+.installer-restart {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    z-index: 5;
+}
+.installer-restart-text { font-size: 30px; font-weight: 300; letter-spacing: 4px; }
+.installer-restart-line {
+    width: 160px; height: 2px;
+    background: rgba(255,255,255,0.25);
+    overflow: hidden; position: relative;
+}
+.installer-restart-line::after {
+    content: ""; position: absolute; left: -40%; top: 0;
+    width: 40%; height: 100%; background: #fff;
+    animation: installer-restart 1.4s ease-in-out infinite;
+}
+@keyframes installer-restart {
+    0% { left: -40%; } 100% { left: 100%; }
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 720px) {
+    .installer-aside { display: none; }
+    .installer-cards.grid { grid-template-columns: 1fr; }
+    .installer-lang-list { grid-template-columns: 1fr; }
+    .installer-content { padding: 22px 18px; }
+    .installer-window { max-height: 92vh; }
+}

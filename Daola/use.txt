@@ -1,0 +1,52 @@
+Daola 目录说明 / Daola Folder Readme
+============================================================
+
+【中文】
+
+这个文件夹属于 Daola AI（RynoOS 的内置本机助手）。
+
+文件夹内容：
+  · Ai.txt  —— 本地扩展问答库。你可以在这里按格式添加自己的问题和回答，
+                Daola 在没有连接任何 API、且内置回答库找不到答案时，
+                会自动读取这个文件来回答你。
+  · use.txt —— 就是本说明文件。
+
+关于 Ai.txt：
+  · 每一行是一条问答，换行就是下一条。
+  · 格式：问题,中文:回答,英语:回答,繁体:回答,泰语:回答,日语:回答
+  · 问题可以用 / 或 | 分隔多种语言的问法。
+  · 每种语言可以写多个回答（用逗号分隔），Daola 会随机选一个。
+  · 以 # 或 // 开头的行是注释，会被忽略。
+  · 只有你自己维护这个文件——Daola 不会自动改写它。
+
+隐私：这个文件完全保存在你的设备本地，任何对话和扩展内容都不会上传到云端。
+
+许可证：Daola 与 RynoOS 一样，采用 GPLv3 开源协议发布。你可以自由使用、修改和分发，
+但衍生作品必须同样以 GPLv3 开源。详见上一级目录的 LICENSE 文件。
+
+
+【English】
+
+This folder belongs to Daola AI, the built-in on-device assistant of RynoOS.
+
+Contents:
+  · Ai.txt  —— Local custom Q&A library. Add your own questions and answers here
+                following the format below. When Daola has NO API connected and
+                the built-in knowledge base has no answer, it automatically reads
+                this file to reply to you.
+  · use.txt —— This readme file.
+
+About Ai.txt:
+  · One Q&A per line; a new line starts a new entry.
+  · Format: question,zh:answer,en:answer,zh-TW:answer,th:answer,ja:answer
+  · The question part may use / or | to separate wordings in different languages.
+  · Each language may have multiple answers separated by commas; one is picked at random.
+  · Lines starting with # or // are comments and are ignored.
+  · Only you maintain this file — Daola never rewrites it automatically.
+
+Privacy: This file stays entirely on your device. No conversations or custom content
+are ever uploaded to the cloud.
+
+License: Like RynoOS, Daola is released under the GPLv3 open-source license. You may
+freely use, modify and distribute it, but derivative works must also be open-sourced
+under GPLv3. See the LICENSE file in the parent directory for details.

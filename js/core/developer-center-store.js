@@ -547,6 +547,7 @@ const DeveloperCenterStore = {
             permissions: [...new Set(Array.isArray(app.permissions) ? app.permissions : [])]
                 .filter((permission) => this.SUPPORTED_PERMISSIONS.includes(permission)),
             network: this.normalizeNetworkConfig(app.network),
+            supportedDevices: (app.supportedDevices === 'phone' || app.supportedDevices === 'desktop') ? app.supportedDevices : 'all',
             iconFile: icon.startsWith('data:') ? 'icon.txt' : null,
             iconPath: icon.startsWith('data:') ? null : icon,
             exportedAt: new Date().toISOString()
@@ -617,6 +618,7 @@ const DeveloperCenterStore = {
             css: entries['app/styles.css'] ? new TextDecoder().decode(entries['app/styles.css']) : '',
             js: entries['app/main.js'] ? new TextDecoder().decode(entries['app/main.js']) : '',
             forceFluentUI: manifest.forceFluentUI === true,
+            supportedDevices: ['all', 'phone', 'desktop'].includes(manifest.supportedDevices) ? manifest.supportedDevices : 'all',
             permissions,
             network
         };

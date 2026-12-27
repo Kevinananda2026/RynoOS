@@ -33,7 +33,18 @@ const Desktop = {
         { id: 'appshop', nameKey: 'appshop.title', icon: 'Theme/Icon/App_icon/app_gallery.png' },
         { id: 'camera', nameKey: 'camera.title', icon: 'Theme/Icon/App_icon/camera.png', isNative: true, isPWA: false },
         { id: 'photos', nameKey: 'photos.title', icon: 'Theme/Icon/App_icon/photos.png', isNative: true, isPWA: false },
-        { id: 'media', nameKey: 'media.title', icon: 'Theme/Icon/App_icon/media.png', isNative: true, isPWA: false }
+        { id: 'media', nameKey: 'media.title', icon: 'Theme/Icon/App_icon/media.png', isNative: true, isPWA: false },
+        { id: 'security-center', nameKey: 'security.title', icon: 'Theme/Icon/App_icon/security.png', isNative: true, isPWA: false },
+        { id: 'focus-timer', nameKey: 'focusTimer.title', icon: 'Theme/Icon/Symbol_icon/fill/Timer.svg', isNative: true, isPWA: false },
+        { id: 'office', nameKey: 'office.title', icon: 'Theme/Icon/App_icon/office.png', isNative: true, isPWA: false },
+        { id: 'word', nameKey: 'office.word', icon: 'Theme/Icon/Symbol_icon/fill/Book Text.svg', isNative: true, isPWA: false },
+        { id: 'excel', nameKey: 'office.excel', icon: 'Theme/Icon/Symbol_icon/colour/excel.svg', isNative: true, isPWA: false },
+        { id: 'ppt', nameKey: 'office.ppt', icon: 'Theme/Icon/Symbol_icon/colour/ppt.svg', isNative: true, isPWA: false },
+        { id: 'typing-practice', nameKey: 'typingPractice.title', icon: 'Theme/Icon/Symbol_icon/fill/Keyboard.svg', isNative: true, isPWA: false },
+        { id: 'whiteboard', nameKey: 'whiteboard.title', icon: 'Theme/Icon/App_icon/whiteboard.svg', isNative: true, isPWA: false },
+        { id: 'daola', nameKey: 'daola.title', icon: 'Theme/Icon/App_icon/daola.svg', isNative: true, isPWA: false },
+        { id: 'daola-memory', nameKey: 'daolaMemory.title', icon: 'Theme/Icon/App_icon/daola.svg', isNative: true, isPWA: false },
+        { id: 'daola-arena', nameKey: 'daolaArena.title', icon: 'Theme/Icon/App_icon/daola.svg', isNative: true, isPWA: false }
     ],
 
     getAppName(app) {
@@ -294,8 +305,8 @@ const Desktop = {
         this.selectionBox.className = 'selection-box';
         this.selectionBox.style.cssText = `
             position: absolute;
-            border: 2px solid rgba(var(--accent-rgb, 0, 120, 212), 0.8);
-            background: rgba(var(--accent-rgb, 0, 120, 212), 0.1);
+            border: 2px solid rgba(var(--accent-rgb, 103, 80, 164), 0.8);
+            background: rgba(var(--accent-rgb, 103, 80, 164), 0.1);
             pointer-events: none;
             display: none;
             z-index: 1000;
@@ -306,6 +317,7 @@ const Desktop = {
     show() {
         this.element.classList.remove('hidden');
         this.updateWallpaper();
+        if (typeof WinShell !== 'undefined' && typeof WinShell.init === 'function') WinShell.init();
     },
 
     hide() {
@@ -316,6 +328,19 @@ const Desktop = {
         const wallpaperSetting = State.settings.wallpaperDesktop || 'Theme/Picture/Fluent-2.png';
         const requestId = (this._wallpaperRequestId || 0) + 1;
         this._wallpaperRequestId = requestId;
+
+        // 动态壁纸：渲染 CSS 动画层，不加载图片
+        if (typeof AnimatedWallpapers !== 'undefined' && AnimatedWallpapers.isDynamic(wallpaperSetting)) {
+            this.applyDynamicWallpaper(wallpaperSetting, requestId);
+            return;
+        }
+
+        // 清理旧动态壁纸层（从动态切回静态时）
+        if (this._dynamicWallpaperLayer) {
+            this._dynamicWallpaperLayer.remove();
+            this._dynamicWallpaperLayer = null;
+        }
+
         const previewWallpaper = typeof BootScreen !== 'undefined'
             && typeof BootScreen.getOobeWallpaperPreview === 'function'
             ? BootScreen.getOobeWallpaperPreview(wallpaperSetting)
@@ -426,6 +451,36 @@ const Desktop = {
             this.iconsContainer.classList.add('light-wallpaper');
         };
         img.src = wallpaperUrl;
+    },
+
+    // 应用动态壁纸（CSS 动画层）
+    applyDynamicWallpaper(wallpaperSetting, requestId) {
+        const id = AnimatedWallpapers.idOf(wallpaperSetting);
+        const layer = AnimatedWallpapers.createLayer(id);
+        if (!layer) return;
+
+        // 移除旧动态壁纸层
+        if (this._dynamicWallpaperLayer) {
+            this._dynamicWallpaperLayer.remove();
+            this._dynamicWallpaperLayer = null;
+        }
+
+        // 清空静态背景图
+        this.wallpaperElement.style.backgroundImage = 'none';
+        this._currentWallpaper = wallpaperSetting;
+
+        // 淡入过渡
+        layer.style.opacity = '0';
+        this.wallpaperElement.insertAdjacentElement('afterend', layer);
+        this._dynamicWallpaperLayer = layer;
+        requestAnimationFrame(() => {
+            layer.style.transition = 'opacity 460ms cubic-bezier(0.16, 1, 0.3, 1)';
+            layer.style.opacity = '1';
+        });
+
+        // 动态壁纸通常为深色，使用深色壁纸图标样式
+        this.iconsContainer.classList.remove('light-wallpaper');
+        this.iconsContainer.classList.add('dark-wallpaper');
     },
 
     // 获取桌面图标（使用彩色图标）
@@ -995,14 +1050,15 @@ const Desktop = {
     },
 
     /** 把 App 快捷方式固定到桌面（任务栏图标拖拽到桌面时调用） */
-    addAppShortcut(appId) {
+    addAppShortcut(appId, options = {}) {
+        const silent = options?.silent === true;
         const desktop = State.findNode('desktop');
         if (!desktop) return false;
         desktop.children = desktop.children || [];
         const app = this.apps.find(a => a.id === appId);
         const name = app ? this.getAppName(app) : appId;
         if (desktop.children.some(c => c.type === 'app' && c.appId === appId)) {
-            if (window.FluentUI && FluentUI.Toast) {
+            if (!silent && window.FluentUI && FluentUI.Toast) {
                 FluentUI.Toast({ title: t('desktop.shortcut.title'), message: t('desktop.shortcut.exists'), type: 'info' });
             }
             return false;
@@ -1016,7 +1072,7 @@ const Desktop = {
             modified: new Date().toISOString()
         });
         State.updateFS(State.fs);
-        if (window.FluentUI && FluentUI.Toast) {
+        if (!silent && window.FluentUI && FluentUI.Toast) {
             FluentUI.Toast({ title: t('desktop.shortcut.title'), message: t('desktop.shortcut.added', { name }), type: 'success' });
         }
         return true;
@@ -1133,6 +1189,18 @@ const Desktop = {
                     <img src="Theme/Icon/Symbol_icon/stroke/File.svg" alt="">
                     <span>${t('desktop.menu.new-text')}</span>
                 </div>
+                <div class="context-menu-item" data-action="new-word">
+                    <img src="Theme/Icon/Symbol_icon/fill/Book Text.svg" alt="">
+                    <span>${t('desktop.menu.new-word')}</span>
+                </div>
+                <div class="context-menu-item" data-action="new-excel">
+                    <img src="Theme/Icon/Symbol_icon/colour/excel.svg" alt="">
+                    <span>${t('desktop.menu.new-excel')}</span>
+                </div>
+                <div class="context-menu-item" data-action="new-ppt">
+                    <img src="Theme/Icon/Symbol_icon/colour/ppt.svg" alt="">
+                    <span>${t('desktop.menu.new-ppt')}</span>
+                </div>
                 ${externalEnabled ? `
                 <div class="context-menu-item" data-action="upload">
                     <img src="Theme/Icon/Symbol_icon/stroke/Upload.svg" alt="">
@@ -1217,6 +1285,31 @@ const Desktop = {
                 desktop.children = desktop.children || [];
                 desktop.children.push({ id: `file-${Date.now()}`, name, type: 'file', content: '', size: 0, created: new Date().toISOString(), modified: new Date().toISOString() });
                 State.updateFS(State.fs);
+                break;
+            }
+            case 'new-word':
+            case 'new-excel':
+            case 'new-ppt': {
+                const desktop = State.findNode('desktop');
+                if (!desktop) break;
+                const kind = action.slice(4); // 'word' | 'excel' | 'ppt'
+                const extMap = { word: 'docx', excel: 'xlsx', ppt: 'pptx' };
+                const ext = extMap[kind];
+                if (!ext) break;
+                const baseName = kind === 'word' ? t('desktop.new-word-name')
+                    : kind === 'excel' ? t('desktop.new-excel-name')
+                    : t('desktop.new-ppt-name');
+                const name = this.generateUniqueName(desktop, baseName, '.' + ext);
+                const fileId = 'file-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+                desktop.children = desktop.children || [];
+                desktop.children.push({ id: fileId, name, type: 'file', content: '', size: 0, created: new Date().toISOString(), modified: new Date().toISOString() });
+                State.updateFS(State.fs);
+                if (window.OfficeCore && OfficeCore.bootstrapOfficeFile) {
+                    OfficeCore.bootstrapOfficeFile(fileId, kind);
+                } else {
+                    const appId = { word: 'word', excel: 'excel', ppt: 'ppt' }[kind];
+                    WindowManager.openApp(appId, { fileId });
+                }
                 break;
             }
             case 'upload': {

@@ -22,29 +22,28 @@ const Taskbar = {
     _hoverPreviewAppId: null,
     _hoverPreviewWindowId: null,
 
+    DEFAULT_DOCK_APPS: ['files', 'browser', 'notes', 'calculator', 'weather', 'clock', 'photos', 'media', 'settings', 'appshop', 'terminal', 'camera', 'whiteboard', 'daola'],
+
     init() {
         this.element = document.getElementById('taskbar');
-        this.startBtn = document.getElementById('start-btn');
         this.appsContainer = document.getElementById('taskbar-apps');
-        this.controlCenterBtn = document.getElementById('control-center-btn');
-        this.notificationBtn = document.getElementById('notification-btn');
-        this.timeElement = document.getElementById('taskbar-time');
-        this.dateElement = document.getElementById('taskbar-date');
-        this.taskViewBtn = document.getElementById('taskview-btn');
+        this.launchpadBtn = document.getElementById('launchpad-btn');
+        this.trashBtn = document.getElementById('dock-trash');
+
+        // 首次运行：种子默认 Dock 固定应用
+        if (!State.settings.pinnedApps) {
+            State.updateSettings({ pinnedApps: this.DEFAULT_DOCK_APPS.slice() });
+        }
 
         this.createContextMenu();
-        this.createStartContextMenus();
         this.renderApps();
         this.bindEvents();
-        this.updateTime();
-        this.timeInterval = setInterval(() => this.updateTime(), 1000);
 
         // 监听应用状态变化
         State.on('appStart', (appId) => this.onAppStart(appId));
         State.on('appStop', (appId) => this.onAppStop(appId));
         State.on('languageChange', () => {
             this.renderApps();
-            this.createStartContextMenus();
         });
         
         // 监听应用修复状态变化
@@ -604,19 +603,6 @@ const Taskbar = {
         setTimeout(remove, 160);
     },
     bindEvents() {
-        // 开始按钮
-        this.startBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            this.hideStartContextMenus();
-            StartMenu.toggle();
-        });
-
-        this.startBtn.addEventListener('contextmenu', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            this.showStartContextMenu(e);
-        });
-
         // 应用图标拖拽 → 固定到桌面
         this.appsContainer.addEventListener('pointerdown', (e) => this._onAppPointerDown(e));
         // 禁止浏览器原生拖拽（原生拖拽会触发 pointercancel，打断指针拖拽）
@@ -638,14 +624,15 @@ const Taskbar = {
             this._scheduleHideHoverPreview();
         });
 
+        // 应用图标点击（macOS Dock 行为：启动 / 切换 / 最小化）
         this.appsContainer.addEventListener('click', (e) => {
             if (this._appDragging) return;
             const btn = e.target.closest('.taskbar-app');
             if (!btn) return;
             e.preventDefault();
-            e.stopImmediatePropagation();
-            this._handleAppClick(btn.dataset.appId, e);
-        }, true);
+            e.stopPropagation();
+            this._handleDockClick(btn.dataset.appId);
+        });
 
         this.appsContainer.addEventListener('dblclick', (e) => {
             if (this._appDragging) return;
@@ -656,23 +643,7 @@ const Taskbar = {
             this._handleAppDoubleClick(btn.dataset.appId);
         }, true);
 
-        // 应用图标点击
-        this.appsContainer.addEventListener('click', (e) => {
-            if (this._appDragging) return; // 拖拽结束后的 click 不触发打开/切换
-            const btn = e.target.closest('.taskbar-app');
-            if (btn) {
-                const appId = btn.dataset.appId;
-                if (State.runningApps.has(appId)) {
-                    // 如果应用已运行，切换窗口显示
-                    WindowManager.toggleWindow(appId);
-                    WindowManager._syncTaskbarAppState?.(appId);
-                } else {
-                    // 打开应用
-                    WindowManager.openApp(appId, null, { source: 'taskbar' });
-                    WindowManager._syncTaskbarAppState?.(appId);
-                }
-            }
-        });
+        // 应用图标点击（统一在上面的监听处理）
 
         // 应用图标右键菜单
         this.appsContainer.addEventListener('contextmenu', (e) => {
@@ -684,22 +655,43 @@ const Taskbar = {
             }
         });
 
-        // 控制中心按钮
-        this.controlCenterBtn.addEventListener('click', (e) => {
+        // 启动台按钮
+        this.launchpadBtn?.addEventListener('click', (e) => {
             e.stopPropagation();
-            ControlCenter.toggle();
+            if (typeof Launchpad !== 'undefined') Launchpad.toggle();
         });
 
-        // 通知按钮
-        this.notificationBtn.addEventListener('click', (e) => {
+        // 废纸篓按钮
+        this.trashBtn?.addEventListener('click', (e) => {
             e.stopPropagation();
-            NotificationCenter.toggle();
+            if (typeof WindowManager !== 'undefined') {
+                WindowManager.openApp('files', { path: 'trash' }, { source: 'dock' });
+            }
         });
 
-        // 任务视图按钮
-        this.taskViewBtn?.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (typeof TaskView !== 'undefined') TaskView.toggle();
+        // 拖拽文件到废纸篓 → 移入回收站（可在回收站文件夹找到，可还原）
+        this.trashBtn?.addEventListener('dragover', (e) => {
+            const types = Array.from((e.dataTransfer && e.dataTransfer.types) || []).map((v) => String(v));
+            if (!types.includes('application/fluent-file')) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            this.trashBtn.classList.add('dock-trash-dragover');
+        });
+        this.trashBtn?.addEventListener('dragleave', () => {
+            this.trashBtn.classList.remove('dock-trash-dragover');
+        });
+        this.trashBtn?.addEventListener('drop', (e) => {
+            this.trashBtn.classList.remove('dock-trash-dragover');
+            const raw = e.dataTransfer && e.dataTransfer.getData('application/fluent-file');
+            if (!raw) return;
+            e.preventDefault();
+            let data = null;
+            try { data = JSON.parse(raw); } catch (_) { return; }
+            const ids = Array.isArray(data && data.ids) ? data.ids : (data && data.id ? [data.id] : []);
+            if (!ids.length) return;
+            if (typeof FilesApp !== 'undefined' && typeof FilesApp.moveNodesToTrash === 'function') {
+                FilesApp.moveNodesToTrash(ids);
+            }
         });
 
         window.addEventListener('resize', () => this.hideHoverPreview(true));
@@ -717,6 +709,25 @@ const Taskbar = {
         window.addEventListener('resize', () => this.hideStartContextMenus());
 
         // 全局快捷键在 main.js 统一注册
+    },
+
+    _handleDockClick(appId) {
+        if (!appId) return;
+        const windows = this.getWindowStates(appId);
+        if (windows.length === 0) {
+            WindowManager.openApp(appId, null, { source: 'taskbar' });
+            return;
+        }
+        const visible = windows.filter((w) => !this._isWindowMinimized(w));
+        const isActive = visible.some((w) => w.id === WindowManager.activeWindowId);
+        if (visible.length === 0) {
+            WindowManager.focusWindow(windows[0].id);
+        } else if (isActive && visible.length === 1) {
+            WindowManager.minimizeWindow(visible[0].id);
+        } else {
+            const target = windows.find((w) => w.id === WindowManager.activeWindowId) || visible[0] || windows[0];
+            WindowManager.focusWindow(target.id);
+        }
     },
 
     showContextMenu(event, appId) {

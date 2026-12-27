@@ -32,7 +32,7 @@ const AppInstallerApp = {
         if (!this.container) return false;
         this.container.classList.add('app-installer-window-content');
         const title = document.getElementById(windowId)?.querySelector('.window-title');
-        if (title) title.textContent = this._text('Fluent App安装工具', 'Fluent App Installer');
+        if (title) title.textContent = this._text('RynoOS第三方App安装器', 'RynoOS Third-party App Installer');
         this.openData(data || {});
         return true;
     },
@@ -169,7 +169,7 @@ const AppInstallerApp = {
 
     async _runSafetyCheck() {
         const token = ++this._runToken;
-        this._shell(`<div class="app-installer-state"><span class="app-installer-spinner" aria-hidden="true"></span><h2>${this._text('正在进行安全检查', 'Running safety inspection')}</h2><p>${this._text('Fluent 正在静态检查安装包，不会运行其中的任何代码。', 'Fluent is inspecting the package statically. No App code will run.')}</p></div>`);
+        this._shell(`<div class="app-installer-state"><span class="app-installer-spinner" aria-hidden="true"></span><h2>${this._text('正在进行安全检查', 'Running safety inspection')}</h2><p>${this._text('RynoOS 正在静态检查安装包，不会运行其中的任何代码。', 'RynoOS is inspecting the package statically. No App code will run.')}</p></div>`);
         const started = performance.now();
         const report = DeveloperCenterStore.inspectAppSafety(this.importedApp);
         await this._delay(Math.max(0, 1500 - (performance.now() - started)));
@@ -267,7 +267,7 @@ const AppInstallerApp = {
             <div class="app-installer-complete">
                 <img class="app-installer-status-icon" src="Theme/Icon/Symbol_icon/colour/Installer Success.svg" alt="" aria-hidden="true">
                 <h1>${replacing ? this._text('覆盖安装完成', 'Replacement complete') : this._text('安装完成', 'Installation complete')}</h1>
-                <p>${replacing ? this._text(`${app.name} 已成功更新。`, `${app.name} was updated successfully.`) : this._text(`${app.name} 已成功安装到 Fluent。`, `${app.name} was installed successfully.`)}</p>
+                <p>${replacing ? this._text(`${app.name} 已成功更新。`, `${app.name} was updated successfully.`) : this._text(`${app.name} 已成功安装到 RynoOS。`, `${app.name} was installed successfully.`)}</p>
                 <label><input type="checkbox" data-installer-option="open"> <span>${this._text('完成后打开', 'Open when finished')}</span></label>
                 <label><input type="checkbox" data-installer-option="desktop"> <span>${this._text('将快捷方式固定到桌面上', 'Pin a shortcut to the desktop')}</span></label>
             </div>`,
@@ -279,18 +279,18 @@ const AppInstallerApp = {
     _renderBlocked(reason) {
         const messages = this._english() ? {
             code: 'The program code contains errors, so this App cannot be installed.',
-            malicious: 'Potentially malicious code was detected. Fluent refused to install this App.',
-            api: 'Potentially high-risk API requests were detected. Fluent refused to install this App.',
-            version: 'This package was created for an unsupported Fluent App package version.',
-            metadata: 'The package can be read, but required Fluent App information is missing or invalid.',
+            malicious: 'Potentially malicious code was detected. RynoOS refused to install this App.',
+            api: 'Potentially high-risk API requests were detected. RynoOS refused to install this App.',
+            version: 'This package was created for an unsupported RynoOS App package version.',
+            metadata: 'The package can be read, but required RynoOS App information is missing or invalid.',
             storage: 'Browser local storage is unavailable or does not have enough space for this App.',
             package: 'The App package is damaged, incomplete, or has an invalid structure.'
         } : {
             code: '程序代码出现错误，无法正常安装该 App。',
-            malicious: '疑似含有潜在恶意代码，Fluent 已拒绝安装该 App。',
-            api: '疑似包含高危 API 请求，Fluent 已拒绝安装该 App。',
-            version: '该安装包使用了当前 Fluent 不支持的 App 安装包版本。',
-            metadata: '安装包可以正常读取，但缺少必要的 Fluent App 信息或信息无效。',
+            malicious: '疑似含有潜在恶意代码，RynoOS 已拒绝安装该 App。',
+            api: '疑似包含高危 API 请求，RynoOS 已拒绝安装该 App。',
+            version: '该安装包使用了当前 RynoOS 不支持的 App 安装包版本。',
+            metadata: '安装包可以正常读取，但缺少必要的 RynoOS App 信息或信息无效。',
             storage: '浏览器本地存储不可用或空间不足，无法安装该 App。',
             package: 'App 安装包结构已损坏、内容不完整或格式无效。'
         };

@@ -9,122 +9,56 @@ const SettingsApp = {
     currentPage: 'overview',
     _aboutDevTapCount: 0,
     _developerModeVisible: false,
-    // 与当前仓库 git log 同步；同一天的提交共同组成一个日期版本。
+    // 与 Gitee 发行版同步；已去除测试条目与重复版本，同一 tag 用完整版本号区分。
     aboutChangelog: [
-        { date: '2026-08-02', version: '2.5.260802', commits: [
-            { hash: 'local', title: '进一步优化了触控体验，临时修复 AI Skill 文档下载问题。' },
-            { hash: '7b60c1b', title: '本次更新完善了开发者中心自建 App 功能，新增 AI Skill 下载、三问式需求澄清、中英文自动适配、API 文档首次引导及打开提醒；权限改为安装后按需认证并记忆允许或拒绝结果；统一修复设置二级页面的返回按钮、羽化栏、弹性滚动和侧边栏高亮；同时加入全局触控优化，支持流畅手势滚动、长按呼出右键菜单，以及开始菜单长按 1 秒后才可拖动 App。' }
+        { date: '2026-11-22', version: 'v27.1.5.2', commits: [
+            { hash: 'v27.1.5.2', title: '新增导出/导入数据：仅导出用户设定的名称和导出时的系统版本；数据请妥善保管，泄露责任 RynoOS 开发团队与成员不承担。RynoOS 的 .fap 安装包点击后进入的 App 安装器改名为「RynoOS第三方App安装器」。' }
         ] },
-        { date: '2026-07-23', version: '2.4.260723B', commits: [
-            { hash: 'df647e5', title: '修复照片 App 设置锁屏壁纸不能立即生效。修复开启自动识别壁纸主题色后，更换壁纸不会立即重新识别并应用主题色的BUG。优化锁屏密码进入桌面的动画。App Shop 搜索页图标和文字跟随系统主题色。完善第三方 PWA 存储统计和卸载。存储未知的应用排在列表底部，并显示“未知”。设置 App 每次打开时只刷新一次存储数据。完善系统存储统计分类。引入动态导入容量：默认显示 1GB。导入文件超过 1GB 后扩展至 5GB。超过 5GB 后扩展至最高 10GB。新导入会导致总量超过 10GB 时阻止导入并提醒清理。文件 App 新增“音乐”文件夹：多媒体 App 导入的音乐自动出现在其中。修复了开始菜单文件名过长的显示异常问题。修复移动文件的时候会同时触发文件导入的BUG。修复了文件App内文件名过长的显示BUG。' }
+        { date: '2026-11-20', version: 'v27.1.5.1', commits: [
+            { hash: 'v27.1.5.1', title: 'UI 改变；新增 Daola、RynoOS 白板；更新 Daola AI 本地知识库（详见 Daola/use.txt）；更新任务栏小组件与悬浮任务栏；新增马来语；新增 RynoOS 安装程序；山水 4K 设为默认壁纸；AppShop 新增应用；宣传片使用 onetake（PolyForm Noncommercial 1.0.0）生成，仅用于开源项目非商用展示。' }
         ] },
-        { date: '2026-07-22', version: '2.4.260722A', commits: [
-            { hash: '2198bd8', title: '完成了NyouOS青山湖阶段性重要功能更新，优化了系统响应速度和稳定性。修复照片、天气 App 的细节问题。调整了 Fluent App 安装器以及开发者中心安装包导入、源码查看和解包权限与逻辑。文件上传功能移至隐私设置并默认开启；大幅度整改实验室选项，移除弹窗与通知 Demo，新增跨 App 拖放和智能多开 App 窗口；特别注意“灵翼交互”即将下线，若有需要，请及时下载当前源码。新增系统交互音效，完善开机、关机、重启、通知与弹窗音效。优化小组件抽屉中锁屏与桌面之间可连续打断的非线性景深动画，并修复图标、文件拖动误触发上传的问题。统一控制中心滑块和悬停高光，修复通知中心布局、滚动、居中显示及单条通知模糊淡出、平滑补位。优化了 Daola 对话卡片的进退场动画，同时保证背景模糊同步。改进了云母效果，现在云母效果可以正常显示。调整了个性化高级页面设置的实时预览窗，视觉更加协调，同时支持背景滚动以查看效果。修复开机加载圈动画卡顿的问题。' }
+        { date: '2026-10-27', version: 'v27.1', commits: [
+            { hash: 'v27.1', title: '新增开机视频动画（logo → rynoos-open.mp4 → 播完进系统）；苹果设备（iPhone/iPad）自动跳过视频，走正常 logo+转圈开机；参加 1024 造物程序员节比赛版本。' }
         ] },
-        { date: '2026-07-21', version: '2.3.260721D', commits: [
-            { hash: '258254b', title: '进一步清理了老旧无用代码，修复了部分已知BUG，提升了系统稳定性。' }
+        { date: '2026-10-25', version: 'v27.1.5', commits: [
+            { hash: 'v27.1.5', title: 'RynoOS 27.1.5 系统发行版（纯前端 Web OS，Fluent OS On Web 的 GPLv3 二次开发），仅含系统、不含官网。Gitee 登录为演示功能，发行版未内置 Gitee Client ID（密钥留空）；开机自动检测，未填密钥则提示：普通用户请联系网站管理员，管理员可删除 gitee.js 中密钥所在行或填入自己的 Gitee OAuth 密钥。' }
         ] },
-        { date: '2026-07-20', version: '2.3.260720C', commits: [
-            { hash: '86b835e', title: '修复了浏览器 App 被沙盒阻止本地存储，以及照片小组件切换到本机/收藏来源后无法加载、空库无提示的问题。新增第三方 PWA 与自建 App 的 storage.local 本地存储权限，覆盖制作、安装授权、安全校验、隔离读写和文档说明。' },
-            { hash: 'a9c194d', title: '进一步优化了开发者中心App，完善了App安装逻辑和隐私权限获取逻辑，修复了大量BUG，新增全新App安装工具，正式采用新版fap格式作为App安装包，注意旧版安装包将不再适用，请重新导出安装包。' }
+        { date: '2026-10-24', version: '27.1.5-2026-10-24', commits: [
+            { hash: '27.1.5', title: '新增本地办公套件 RynoOSOffice——Word、Excel、PPT 支持图形化编辑、自动保存、导出/导入官方 .docx/.xlsx/.pptx 格式（Windows 与 Office 365 可直接打开读写）；文件资源管理器与桌面右键支持新建 Office 文档。浏览器新增历史记录页面：按日期分组、逐条删除、一键清除，并支持“不保存历史记录”开关，所有记录仅存本机。修复桌面壁纸不显示、Office 打开空白、锁屏进入后小组件面板残留遮挡、后台标签打开卡在开机画面等问题。' }
         ] },
-        { date: '2026-07-18', version: '2.3.260718B', commits: [
-            { hash: '49686ab', title: '修复了文件 App 中快捷方式拖动后消失、无法打开，以及双击启动缺少窗口动画的问题。 优化了窗口焦点、前后层级和全屏还原逻辑，彻底移除弹性效果，并让窗口与背景模糊动画保持同步。 修复了更换桌面或锁屏壁纸后，小组件静态模糊背景无法同步更新的问题。' }
+        { date: '2026-10-23', version: '27.1.4-2026-10-23', commits: [
+            { hash: '27.1.4', title: '新增 6 种动态壁纸——流光、呼吸、极光、涟漪、星移、光轮；可在“设置-个性化”与 OOBE 初始化中选择，桌面/锁屏/登录页/RynoOS Phone 模式均支持，适配简体中文、繁體中文、English、日本語、ไทย 五种语言。' }
         ] },
-        { date: '2026-07-16', version: '2.3.260716A', commits: [
-            { hash: '939a2ab', title: '彻底清理了老旧僵尸代码以及残留无用的 NyouOS 1.0 调用模块。大幅度提升了系统稳定性，修复设置 App 显示应用大小不显示总大小的 BUG；修复了新版窗口动画与多任务视图进入退出动画冲突的问题；修复了渲染滚动条不会实时跟随窗口的 BUG；修复了开发者中心自建 App 开启强制 FluentUI 导致的部分视觉 BUG；修复了多任务视图模式下 Alt+D 导致的动画冲突 BUG；增强了开发者中心 App 的稳定性和优化了部分页面下的动画视觉效果；修复了第三方自建专业App调用系统通知和弹窗API失败的BUG；修复了桌面上App图标删除逻辑的BUG。' }
+        { date: '2026-10-21', version: '27.1.3-2026-10-21', commits: [
+            { hash: '27.1.3', title: '修复 OOBE 儿童模式流程——家长在场时选择“是，家长在旁边”不再自动关机，直接进入设置屏幕使用时间密码步骤；仅当家长不在场（选择“否，家长不在”）时才提示需要家长在场并关机等待。' }
         ] },
-        { date: '2026-07-15', version: '2.3.260715', commits: [
-            { hash: 'd22d04a', title: '修复了图片请求白名单仍会被拦截的 BUG' },
-            { hash: '7c3479b', title: '调整了窗口动画和逻辑，修复大量开发中心(BETA)App的BUG，修复了一个严重安全漏洞：第三方自建App可能存在不规范的云端请求问题，现已支持沙箱拦截。' },
-            { hash: '31b5189', title: '修复大量已知BUG，新增全新开发者中心(BETA)App，需要在实验室中启用。注意：当前App仍然处于开发中，可能存在大量未知问题，请谨慎使用。' }
+        { date: '2026-10-13', version: '27.1.1-2026-10-13', commits: [
+            { hash: '27.1.1', title: '反馈/联系邮箱统一为 nyouos@163.com：官网关于页、商标页、蓝屏（stopcode）页、开发者文档以及系统内置蓝屏模块（bsod.js）中的邮箱已全部更正。' }
         ] },
-        { date: '2026-07-13', version: '2.2.260713', commits: [
-            { hash: 'dca9cc5', title: '修复系统内无法彻底删除文件的严重BUG；重新调整了设置App的存储统计，改为了真实大小；引入全新终端App；进一步优化了系统体验，修复了部分视觉问题，并修复了部分场景内容滚动BUG' },
-            { hash: '2ab5cdc', title: '进一步完成系统瘦身优化工作，更新了文件导入模块，引入全新进程管理 App' }
+        { date: '2026-10-09', version: '27.1-2026-10-09', commits: [
+            { hash: '27.1', title: '多媒体应用新增视频播放：资源管理器可导入 mp4/webm/ogv/mov/m4v/mkv，双击直接播放；视频窗口 16:9 大画面布局、支持全屏/退出；编码不受浏览器支持（如 HEVC/H.265）时多语言提示；修复播放卡顿（关闭播放时的背景模糊合成）。UI 视觉升级为 Google Material Design 3 / Material 3 Expressive（更大圆角、胶囊按钮、分段按钮与新动效曲线）。' }
         ] },
-        { date: '2026-07-12', version: '2.1.260712', commits: [
-            { hash: 'aaa40e2', title: '完成对系统瘦身优化工作，删除大量不必要的重复组件' },
-            { hash: '6decb2e', title: '紧急修复计时器的意外奔溃BUG' }
+        { date: '2026-10-05', version: '27.1-2026-10-05', commits: [
+            { hash: '27.1', title: 'NyouOS 正式改名为 RynoOS！功能与内容保持一致，仅品牌名变更。' }
         ] },
-        { date: '2026-07-10', version: '2.0.260710', commits: [
-            { hash: '5ea6284', title: '大幅度提升系统稳定性，对多媒体、照片、小组件等多项功能和App针对性优化，并完善了从外部导入文件的逻辑，优化了桌面交互动画，修复了再某些情况下壁纸会丢失的BUG' },
-            { hash: 'd1f013d', title: '完成系统版本号发布前最后的迭代，补充了更新日志的细节' }
+        { date: '2026-10-01', version: '27.0-2026-10-01', commits: [
+            { hash: '27.0', title: '新增「专注计时器」应用（番茄工作法：25 分钟专注 / 5 分钟短休息 / 15 分钟长休息，时长可调）；圆形进度环倒计时，支持开始/暂停/重置；时间到自动系统通知 + 本地提示音，窗口标题实时显示剩余时间；今日与累计完成统计本地保存、不联网；专注时任务栏时钟旁显示剩余时间徽章。' }
         ] },
-        { date: '2026-07-06', version: '2.0.260706', commits: [
-            { hash: '112ae34', title: '优化 OOBE 视觉效果，新增“大功告成”完成页、交互式粒子动画与非线性桌面过渡' },
-            { hash: '77859ed', title: '进一步优化时钟 App 体验，提醒事项支持及时通知' },
-            { hash: '50d4526', title: '完成全新提示 App，帮助用户了解新功能并完成入门引导' }
+        { date: '2026-09-27', version: '27.0-2026-09-27', commits: [
+            { hash: '27.0', title: 'Daola AI 助手支持简体中文、繁體中文、English、ไทย、日本語 五种语言；修复 OOBE 首次设置繁体中文显示问题；App Shop 新增“开发者 App”功能；新增 BSOD 蓝屏（50 种错误码，可通过终端 bsod 命令触发）；官网新增 stopcode 页面、开发者平台搜索框、深色模式、GitHub Star 按钮与使用文档；官网 Aceternity UI 组件加版权声明；隐私政策补充第三方数据流向说明。' }
         ] },
-        { date: '2026-07-03', version: '2.0.260703.1', commits: [
-            { hash: '7c07eac', title: '优化小组件位置自适应逻辑，并完善部分视觉效果' },
-            { hash: 'e9f8832', title: '删除不再使用的额外图标资源' },
-            { hash: '66422b8', title: '完成 NyouOS 青山湖首个正式版本' },
-            { hash: '22a89c6', title: '进一步优化小组件体验，新增横向自适应位置调整' }
+        { date: '2026-09-26', version: '27.0-2026-09-26', commits: [
+            { hash: '27.0', title: '本地新增“请验证您是真人”验证步骤；修复 App Shop 泰语/日语推荐显示异常；设置-关于-开源协议改为 GPLv3；更换 RynoOS Logo；添加 Genmini（不在 RynoOS 中打开）；新增泰国白云壁纸。English 与繁體中文由 Bing 翻译，可能有误。' }
         ] },
-        { date: '2026-07-02', version: '2.0.260702', commits: [
-            { hash: 'ca4ffa9', title: '完成开机流程优化，大幅提高开机速度' },
-            { hash: '8c6364f', title: '完善浏览器 App、收藏与搜索小组件联动，优化交互细节并修复已知 BUG' },
-            { hash: '0a5b367', title: '修复已知 BUG，提升系统稳定性' },
-            { hash: '6c5173f', title: '修复大量已知 BUG，提升系统稳定性，并优化 App Shop 交互动画' },
-            { hash: '3c3c65b', title: '修复按钮图标错误请求导致的后台大量报错问题' },
-            { hash: '6fd0587', title: '完成全新 NyouOS 青山湖 OOBE 界面开发工作，并统一 Fluent UI 组件库的开关控件设计语言' }
+        { date: '2026-09-22', version: '27.0-2026-09-22', commits: [
+            { hash: '27.0', title: '修复 OOBE 部分内容不支持日语和泰文；新增 RynoOS 安全中心。' }
         ] },
-        { date: '2026-06-30', version: '2.0.260630', commits: [
-            { hash: '73e528e', title: '完成新版设置关于页面开发' }
+        { date: '2026-09-21', version: '27.0-2026-09-21', commits: [
+            { hash: '27.0', title: 'OOBE 新增查看 RynoOS 使用条款、隐私政策与开源链接（Gitee/GitHub）步骤。' }
         ] },
-        { date: '2026-06-27', version: '2.0.260627', commits: [
-            { hash: 'fcb7056', title: '修复已知视觉BUG，进一步优化了多媒体App' }
-        ] },
-        { date: '2026-06-26', version: '2.0.260626', commits: [
-            { hash: '20833ed', title: '彻底修复大量已知BUG，大幅度提高系统稳定性' },
-            { hash: 'd140b7b', title: '照片App大升级，采用新一代App框架，统一设计语言，并支持导入本地照片功能，和文件App完成联动，修复大量已知BUG，并调整了部分场景下的动画' }
-        ] },
-        { date: '2026-06-24', version: '2.0.260624', commits: [
-            { hash: '110ff49', title: '完成对时钟App的日历方面重构，但仍需优化，新增提醒事项小组件，修复大量已知BUG，新增任务栏App窗口预览功能，彻底重构了相机App' }
-        ] },
-        { date: '2026-06-18', version: '2.0.260618', commits: [
-            { hash: '72f21fa', title: '全新计算器App已上线，快记App新增大量编辑功能，进一步优化了快记App，修复大量已知BUG' },
-            { hash: '16edb5e', title: '新增全新的性能工具开关，进一步优化了窗口逻辑' }
-        ] },
-        { date: '2026-06-17', version: '2.0.260617', commits: [
-            { hash: '86fbd64', title: '进一步优化了小组件的设计，调整了天气、音乐卡片，新增日历小组件，优化了窗口逻辑，修复大量已知BUG' }
-        ] },
-        { date: '2026-06-14', version: '2.0.260614', commits: [
-            { hash: 'e1d97c5', title: '基本完成对新一代Notes的开发工作80%' }
-        ] },
-        { date: '2026-06-13', version: '2.0.260613', commits: [
-            { hash: '02916ed', title: '进一步完善了小组件编辑界面以及相关动画优化' }
-        ] },
-        { date: '2026-06-12', version: '2.0.260612', commits: [
-            { hash: '62f2e02', title: '新增统一的小组件编辑功能，优化了窗口切换动画' }
-        ] },
-        { date: '2026-06-11', version: '2.0.260611', commits: [
-            { hash: '5f85669', title: '修复大量已知BUG，天气App新增搜索和当前位置天气的功能，优化了小组件' },
-            { hash: '5a6987c', title: '完善小组件交互细节，修复大量小组间产生的BUG' }
-        ] },
-        { date: '2026-06-10', version: '2.0.260610', commits: [
-            { hash: '1ced11a', title: '解决实时模糊层可能会导致的意外白线/黑线出现过于频繁的问题，采用实时+静态模糊动态调整，大幅降低GPU渲染压力，大幅减少意外线条出现' },
-            { hash: '695e4c8', title: '进一步完善小组件开发工作90%' },
-            { hash: 'd49a310', title: '优化了侧边栏的UI，修复侧边栏不能滚动的BUG' },
-            { hash: 'b5450d2', title: '基本完成全新小组件的功能开发80%' },
-            { hash: '8c84760', title: '完成NyouOS全新UI开发，精简并统一了原生级App的窗口代码模块' }
-        ] },
-        { date: '2026-06-09', version: '2.0.260609', commits: [
-            { hash: '845f78f', title: '完成一些小BUG的修补工作' }
-        ] },
-        { date: '2026-06-08', version: '2.0.260608', commits: [
-            { hash: '5b1d15d', title: '完善窗口逻辑，新增全新自定义主题色' },
-            { hash: '239c50e', title: 'App Shop全新版本基本完成开发' },
-            { hash: 'c1a8214', title: 'App Shop新版开发工作60%' },
-            { hash: '70ddb46', title: '完成App Shop应用扩充' }
-        ] },
-        { date: '2026-06-07', version: '2.0.260607', commits: [
-            { hash: '45428a5', title: '完成全新高光效果开发' },
-            { hash: 'fd9d197', title: '基本完成模糊程度+云母材质效果切换' },
-            { hash: '544ea15', title: '更换图标并优化UI界面' }
-        ] },
-        { date: '2026-06-06', version: '2.0.260606', baseline: true, commits: [] }
+        { date: '2026-09-20', version: '27.0-2026-09-20', commits: [
+            { hash: '27.0', title: '发布 RynoOS 27.0 正式版：代码二次开发（请遵守 GPLv3 开源协议）与本地保存使用。' }
+        ] }
     ],
 
     _isMounted() {
@@ -141,6 +75,7 @@ const SettingsApp = {
             { id: 'multitask', label: 'settings.multitask', icon: 'Dashboard Check', desc: t('settings.multitask-desc') },
             { id: 'time-language', label: 'settings.time-language', icon: 'Clock', desc: t('settings.time-language-desc') },
             { id: 'privacy', label: 'settings.privacy', icon: 'Lock', desc: t('settings.privacy-desc') },
+            { id: 'child', label: 'settings.child', icon: 'Guardian', desc: t('settings.child-desc') },
             { id: 'fingo', label: 'settings.fingo', icon: 'Robot Happy', desc: t('settings.fingo-desc') },
             { id: 'lab', label: 'settings.lab', icon: 'Tube', desc: t('settings.lab-desc') },
             { id: 'about', label: 'settings.about', icon: 'Information Circle', desc: t('settings.about-desc') }
@@ -474,6 +409,8 @@ const SettingsApp = {
             .wallpaper-item:hover img { transform: scale(1.05); }
             .wallpaper-item.selected { border-color: var(--accent); }
             .wallpaper-item.selected::after { content: '✓'; position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; background: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+            .wallpaper-item-dynamic { background: #0d1328; }
+            .wallpaper-item-dynamic .wallpaper-dynamic-preview { position: absolute; inset: 0; }
 
             .settings-accent-panel {
                 display: flex;
@@ -570,7 +507,7 @@ const SettingsApp = {
             .settings-accent-swatch.selected {
                 border-color: var(--accent);
                 box-shadow:
-                    0 0 0 1px rgba(var(--accent-rgb, 0, 120, 212), 0.2),
+                    0 0 0 1px rgba(var(--accent-rgb, 103, 80, 164), 0.2),
                     inset 0 0 0 1px rgba(255, 255, 255, 0.72);
             }
             .settings-accent-swatch.selected::after {
@@ -661,20 +598,20 @@ const SettingsApp = {
             .settings-recent-time { font-size: 12px; color: var(--text-tertiary); }
             
             /* 设置项高亮动画 */
-            .fluent-setting-item.highlight { background: rgba(var(--accent-rgb, 0, 120, 212), 0.15) !important; transition: background 0.3s ease; }
+            .fluent-setting-item.highlight { background: rgba(var(--accent-rgb, 103, 80, 164), 0.15) !important; transition: background 0.3s ease; }
             .fluent-setting-item.highlight-fade { background: transparent !important; transition: background 0.5s ease; }
-            .fluent-setting-item.highlight-soft-blue { background: rgba(var(--accent-rgb, 0, 120, 212), 0.24) !important; transition: background 0.2s ease; }
+            .fluent-setting-item.highlight-soft-blue { background: rgba(var(--accent-rgb, 103, 80, 164), 0.24) !important; transition: background 0.2s ease; }
             .fluent-setting-item.highlight-soft-blue-fade { background: transparent !important; transition: background 0.3s ease; }
             body.fluent-v2 .fluent-setting-item.highlight-soft-blue {
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.32) !important;
-                border-color: rgba(var(--accent-rgb, 0, 120, 212), 0.62) !important;
-                box-shadow: 0 0 0 1px rgba(var(--accent-rgb, 0, 120, 212), 0.32), 0 8px 22px rgba(var(--accent-rgb, 0, 120, 212), 0.2) !important;
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.32) !important;
+                border-color: rgba(var(--accent-rgb, 103, 80, 164), 0.62) !important;
+                box-shadow: 0 0 0 1px rgba(var(--accent-rgb, 103, 80, 164), 0.32), 0 8px 22px rgba(var(--accent-rgb, 103, 80, 164), 0.2) !important;
                 transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
             }
             body.fluent-v2.dark-mode .fluent-setting-item.highlight-soft-blue {
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.28) !important;
-                border-color: rgba(var(--accent-rgb, 0, 120, 212), 0.68) !important;
-                box-shadow: 0 0 0 1px rgba(var(--accent-rgb, 0, 120, 212), 0.42), 0 10px 24px rgba(var(--accent-rgb, 0, 120, 212), 0.28) !important;
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.28) !important;
+                border-color: rgba(var(--accent-rgb, 103, 80, 164), 0.68) !important;
+                box-shadow: 0 0 0 1px rgba(var(--accent-rgb, 103, 80, 164), 0.42), 0 10px 24px rgba(var(--accent-rgb, 103, 80, 164), 0.28) !important;
             }
             body.fluent-v2 .fluent-setting-item.highlight-soft-blue-fade {
                 transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
@@ -1084,7 +1021,7 @@ const SettingsApp = {
             }
             
             .apps-sort-btn:hover {
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.1);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.1);
             }
             
             .apps-list {
@@ -1814,7 +1751,7 @@ const SettingsApp = {
                 margin-top: 6px;
                 padding: 6px 11px;
                 border-radius: 999px;
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.1);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.1);
                 color: var(--accent);
                 font-size: 12px;
                 font-weight: 650;
@@ -1863,11 +1800,11 @@ const SettingsApp = {
 
             .settings-about-list .fluent-list-item[data-id="changelog"] {
                 cursor: pointer;
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.075);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.075);
             }
 
             .settings-about-list .fluent-list-item[data-id="changelog"]:hover {
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.14);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.14);
             }
 
             .settings-about-list .fluent-list-item-extra {
@@ -1917,7 +1854,7 @@ const SettingsApp = {
                 flex-shrink: 0;
                 padding: 6px 11px;
                 border-radius: 999px;
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.1);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.1);
                 color: var(--accent);
                 font-size: 12px;
             }
@@ -1938,7 +1875,7 @@ const SettingsApp = {
                 bottom: 18px;
                 width: 2px;
                 border-radius: 2px;
-                background: linear-gradient(180deg, var(--accent), rgba(var(--accent-rgb, 0, 120, 212), 0.12));
+                background: linear-gradient(180deg, var(--accent), rgba(var(--accent-rgb, 103, 80, 164), 0.12));
             }
 
             .settings-changelog-entry {
@@ -2005,7 +1942,7 @@ const SettingsApp = {
                 margin-top: 1px;
                 padding: 2px 5px;
                 border-radius: 5px;
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.09);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.09);
                 color: var(--accent);
                 font: 11px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
                 text-align: center;
@@ -2280,7 +2217,7 @@ const SettingsApp = {
                 margin-left: 8px;
                 padding: 0 7px;
                 border-radius: 999px;
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.14);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.14);
                 color: var(--accent);
                 font-size: 11px;
                 font-weight: 600;
@@ -2374,7 +2311,7 @@ const SettingsApp = {
                 position: absolute;
                 inset: 0;
                 background:
-                    radial-gradient(circle at 20% 25%, rgba(var(--accent-rgb, 0, 120, 212), 0.44), transparent 28%),
+                    radial-gradient(circle at 20% 25%, rgba(var(--accent-rgb, 103, 80, 164), 0.44), transparent 28%),
                     radial-gradient(circle at 78% 22%, rgba(255, 145, 77, 0.38), transparent 30%),
                     radial-gradient(circle at 52% 86%, rgba(105, 92, 255, 0.34), transparent 34%),
                     var(--fluent-wallpaper-url, linear-gradient(135deg, #d7ebff, #f8fbff));
@@ -2527,6 +2464,9 @@ const SettingsApp = {
             case 'privacy':
                 this.renderPrivacy(container);
                 break;
+            case 'child':
+                this.renderChild(container);
+                break;
             case 'fingo':
                 this.renderFingo(container);
                 break;
@@ -2613,7 +2553,7 @@ const SettingsApp = {
     
     // 概览页面
     getDeviceName() {
-        const fallbackName = 'NyouOS';
+        const fallbackName = 'RynoOS';
         const raw = String(State?.settings?.deviceName || '').trim();
         return raw || fallbackName;
     },
@@ -2661,7 +2601,7 @@ const SettingsApp = {
         header.className = 'settings-overview-header';
         const wallpaper = typeof State.getResolvedWallpaper === 'function'
             ? State.getResolvedWallpaper('desktop')
-            : (State.settings.wallpaperDesktop || 'Theme/Picture/Fluent-2.png');
+            : (State.settings.wallpaperDesktop || 'Theme/Picture/Mountain-water-4K.png');
         header.innerHTML = `
             <div class="settings-overview-device">
                 <div class="settings-overview-wallpaper">
@@ -3086,6 +3026,28 @@ const SettingsApp = {
         }));
         container.appendChild(infoSection);
 
+        // ===== 数据导出 / 导入 =====
+        const dataSection = this.createSection(t('settings.user.data-section'));
+        dataSection.appendChild(FluentUI.SettingItem({
+            label: t('settings.user.export-data'),
+            description: t('settings.user.export-data-desc'),
+            control: FluentUI.Button({
+                text: t('settings.user.export-data'),
+                variant: 'secondary',
+                onClick: () => this._exportDataFlow()
+            })
+        }));
+        dataSection.appendChild(FluentUI.SettingItem({
+            label: t('settings.user.import-data'),
+            description: t('settings.user.import-data-desc'),
+            control: FluentUI.Button({
+                text: t('settings.user.import-data'),
+                variant: 'secondary',
+                onClick: () => this._importDataFlow()
+            })
+        }));
+        container.appendChild(dataSection);
+
         const resetSection = this.createSection(t('settings.user.data-clear-section'));
         const resetCard = document.createElement('div');
         resetCard.className = 'fluent-setting-item settings-user-danger-content';
@@ -3101,6 +3063,238 @@ const SettingsApp = {
         }));
         resetSection.appendChild(resetCard);
         container.appendChild(resetSection);
+    },
+
+    // ===== 数据导出 / 导入流程 =====
+
+    // 通用滑动确认组件：滑到底触发 onConfirm
+    _slideConfirm(opts) {
+        const { title = '', message = '', slideText = 'Slide to confirm', onConfirm = null } = opts || {};
+        const overlay = document.createElement('div');
+        overlay.className = 'fluent-dialog-overlay';
+        overlay.innerHTML = `
+            <div class="fluent-dialog ryno-slide-dialog" style="width:440px;max-width:92vw;">
+                <div class="fluent-dialog-header">
+                    <span class="fluent-dialog-title">${title}</span>
+                </div>
+                <div class="fluent-dialog-content">
+                    <div style="font-size:13.5px;line-height:1.75;color:var(--text-secondary,#555);">${message}</div>
+                    <div class="ryno-slide-track" style="position:relative;height:56px;border-radius:28px;background:var(--bg-tertiary,#e9e9ef);margin-top:22px;overflow:hidden;user-select:none;touch-action:none;">
+                        <div class="ryno-slide-fill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent,#0f6cbd);opacity:.25;"></div>
+                        <div class="ryno-slide-thumb" style="position:absolute;left:3px;top:3px;width:50px;height:50px;border-radius:50%;background:var(--accent,#0f6cbd);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:grab;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.25);">»</div>
+                        <div class="ryno-slide-label" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--text-secondary,#666);pointer-events:none;">${slideText}</div>
+                    </div>
+                </div>
+                <div class="fluent-dialog-footer"></div>
+            </div>`;
+        document.body.appendChild(overlay);
+        const dialogEl = overlay.querySelector('.fluent-dialog');
+        requestAnimationFrame(() => {
+            overlay.classList.add('fluent-dialog-visible');
+            if (dialogEl) dialogEl.classList.add('fluent-dialog-visible');
+        });
+
+        const close = () => {
+            overlay.classList.add('fluent-dialog-closing');
+            if (dialogEl) dialogEl.classList.add('fluent-dialog-closing');
+            setTimeout(() => overlay.remove(), 200);
+        };
+
+        const track = overlay.querySelector('.ryno-slide-track');
+        const thumb = overlay.querySelector('.ryno-slide-thumb');
+        const fill = overlay.querySelector('.ryno-slide-fill');
+        const label = overlay.querySelector('.ryno-slide-label');
+        let dragging = false, startX = 0, curX = 0, maxX = 0;
+
+        const maxDrag = () => track.clientWidth - thumb.offsetWidth - 6;
+        const setPos = (x) => {
+            curX = Math.max(0, Math.min(x, maxDrag()));
+            thumb.style.transform = `translateX(${curX}px)`;
+            fill.style.width = (curX + 50) + 'px';
+            label.style.opacity = String(1 - curX / (maxDrag() || 1) * 1.4);
+        };
+        const pointerDown = (e) => {
+            dragging = true; startX = (e.touches ? e.touches[0].clientX : e.clientX) - curX;
+            thumb.style.cursor = 'grabbing';
+        };
+        const pointerMove = (e) => {
+            if (!dragging) return;
+            const x = (e.touches ? e.touches[0].clientX : e.clientX) - startX;
+            setPos(x);
+        };
+        const pointerUp = () => {
+            if (!dragging) return;
+            dragging = false; thumb.style.cursor = 'grab';
+            if (curX >= maxDrag() * 0.9) {
+                setPos(maxDrag());
+                label.textContent = '✓'; label.style.opacity = '1';
+                setTimeout(() => { close(); if (onConfirm) onConfirm(); }, 180);
+            } else {
+                setPos(0);
+            }
+        };
+        thumb.addEventListener('mousedown', pointerDown);
+        window.addEventListener('mousemove', pointerMove);
+        window.addEventListener('mouseup', pointerUp);
+        thumb.addEventListener('touchstart', pointerDown, { passive: true });
+        window.addEventListener('touchmove', pointerMove, { passive: true });
+        window.addEventListener('touchend', pointerUp);
+        // 点击遮罩关闭
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+        const cleanup = () => {
+            window.removeEventListener('mousemove', pointerMove);
+            window.removeEventListener('mouseup', pointerUp);
+            window.removeEventListener('touchmove', pointerMove);
+            window.removeEventListener('touchend', pointerUp);
+        };
+        const origClose = close;
+        return { close: () => { cleanup(); origClose(); } };
+    },
+
+    _exportDataFlow() {
+        if (typeof RynoFile === 'undefined') {
+            FluentUI.Toast({ title: t('settings.user.export-data'), message: 'RynoFile module unavailable', type: 'error' });
+            return;
+        }
+        const lock = RynoFile.lockStatus();
+        if (lock.locked) {
+            if (lock.permanent) {
+                FluentUI.Dialog({ type: 'error', title: t('settings.user.export-data'),
+                    content: `<div style="line-height:1.8">${t('settings.user.export-locked-permanent')}</div>`,
+                    buttons: [{ text: t('ok'), variant: 'primary' }] });
+            } else {
+                FluentUI.Dialog({ type: 'warning', title: t('settings.user.export-data'),
+                    content: `<div style="line-height:1.8">${t('settings.user.export-locked', { sec: Math.ceil(lock.remainingMs / 1000) })}</div>`,
+                    buttons: [{ text: t('ok'), variant: 'primary' }] });
+            }
+            return;
+        }
+
+        // 第 1 步：确认说明对话框
+        const content = `
+            <div style="font-size:13.5px;line-height:1.8;">
+                <p style="margin:0 0 10px;">${t('settings.user.export-dialog-desc')}</p>
+                <p style="margin:0 0 10px;color:var(--text-secondary,#666);">${t('settings.user.export-dialog-nopwd')}</p>
+                <p style="margin:0;padding:10px 12px;background:rgba(209,52,56,.1);border-left:3px solid #d13438;border-radius:4px;color:#c4312f;font-weight:600;">⚠ ${t('settings.user.export-dialog-warning')}</p>
+            </div>`;
+        FluentUI.Dialog({
+            type: 'warning',
+            title: t('settings.user.export-dialog-title'),
+            content,
+            closeOnOverlay: false,
+            buttons: [
+                { text: t('cancel'), variant: 'secondary', value: 'cancel' },
+                { text: t('settings.user.export-data'), variant: 'primary', value: 'confirm' }
+            ],
+            onClose: (result) => {
+                if (result !== 'confirm') return;
+                // 第 2 步：滑动确认
+                this._slideConfirm({
+                    title: t('settings.user.export-dialog-title'),
+                    message: t('settings.user.export-dialog-desc'),
+                    slideText: t('settings.user.export-slide'),
+                    onConfirm: () => this._verifyExportPin()
+                });
+            }
+        });
+    },
+
+    _verifyExportPin() {
+        const lock = RynoFile.lockStatus();
+        if (lock.locked) {
+            const msg = lock.permanent ? t('settings.user.export-locked-permanent')
+                : t('settings.user.export-locked', { sec: Math.ceil(lock.remainingMs / 1000) });
+            FluentUI.Dialog({ type: 'error', title: t('settings.user.export-pwd-title'),
+                content: `<div style="line-height:1.8">${msg}</div>`, buttons: [{ text: t('ok'), variant: 'primary' }] });
+            return;
+        }
+        const currentPin = String((State.settings && State.settings.pin) || '1234');
+        FluentUI.InputDialog({
+            title: t('settings.user.export-pwd-title'),
+            placeholder: t('settings.user.pin-placeholder'),
+            inputType: 'password',
+            confirmText: t('settings.user.export-data'),
+            cancelText: t('cancel'),
+            closeOnOverlay: false,
+            validateFn: (value) => {
+                const pin = String(value || '').trim();
+                if (!pin) return t('settings.user.export-pwd-required');
+                if (pin !== currentPin) {
+                    const st = RynoFile.registerFailure();
+                    if (st.permanent) return t('settings.user.export-locked-permanent');
+                    if (st.locked) return t('settings.user.export-locked', { sec: Math.ceil(st.remainingMs / 1000) });
+                    const left = (5 - (st.attempts || 0)) > 0 ? (5 - (st.attempts || 0)) : 5;
+                    return t('settings.user.export-pwd-wrong', { left });
+                }
+                RynoFile.clearFailure();
+                return true;
+            },
+            onConfirm: () => {
+                try {
+                    const info = RynoFile.download();
+                    FluentUI.Toast({ title: t('settings.user.export-data'), message: t('settings.user.export-success') + ' (' + info.filename + ')', type: 'success' });
+                } catch (e) {
+                    FluentUI.Toast({ title: t('settings.user.export-data'), message: String(e && e.message || e), type: 'error' });
+                }
+            }
+        });
+    },
+
+    _importDataFlow(opts) {
+        const onDone = opts && opts.onDone;
+        if (typeof RynoFile === 'undefined') {
+            FluentUI.Toast({ title: t('settings.user.import-data'), message: 'RynoFile module unavailable', type: 'error' });
+            return;
+        }
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.rfl,application/octet-stream';
+        input.style.display = 'none';
+        document.body.appendChild(input);
+        input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            input.remove();
+            if (!file) return;
+            RynoFile.readFile(file).then((obj) => {
+                const info = RynoFile.inspect(obj);
+                this._showImportWelcome(info, obj, onDone);
+            }).catch(() => {
+                FluentUI.Dialog({ type: 'error', title: t('settings.user.import-data'),
+                    content: `<div>${t('settings.user.import-invalid')}</div>`, buttons: [{ text: t('ok'), variant: 'primary' }] });
+            });
+        });
+        input.click();
+    },
+
+    _showImportWelcome(info, obj, onDone) {
+        const welcome = t('settings.user.import-welcome', { name: info.localName });
+        // 仅当版本差非 0 时显示更新提示（绝不显示提示词原文）
+        const diffHtml = (info.delta && info.delta !== '0')
+            ? `<p style="margin:14px 0 0;font-size:14px;color:var(--accent,#0f6cbd);font-weight:600;">${t('settings.user.import-version-diff', { delta: info.delta })}</p>`
+            : '';
+        const content = `
+            <div style="text-align:center;padding:8px 0;">
+                <div style="font-size:26px;font-weight:700;margin-bottom:6px;">${welcome}</div>
+                <div style="font-size:13px;color:var(--text-secondary,#666);">${info.fromVersion} → ${info.toVersion}</div>
+                ${diffHtml}
+            </div>`;
+        FluentUI.Dialog({
+            type: 'info',
+            title: t('settings.user.import-data'),
+            content,
+            closeOnOverlay: false,
+            buttons: [
+                { text: t('cancel'), variant: 'secondary', value: 'cancel' },
+                { text: t('settings.user.import-confirm'), variant: 'primary', value: 'confirm' }
+            ],
+            onClose: (result) => {
+                if (result !== 'confirm') return;
+                RynoFile.apply(obj);
+                FluentUI.Toast({ title: t('settings.user.import-data'), message: t('settings.user.import-success'), type: 'success' });
+                if (onDone) { onDone(); return; }
+                setTimeout(() => window.location.reload(), 800);
+            }
+        });
     },
 
     confirmDataClear() {
@@ -3174,6 +3368,8 @@ const SettingsApp = {
     async runDataClearAndReboot() {
         if (this._dataClearRunning) return;
         this._dataClearRunning = true;
+        // 清除数据时重置导出密码锁定，确保清除后可重新导出
+        try { if (typeof RynoFile !== 'undefined') RynoFile.resetLock(); } catch (_) { }
         FluentUI.Toast({
             title: t('settings.title'),
             message: t('settings.user.data-clear-rebooting'),
@@ -3365,14 +3561,17 @@ const SettingsApp = {
             control: FluentUI.Select({
                 options: [
                     { value: 'zh', label: t('settings.lang-zh') },
+                    { value: 'zh-TW', label: '繁體中文' },
                     { value: 'en', label: 'English' },
                     { value: 'th', label: 'ไทย' },
-                    { value: 'ja', label: '日本語' }
+                    { value: 'ja', label: '日本語' },
+                    { value: 'ms', label: 'Bahasa Melayu' }
                 ],
                 value: State.settings.language,
                 onChange: (v) => {
                     I18n.setLanguage(v);
-                    this.addRecentSetting(t('settings.language.display'), v === 'zh' ? t('settings.lang-zh') : 'English', 'time-language');
+                    const langLabels = { zh: t('settings.lang-zh'), 'zh-TW': '繁體中文', en: 'English', th: 'ไทย', ja: '日本語', ms: 'Bahasa Melayu' };
+                    this.addRecentSetting(t('settings.language.display'), langLabels[v] || 'English', 'time-language');
                     State.addNotification({ title: t('settings.language'), message: t('settings.language.changed'), type: 'info' });
                 }
             })
@@ -3584,6 +3783,292 @@ const SettingsApp = {
         strictCspItem.dataset.settingId = 'privacy-strict-csp';
         privacySection.appendChild(strictCspItem);
         container.appendChild(privacySection);
+    },
+
+    renderChild(container) {
+        container.className = 'settings-content settings-child';
+        const childEnabled = (typeof ChildMode !== 'undefined' && ChildMode.isEnabled()) || false;
+        const hasParentPwd = (typeof ChildMode !== 'undefined' && ChildMode.getConfig() && ChildMode.getConfig().parent && ChildMode.getConfig().parent.salt && ChildMode.getConfig().parent.hash) || false;
+
+        // 隐私声明（置顶说明）
+        const noticeSection = this.createSection(t('settings.child.privacy'));
+        noticeSection.appendChild(FluentUI.SettingItem({
+            label: t('settings.child.privacy'),
+            description: t('settings.child.privacy-desc'),
+            control: null
+        }));
+        container.appendChild(noticeSection);
+
+        // 儿童模式开关
+        const mainSection = this.createSection(t('settings.child-page-title'));
+        mainSection.appendChild(FluentUI.SettingItem({
+            label: t('settings.child-enabled'),
+            description: t('settings.child-enabled-desc'),
+            control: FluentUI.Toggle({
+                checked: childEnabled,
+                onChange: (v) => {
+                    if (v === true) {
+                        // 开启：需要先设置家长密码
+                        if (!hasParentPwd) {
+                            FluentUI.InputDialog({
+                                title: t('settings.child.set-password'),
+                                placeholder: t('settings.child.pwd-new'),
+                                inputType: 'password',
+                                minLength: 4,
+                                maxLength: 10,
+                                validateFn: (value) => value.length >= 4 && value.length <= 10 || t('settings.child.pwd-new'),
+                                confirmText: t('settings.child.set-password'),
+                                cancelText: t('cancel'),
+                                onConfirm: async (pwd) => {
+                                    if (typeof ChildMode !== 'undefined' && ChildMode.setParentPassword) {
+                                        try { await ChildMode.setParentPassword(String(pwd || '')); } catch (_) { /* fallback */ }
+                                        FluentUI.Toast({ title: t('settings.child'), message: t('settings.child.enabled-toast'), type: 'success' });
+                                        this.addRecentSetting(t('settings.child'), t('settings.on'), 'child');
+                                        this.render();
+                                    }
+                                }
+                            });
+                            return;
+                        }
+                        // 已有密码：直接启用
+                        if (typeof ChildMode !== 'undefined' && ChildMode.enablePending) ChildMode.enablePending();
+                        FluentUI.Toast({ title: t('settings.child'), message: t('settings.child.enabled-toast'), type: 'success' });
+                        this.addRecentSetting(t('settings.child'), t('settings.on'), 'child');
+                        this.render();
+                        return;
+                    }
+                    // 关闭：需验证家长密码
+                    this._verifyParentToToggleOff();
+                }
+            })
+        }));
+
+        // 家长密码管理
+        const pwdSection = this.createSection(t('settings.child.parent-password'));
+        pwdSection.appendChild(FluentUI.SettingItem({
+            label: hasParentPwd ? t('settings.child.change-password') : t('settings.child.set-password'),
+            description: t('settings.child.parent-password-desc'),
+            control: FluentUI.Button({
+                text: hasParentPwd ? t('settings.child.change-password') : t('settings.child.set-password'),
+                variant: 'secondary',
+                onClick: () => this._changeParentPassword(hasParentPwd)
+            })
+        }));
+        container.appendChild(pwdSection);
+
+        // 屏幕使用时间（启用儿童模式后显示）
+        if (childEnabled) {
+            const stSection = this.createSection(t('settings.child.screen-time'));
+            stSection.appendChild(FluentUI.SettingItem({
+                label: t('settings.child.download-approval'),
+                description: t('settings.child.download-approval-desc'),
+                control: FluentUI.Toggle({
+                    checked: (typeof ChildMode !== 'undefined' && ChildMode.getConfig() && ChildMode.getConfig().requireDownloadApproval !== false) !== false,
+                    onChange: (v) => {
+                        if (typeof ChildMode !== 'undefined' && ChildMode.getConfig()) {
+                            const cfg = ChildMode.getConfig();
+                            cfg.requireDownloadApproval = v === true;
+                            if (State && State.updateSettings) State.updateSettings({ childMode: cfg });
+                        }
+                        this.addRecentSetting(t('settings.child.download-approval'), v ? t('settings.on') : t('settings.off'), 'child');
+                        this.render();
+                    }
+                })
+            }));
+
+            // 每个 App 的每日限额
+            const apps = (typeof Desktop !== 'undefined' && Desktop.apps) ? Desktop.apps.slice() : [];
+            const screenTime = (typeof ChildMode !== 'undefined') ? ChildMode.getScreenTime() : { limits: {}, alwaysAllowed: [] };
+            apps.forEach((app) => {
+                const appId = app.id;
+                const isSystem = app.isSystem === true;
+                const always = (typeof ChildMode !== 'undefined' && ChildMode.isAlwaysAllowed(appId)) || false;
+                const limitMin = (typeof ChildMode !== 'undefined' && ChildMode.getAppLimitMinutes(appId)) || 0;
+                const usedMin = (typeof ChildMode !== 'undefined' && ChildMode.getAppUsedMinutes(appId)) || 0;
+                const label = (app.nameKey && typeof t === 'function') ? t(app.nameKey) : (app.name || appId);
+
+                const controls = document.createElement('div');
+                controls.className = 'settings-child-app-controls';
+                controls.style.cssText = 'display:flex;gap:8px;align-items:center;';
+
+                const alwaysToggle = FluentUI.Toggle({
+                    checked: always,
+                    onChange: (v) => {
+                        if (typeof ChildMode === 'undefined') return;
+                        const list = ChildMode.getScreenTime().alwaysAllowed || [];
+                        const next = v === true
+                            ? (list.includes(appId) ? list : [...list, appId])
+                            : list.filter(id => id !== appId);
+                        ChildMode.setAlwaysAllowed(next);
+                        this.addRecentSetting(label, v ? t('settings.child.always-allowed') : t('settings.on'), 'child');
+                        this.render();
+                    }
+                });
+
+                const limitBtn = FluentUI.Button({
+                    text: limitMin > 0 ? `${t('settings.child.app-limit')}: ${limitMin} ${t('settings.child.used-today')}: ${usedMin}` : t('settings.child.app-limit'),
+                    variant: 'secondary',
+                    onClick: () => {
+                        FluentUI.InputDialog({
+                            title: `${label} · ${t('settings.child.screen-time')}`,
+                            placeholder: t('settings.child.app-limit.prompt'),
+                            defaultValue: limitMin > 0 ? String(limitMin) : '',
+                            inputType: 'number',
+                            maxLength: 4,
+                            confirmText: t('ok'),
+                            cancelText: t('cancel'),
+                            onConfirm: (val) => {
+                                const n = Math.max(0, parseInt(String(val || '0'), 10) || 0);
+                                if (typeof ChildMode !== 'undefined') {
+                                    if (n <= 0) {
+                                        ChildMode.setAppLimit(appId, 0, true);
+                                        FluentUI.Toast({ title: t('settings.child'), message: t('settings.child.limit-cleared'), type: 'success' });
+                                    } else {
+                                        ChildMode.setAppLimit(appId, n, false);
+                                        FluentUI.Toast({ title: t('settings.child'), message: t('settings.child.limit-set'), type: 'success' });
+                                    }
+                                    this.addRecentSetting(label, `${n} ${t('settings.child.used-today')}`, 'child');
+                                    this.render();
+                                }
+                            }
+                        });
+                    }
+                });
+
+                controls.appendChild(alwaysToggle);
+                controls.appendChild(limitBtn);
+                stSection.appendChild(FluentUI.SettingItem({
+                    label: `${label}${always ? ` · ${t('settings.child.always-allowed')}` : ''}`,
+                    description: always ? t('settings.child.always-allowed-desc') : `${t('settings.child.used-today')}: ${usedMin} ${t('settings.child.screen-time-desc')}`,
+                    control: controls
+                }));
+            });
+            container.appendChild(stSection);
+        }
+
+        // 本地重置（仅启用时显示）
+        if (childEnabled) {
+            const resetSection = this.createSection(t('settings.child.reset'));
+            resetSection.appendChild(FluentUI.SettingItem({
+                label: t('settings.child.reset'),
+                description: t('settings.child.reset-desc'),
+                control: FluentUI.Button({
+                    text: t('settings.child.reset-btn'),
+                    variant: 'secondary',
+                    onClick: () => this._resetChildModeLocally()
+                })
+            }));
+            container.appendChild(resetSection);
+        }
+    },
+
+    // 关闭儿童模式需验证家长密码
+    _verifyParentToToggleOff() {
+        if (typeof ChildMode === 'undefined' || !ChildMode.verifyParentPassword) {
+            FluentUI.Toast({ title: t('settings.child'), message: t('settings.child.disable-verify'), type: 'warning' });
+            return;
+        }
+        FluentUI.InputDialog({
+            title: t('settings.child.disable-verify'),
+            placeholder: t('settings.child.pwd-old'),
+            inputType: 'password',
+            confirmText: t('ok'),
+            cancelText: t('cancel'),
+            validateFn: async (value) => {
+                const ok = await ChildMode.verifyParentPassword(String(value || ''));
+                return ok ? true : t('settings.child.pwd-wrong');
+            },
+            onConfirm: () => {
+                if (typeof ChildMode !== 'undefined' && ChildMode.disableAndReset) ChildMode.disableAndReset();
+                FluentUI.Toast({ title: t('settings.child'), message: t('settings.child.disabled-toast'), type: 'success' });
+                this.addRecentSetting(t('settings.child'), t('settings.off'), 'child');
+                this.render();
+            }
+        });
+    },
+
+    // 修改家长密码
+    _changeParentPassword(hasParentPwd) {
+        if (hasParentPwd) {
+            FluentUI.InputDialog({
+                title: t('settings.child.change-password'),
+                placeholder: t('settings.child.pwd-old'),
+                inputType: 'password',
+                confirmText: t('ok'),
+                cancelText: t('cancel'),
+                validateFn: async (value) => {
+                    const ok = await ChildMode.verifyParentPassword(String(value || ''));
+                    return ok ? true : t('settings.child.pwd-wrong');
+                },
+                onConfirm: () => this._promptNewParentPassword()
+            });
+            return;
+        }
+        this._promptNewParentPassword();
+    },
+
+    _promptNewParentPassword() {
+        FluentUI.InputDialog({
+            title: t('settings.child.set-password'),
+            placeholder: t('settings.child.pwd-new'),
+            inputType: 'password',
+            minLength: 4,
+            maxLength: 10,
+            validateFn: (value) => value.length >= 4 && value.length <= 10 || t('settings.child.pwd-new'),
+            confirmText: t('ok'),
+            cancelText: t('cancel'),
+            onConfirm: async (pwd) => {
+                if (typeof ChildMode !== 'undefined' && ChildMode.setParentPassword) {
+                    try { await ChildMode.setParentPassword(String(pwd || '')); } catch (_) { /* fallback */ }
+                }
+                const cfg = (typeof ChildMode !== 'undefined' && ChildMode.getConfig) ? ChildMode.getConfig() : null;
+                const hadPwd = !!(cfg && cfg.parent && cfg.parent.salt && cfg.parent.hash);
+                FluentUI.Toast({
+                    title: t('settings.child'),
+                    message: hadPwd ? t('settings.child.password-changed') : t('settings.child.password-set'),
+                    type: 'success'
+                });
+                this.addRecentSetting(t('settings.child.parent-password'), t('settings.on'), 'child');
+                this.render();
+            }
+        });
+    },
+
+    // 本地重置：清除家长管控配置（提示“重置会清除全部家长管控规则”）
+    _resetChildModeLocally() {
+        if (typeof ChildMode === 'undefined') return;
+        const warning = ChildMode.resetWarning ? ChildMode.resetWarning() : t('settings.child.reset-desc');
+        FluentUI.Dialog({
+            type: 'warning',
+            title: t('settings.child.reset'),
+            content: `<div style="font-size:13px;line-height:1.7;">${warning}</div>`,
+            closeOnOverlay: false,
+            buttons: [
+                { text: t('cancel'), variant: 'secondary', value: 'cancel' },
+                { text: t('settings.child.reset-btn'), variant: 'primary', value: 'reset' }
+            ],
+            onClose: (result) => {
+                if (result !== 'reset') return;
+                // 重置前需验证家长密码
+                FluentUI.InputDialog({
+                    title: t('settings.child.reset'),
+                    placeholder: t('settings.child.pwd-old'),
+                    inputType: 'password',
+                    confirmText: t('settings.child.reset-btn'),
+                    cancelText: t('cancel'),
+                    validateFn: async (value) => {
+                        const ok = await ChildMode.verifyParentPassword(String(value || ''));
+                        return ok ? true : t('settings.child.pwd-wrong');
+                    },
+                    onConfirm: () => {
+                        ChildMode.disableAndReset();
+                        FluentUI.Toast({ title: t('settings.child'), message: t('settings.child.reset-done'), type: 'success' });
+                        this.addRecentSetting(t('settings.child.reset'), t('settings.on'), 'child');
+                        this.render();
+                    }
+                });
+            }
+        });
     },
 
     renderFingo(container) {
@@ -3965,9 +4450,17 @@ const SettingsApp = {
 
     renderPersonalization(container) {
         const wallpapers = [
+            'Theme/Picture/Mountain-water-4K.png',
             'Theme/Picture/Fluent-1.png', 'Theme/Picture/Fluent-2.png', 'Theme/Picture/Fluent-3.jpg',
-            'Theme/Picture/Fluent-4.jpg', 'Theme/Picture/Fluent-5.png', 'Theme/Picture/Fluent-6.jpg'
+            'Theme/Picture/Fluent-4.jpg', 'Theme/Picture/Fluent-5.png', 'Theme/Picture/Fluent-6.jpg',
+            'Theme/Picture/泰国白云.jpg'
         ];
+        // 动态壁纸（CSS 动画）
+        if (typeof AnimatedWallpapers !== 'undefined' && AnimatedWallpapers.ids) {
+            AnimatedWallpapers.ids().forEach(id => {
+                wallpapers.push(`${AnimatedWallpapers.PREFIX}${id}`);
+            });
+        }
         
         // 桌面壁纸
         const desktopSection = this.createSection(t('settings.desktop-wallpaper'));
@@ -4330,24 +4823,87 @@ const SettingsApp = {
         notice.style.cssText = 'display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: rgba(255, 180, 0, 0.1); border-radius: var(--radius-md); margin-bottom: 16px;';
         section.appendChild(notice);
 
-        // 开发者中心仍处于 BETA，其显示入口归入实验室管理。
-        section.appendChild(FluentUI.SettingItem({
-            label: t('settings.hide-developer-center'),
-            description: t('settings.hide-developer-center-desc'),
+        // ===== RynoOS for Car (BETA) 车机端设置 =====
+        const carSection = this.createSection('RynoOS for Car · BETA');
+        const carLangSupported = (typeof CarMode !== 'undefined' && CarMode.isLanguageSupported)
+            ? CarMode.isLanguageSupported()
+            : ((I18n?.currentLang || State?.settings?.language || 'zh') === 'zh');
+        const carIntro = document.createElement('div');
+        carIntro.style.cssText = 'font-size:13px;line-height:1.8;color:var(--text-secondary);margin:0 0 14px;';
+        carIntro.innerHTML = '仿 CarPlay 的车机模式，只包含开车用得到的功能（高德地图导航、音乐、电话、信息等）。'
+            + '<strong style="color:var(--accent);"> 这是 BETA 版本，仅支持简体中文。</strong>随时可在此打开或关闭。';
+        carSection.appendChild(carIntro);
+
+        carSection.appendChild(FluentUI.SettingItem({
+            label: '打开 RynoOS for Car',
+            description: carLangSupported ? '开启后可在开始菜单进入车机端（BETA）。' : '车机端（BETA）仅支持简体中文，请把系统语言切换为简体中文后使用。',
             control: FluentUI.Toggle({
-                checked: State.settings.hideDeveloperCenter !== false,
-                onChange: (value) => {
-                    State.updateSettings({ hideDeveloperCenter: value });
-                    this.addRecentSetting(t('settings.hide-developer-center'), value ? t('settings.on') : t('settings.off'), 'lab');
-                    State.addNotification({
-                        title: t('settings.lab-title'),
-                        message: value ? t('settings.developer-center-hidden') : t('settings.developer-center-visible'),
-                        type: 'info'
-                    });
+                checked: carLangSupported && State.settings.carModeEnabled === true,
+                disabled: !carLangSupported,
+                onChange: (v) => {
+                    if (typeof CarMode !== 'undefined') CarMode.setEnabled(v);
+                    else State.updateSettings({ carModeEnabled: v });
+                    this.addRecentSetting('RynoOS for Car', v ? t('settings.on') : t('settings.off'), 'lab');
+                    this.render();
                 }
             })
         }));
-        
+
+        // 进入车机端按钮（启用且语言支持时显示）
+        if (carLangSupported && State.settings.carModeEnabled === true) {
+            const enterRow = document.createElement('div');
+            enterRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:12px 0;';
+            const enterBtn = document.createElement('button');
+            enterBtn.className = 'fluent-btn fluent-btn-primary';
+            enterBtn.textContent = '进入 RynoOS for Car（BETA）';
+            enterBtn.addEventListener('click', () => {
+                if (typeof CarMode !== 'undefined') CarMode.enter();
+            });
+            const childNote = document.createElement('span');
+            childNote.style.cssText = 'font-size:12px;color:var(--text-secondary);';
+            childNote.textContent = '车机端也有儿童模式，可在车机「设置」里开启。';
+            enterRow.appendChild(enterBtn);
+            enterRow.appendChild(childNote);
+            carSection.appendChild(enterRow);
+        }
+
+        // 车机端儿童模式（与系统儿童模式共用家长密码）
+        carSection.appendChild(FluentUI.SettingItem({
+            label: '车机端儿童模式',
+            description: '开启后车机端应用受限制，退出需要家长密码（与系统儿童模式共用）。',
+            control: FluentUI.Toggle({
+                checked: (typeof ChildMode !== 'undefined' && ChildMode.isEnabled && ChildMode.isEnabled())
+                    || State.settings.carModeChildEnabled === true,
+                onChange: async (v) => {
+                    try {
+                        if (typeof ChildMode !== 'undefined') {
+                            if (v) {
+                                const cfg = ChildMode.getConfig && ChildMode.getConfig();
+                                if (!(cfg && cfg.parent && cfg.parent.hash)) {
+                                    const pwd = window.prompt('为儿童模式设置 4-10 位家长密码：');
+                                    if (!pwd || pwd.length < 4) { this.render(); return; }
+                                    if (ChildMode.setParentPassword) await ChildMode.setParentPassword(String(pwd));
+                                }
+                                if (ChildMode.enablePending) ChildMode.enablePending();
+                                State.updateSettings({ carModeChildEnabled: true });
+                            } else {
+                                const ok = await ChildMode.verifyParentPassword(String(window.prompt('请输入家长密码：') || ''));
+                                if (!ok) { this.render(); return; }
+                                if (ChildMode.disableAndReset) ChildMode.disableAndReset();
+                                State.updateSettings({ carModeChildEnabled: false });
+                            }
+                        } else {
+                            State.updateSettings({ carModeChildEnabled: v });
+                        }
+                    } catch (_) { State.updateSettings({ carModeChildEnabled: v }); }
+                    this.addRecentSetting('车机端儿童模式', v ? t('settings.on') : t('settings.off'), 'lab');
+                    this.render();
+                }
+            })
+        }));
+
+        // 开发者中心已结束 BETA 隐藏测试，默认显示在桌面，故移除该开关。
+
         // 墓碑后台实验选项
         section.appendChild(FluentUI.SettingItem({
             label: t('settings.tombstone-freeze-delay'),
@@ -4564,6 +5120,8 @@ const SettingsApp = {
         }
         
         container.appendChild(section);
+        // RynoOS for Car (BETA) 区块
+        container.appendChild(carSection);
         // 已停止维护的灵翼交互始终位于实验室最底部。
         container.appendChild(lingyiSection);
     },
@@ -4571,7 +5129,7 @@ const SettingsApp = {
     // 应用排序状态
     appSortOrder: 'desc', // 'desc' 或 'asc'
     
-    //NyouOS 应用及其中允许由用户卸载的可选应用
+    //RynoOS 应用及其中允许由用户卸载的可选应用
     systemAppIds: ['files', 'settings', 'process-manager', 'developer-center', 'terminal', 'tips', 'calculator', 'notes', 'browser', 'clock', 'weather', 'appshop', 'camera', 'photos', 'media'],
     removableSystemAppIds: ['tips', 'camera', 'photos', 'media'],
 
@@ -4838,7 +5396,7 @@ const SettingsApp = {
                 <div class="app-detail-info">
                     <div class="app-detail-name">${app.name}</div>
                     <div class="app-detail-version">${t('settings.version')} ${this.getAppVersion(app.id)}</div>
-                    <div class="app-detail-developer">${isSystem ? 'NyouOS' : t('settings.third-party-dev')}</div>
+                    <div class="app-detail-developer">${isSystem ? 'RynoOS' : t('settings.third-party-dev')}</div>
                 </div>
             </div>
         `;
@@ -5082,10 +5640,10 @@ const SettingsApp = {
             </div>
             <div class="settings-about-brand">
                 <div class="settings-about-brand-logo">
-                    <img class="settings-about-logo-light" src="Theme/Icon/nyouos_logo.png" alt="">
-                    <img class="settings-about-logo-dark" src="Theme/Icon/nyouos_logo_dark.png" alt="">
+                    <img class="settings-about-logo-light" src="Theme/Icon/rynoos_logo.svg" alt="">
+                    <img class="settings-about-logo-dark" src="Theme/Icon/rynoos_logo_dark.svg" alt="">
                 </div>
-                <div class="settings-about-brand-name">NyouOS</div>
+                <div class="settings-about-brand-name">RynoOS</div>
             </div>
             <div class="settings-about-card-codename">${qingshanLakeCodename}</div>
         `;
@@ -5099,7 +5657,7 @@ const SettingsApp = {
         bindDevTap(aboutTitleEl);
         bindDevTap(heroCard);
 
-        const projectUrl = 'https://nyouos.pages.dev';
+        const projectUrl = 'https://rynoos.pages.dev';
         const metaCard = document.createElement('div');
         metaCard.className = 'fluent-setting-item settings-about-meta-card';
         metaCard.innerHTML = `
@@ -5116,7 +5674,7 @@ const SettingsApp = {
                 { id: 'changelog', title: t('settings.about.changelog'), description: t('settings.about.changelog-desc'), icon: 'Document', extra: '›' },
                 { id: 'version', title: t('settings.version'), description: currentVersion, icon: 'Information Circle' },
                 { id: 'tech', title: t('settings.tech-stack'), description: 'HTML5 + CSS3 + JavaScript', icon: 'Database 2' },
-                { id: 'license', title: t('settings.license'), description: 'MIT License', icon: 'Document' }
+                { id: 'license', title: t('settings.license'), description: 'GPLv3 License', icon: 'Document' }
             ],
             onItemClick: (id) => {
                 if (id === 'changelog') this.navigateToPage('about-changelog');
@@ -5193,7 +5751,7 @@ const SettingsApp = {
 
                     const title = document.createElement('span');
                     title.className = 'settings-changelog-commit-title';
-                    title.textContent = commit.title;
+                    title.textContent = (typeof I18n !== 'undefined' && I18n.currentLang === 'zh-TW' && I18n.zhTw) ? I18n.zhTw(commit.title) : commit.title;
 
                     commitRow.append(hash, title);
                     commits.appendChild(commitRow);
@@ -5344,7 +5902,7 @@ const SettingsApp = {
         return [
             '#ffb900', '#ff8c00', '#f7630c', '#ca5010', '#da3b01', '#ef6950', '#d13438', '#ff4343',
             '#e74856', '#e81123', '#e3008c', '#bf0077', '#c30052', '#9a0089', '#b146c2', '#881798',
-            '#0078d4', '#0063b1', '#8e8cd8', '#6b69d6', '#8764b8', '#744da9', '#b24bc2', '#881798',
+            '#6750a4', '#0063b1', '#8e8cd8', '#6b69d6', '#8764b8', '#744da9', '#b24bc2', '#881798',
             '#0099bc', '#2d7d9a', '#00b7c3', '#038387', '#00a98f', '#018574', '#00cc6a', '#10893e',
             '#7a7574', '#5d5a58', '#68768a', '#515c6b', '#567c73', '#486860', '#498205', '#107c10',
             '#767676', '#4c4a48', '#69797e', '#4a5459', '#647c64', '#525e54', '#847545', '#7e735f'
@@ -5354,7 +5912,7 @@ const SettingsApp = {
     createAccentColorPanel() {
         const currentColor = State.normalizeAccentColor
             ? State.normalizeAccentColor(State.settings.accentColor)
-            : (State.settings.accentColor || '#0078d4');
+            : (State.settings.accentColor || '#6750a4');
         const autoEnabled = State.settings.accentColorAuto === true;
         const readabilityEnabled = State.settings.accentColorReadability === true;
         const expanded = State.settings.accentColorExpanded === true;
@@ -5525,9 +6083,15 @@ const SettingsApp = {
         const grid = document.createElement('div');
         grid.className = 'wallpaper-grid';
         wallpapers.forEach(wp => {
+            const isDynamic = typeof AnimatedWallpapers !== 'undefined' && AnimatedWallpapers.isDynamic(wp);
             const item = document.createElement('div');
-            item.className = `wallpaper-item ${wp === selected ? 'selected' : ''}`;
-            item.innerHTML = `<img src="${wp}" alt="壁纸">`;
+            item.className = `wallpaper-item ${wp === selected ? 'selected' : ''} ${isDynamic ? 'wallpaper-item-dynamic' : ''}`;
+            if (isDynamic) {
+                const preview = AnimatedWallpapers.renderPreview(AnimatedWallpapers.idOf(wp));
+                if (preview) item.appendChild(preview);
+            } else {
+                item.innerHTML = `<img src="${wp}" alt="壁纸">`;
+            }
             item.addEventListener('click', async () => {
                 if (type === 'desktop') {
                     await State.setWallpaper('desktop', wp, { sourceType: 'built-in' });

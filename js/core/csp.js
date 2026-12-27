@@ -8,7 +8,7 @@
 
     const STRICT_POLICY = [
         "default-src 'self'",
-        "script-src 'self' https://cdn.jsdelivr.net https://*.weatherwidget.org",
+        "script-src 'self' https://cdn.jsdelivr.net",
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob: https:",
         "font-src 'self' data: https:",

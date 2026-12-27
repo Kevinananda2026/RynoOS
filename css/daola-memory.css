@@ -1,0 +1,120 @@
+/* ============ Daola-记忆管理 ============ */
+.dmem-root {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px 24px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    font: 400 13.5px/1.55 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    color: var(--text-primary, #1b1b1f);
+    background: var(--bg-primary, #f7f8fb);
+}
+.dmem-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+.dmem-head-l { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+.dmem-logo { width: 44px; height: 44px; border-radius: 12px; flex: none; }
+.dmem-head h2 { margin: 0 0 4px; font-size: 19px; font-weight: 650; }
+.dmem-sub { margin: 0; font-size: 12px; line-height: 1.6; color: var(--text-secondary, #616170); max-width: 560px; }
+
+.dmem-switch-wrap {
+    display: flex; align-items: center; gap: 10px; flex: none; cursor: pointer;
+    font-size: 12.5px; color: var(--text-secondary, #616170); user-select: none;
+}
+.dmem-switch { position: absolute; opacity: 0; width: 0; height: 0; }
+.dmem-switch-track {
+    position: relative; width: 44px; height: 24px; border-radius: 99px;
+    background: var(--bg-tertiary, #cfd3dc); transition: background .2s ease;
+}
+.dmem-switch-track::after {
+    content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.22);
+    transition: transform .2s cubic-bezier(.2,.8,.2,1);
+}
+.dmem-switch:checked + .dmem-switch-track { background: var(--accent, #6750a4); }
+.dmem-switch:checked + .dmem-switch-track::after { transform: translateX(20px); }
+
+.dmem-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 14px; border-radius: 10px;
+    background: var(--bg-secondary, #eef1f7);
+}
+.dmem-hint { font-size: 12.5px; color: var(--text-secondary, #616170); }
+.dmem-actions { display: flex; gap: 8px; flex: none; }
+.dmem-btn {
+    padding: 6px 13px; border-radius: 7px; border: 1px solid var(--border-color, #d2d6e0);
+    background: var(--bg-primary, #fff); color: inherit; font: inherit; font-size: 12.5px;
+    cursor: pointer; transition: background .15s ease, border-color .15s ease;
+}
+.dmem-btn:hover:not(:disabled) { background: var(--bg-tertiary, #e4e8f0); }
+.dmem-btn:disabled { opacity: .45; cursor: default; }
+.dmem-btn.danger { color: #c42b3d; border-color: rgba(196,43,61,.35); }
+
+.dmem-status {
+    padding: 9px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    background: rgba(60, 253, 193, .16); color: var(--text-primary, #1b1b1f);
+    border: 1px solid rgba(60, 200, 160, .35);
+}
+.dmem-status[data-state="saving"] { background: rgba(103, 80, 164, .14); border-color: rgba(103, 80, 164, .3); }
+
+.dmem-list { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 120px; }
+.dmem-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 14px; border-radius: 10px;
+    background: var(--bg-primary, #fff); border: 1px solid var(--border-color, #e1e4ec);
+}
+.dmem-item-main { min-width: 0; }
+.dmem-item-text { font-size: 13.5px; word-break: break-word; }
+.dmem-item-time { margin-top: 3px; font-size: 11px; color: var(--text-secondary, #7b7b8a); }
+.dmem-del {
+    flex: none; padding: 5px 11px; border-radius: 6px; border: 1px solid rgba(196,43,61,.28);
+    background: transparent; color: #c42b3d; font: inherit; font-size: 12px; cursor: pointer;
+}
+.dmem-del:hover { background: rgba(196,43,61,.1); }
+.dmem-empty {
+    padding: 30px 16px; text-align: center; color: var(--text-secondary, #8a8a99); font-size: 12.5px;
+    border: 1px dashed var(--border-color, #d9dce6); border-radius: 10px;
+}
+
+.dmem-rejected {
+    border: 1px solid var(--border-color, #e1e4ec); border-radius: 10px;
+    background: var(--bg-primary, #fff); padding: 10px 14px;
+}
+.dmem-rejected summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--text-secondary, #616170); }
+.dmem-rejected-body { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.dmem-rej-item {
+    display: flex; align-items: center; gap: 10px; font-size: 12px;
+    padding: 7px 10px; border-radius: 7px; background: var(--bg-secondary, #f3f4f8);
+}
+.dmem-rej-tag {
+    flex: none; padding: 2px 7px; border-radius: 5px; font-size: 11px;
+    background: rgba(196,43,61,.12); color: #c42b3d;
+}
+.dmem-rej-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dmem-rej-time { flex: none; color: var(--text-secondary, #8a8a99); font-size: 11px; }
+
+/* ============ 老用户进入桌面的本地记忆可见询问 ============ */
+.dmem-consent-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, .42);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.dmem-consent-card {
+    width: min(470px, calc(100vw - 36px)); padding: 26px 28px; box-sizing: border-box;
+    border-radius: 18px; background: var(--bg-primary, #fff); color: var(--text-primary, #1b1b1f);
+    border: 1px solid var(--border-color, rgba(255,255,255,.16));
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .28);
+    font: 400 13.5px/1.6 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+.dmem-consent-logo { width: 48px; height: 48px; border-radius: 13px; margin-bottom: 14px; }
+.dmem-consent-card h2 { margin: 0 0 8px; font-size: 19px; font-weight: 650; }
+.dmem-consent-card p { margin: 0 0 20px; font-size: 13px; color: var(--text-secondary, #616170); }
+.dmem-consent-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.dmem-btn.primary { background: var(--accent, #6750a4); color: #fff; border-color: transparent; }
+.dmem-btn.primary:hover:not(:disabled) { filter: brightness(1.08); }

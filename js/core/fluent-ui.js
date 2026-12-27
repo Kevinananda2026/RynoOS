@@ -952,8 +952,8 @@ const FluentUI = {
             }, 200);
         };
         
-        // 验证输入
-        const validate = () => {
+        // 验证输入（支持同步与异步验证函数）
+        const validate = async () => {
             const value = input.value.trim();
             
             // 检查最小长度
@@ -966,7 +966,7 @@ const FluentUI = {
             
             // 自定义验证
             if (validateFn) {
-                const result = validateFn(value);
+                const result = await validateFn(value);
                 if (result !== true) {
                     errorEl.textContent = typeof result === 'string' ? result : errorMessage;
                     errorEl.style.display = 'block';
@@ -991,8 +991,8 @@ const FluentUI = {
         footer.appendChild(this.Button({
             text: confirmText,
             variant: 'primary',
-            onClick: () => {
-                if (validate()) {
+            onClick: async () => {
+                if (await validate()) {
                     close(true, input.value.trim());
                 }
             }
@@ -1008,9 +1008,11 @@ const FluentUI = {
         input.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
-                if (validate()) {
-                    close(true, input.value.trim());
-                }
+                validate().then((ok) => {
+                    if (ok) {
+                        close(true, input.value.trim());
+                    }
+                });
             } else if (e.key === 'Escape') {
                 close(false);
             }

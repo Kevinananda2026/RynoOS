@@ -54,7 +54,7 @@ const WindowManager = {
         settings: { titleKey: 'settings.title', icon: 'Theme/Icon/App_icon/settings.png', width: 950, height: 650, component: 'SettingsApp' },
         'process-manager': { titleKey: 'processManager.title', icon: 'Theme/Icon/App_icon/Taskmgr.png', width: 980, height: 660, minWidth: 680, minHeight: 480, component: 'ProcessManagerApp' },
         'developer-center': { titleKey: 'developerCenter.title', icon: 'Theme/Icon/App_icon/developer_center.png', width: 1120, height: 720, minWidth: 720, minHeight: 520, component: 'DeveloperCenterApp' },
-        'app-installer': { title: 'Fluent App安装工具', icon: 'Theme/Icon/App_icon/App_package.png', width: 720, height: 560, minWidth: 600, minHeight: 470, component: 'AppInstallerApp' },
+        'app-installer': { title: 'RynoOS第三方App安装器', icon: 'Theme/Icon/App_icon/App_package.png', width: 720, height: 560, minWidth: 600, minHeight: 470, component: 'AppInstallerApp' },
         terminal: { titleKey: 'terminal.title', icon: 'Theme/Icon/App_icon/terminal.png', width: 900, height: 600, minWidth: 560, minHeight: 360, component: 'TerminalApp' },
         tips: { titleKey: 'tips.title', icon: 'Theme/Icon/App_icon/tips.png', width: 1120, height: 720, minWidth: 760, minHeight: 520, component: 'TipsApp' },
         calculator: { titleKey: 'calculator.title', icon: 'Theme/Icon/App_icon/calculator.png', width: 760, height: 620, minWidth: 520, minHeight: 500, component: 'CalculatorApp' },
@@ -65,7 +65,18 @@ const WindowManager = {
         appshop: { titleKey: 'appshop.title', icon: 'Theme/Icon/App_icon/app_gallery.png', width: 1000, height: 700, component: 'AppShop' },
         camera: { titleKey: 'camera.title', icon: 'Theme/Icon/App_icon/camera.png', width: 1100, height: 720, minWidth: 760, minHeight: 520, component: 'CameraApp' },
         photos: { titleKey: 'photos.title', icon: 'Theme/Icon/App_icon/photos.png', width: 1000, height: 700, component: 'PhotosApp' },
-        media: { titleKey: 'media.title', icon: 'Theme/Icon/App_icon/media.png', width: 980, height: 640, minWidth: 640, minHeight: 360, component: 'MediaApp' }
+        media: { titleKey: 'media.title', icon: 'Theme/Icon/App_icon/media.png', width: 980, height: 640, minWidth: 640, minHeight: 360, component: 'MediaApp' },
+        'security-center': { titleKey: 'security.title', icon: 'Theme/Icon/App_icon/security.png', width: 720, height: 640, minWidth: 560, minHeight: 480, component: 'SecurityCenterApp' },
+        'focus-timer': { titleKey: 'focusTimer.title', icon: 'Theme/Icon/Symbol_icon/fill/Timer.svg', width: 560, height: 640, minWidth: 420, minHeight: 560, component: 'FocusTimerApp' },
+        office: { titleKey: 'office.title', icon: 'Theme/Icon/App_icon/office.png', width: 980, height: 640, minWidth: 720, minHeight: 480, component: 'OfficeHub' },
+        word: { titleKey: 'office.word', icon: 'Theme/Icon/Symbol_icon/fill/Book Text.svg', width: 960, height: 680, minWidth: 720, minHeight: 500, component: 'WordApp' },
+        excel: { titleKey: 'office.excel', icon: 'Theme/Icon/Symbol_icon/colour/excel.svg', width: 1040, height: 700, minWidth: 760, minHeight: 520, component: 'ExcelApp' },
+        ppt: { titleKey: 'office.ppt', icon: 'Theme/Icon/Symbol_icon/colour/ppt.svg', width: 1100, height: 700, minWidth: 780, minHeight: 520, component: 'PPTApp' },
+        'typing-practice': { titleKey: 'typingPractice.title', icon: 'Theme/Icon/Symbol_icon/fill/Keyboard.svg', width: 760, height: 680, minWidth: 560, minHeight: 520, component: 'TypingPracticeApp' },
+        whiteboard: { titleKey: 'whiteboard.title', icon: 'Theme/Icon/App_icon/whiteboard.svg', width: 1180, height: 760, minWidth: 820, minHeight: 560, component: 'WhiteboardApp' },
+        daola: { titleKey: 'daola.title', icon: 'Theme/Icon/App_icon/daola.svg', width: 960, height: 640, minWidth: 620, minHeight: 460, component: 'DaolaApp' },
+        'daola-memory': { titleKey: 'daolaMemory.title', icon: 'Theme/Icon/App_icon/daola.svg', width: 780, height: 580, minWidth: 560, minHeight: 420, component: 'DaolaMemoryApp' },
+        'daola-arena': { titleKey: 'daolaArena.title', icon: 'Theme/Icon/App_icon/daola.svg', width: 1180, height: 800, minWidth: 860, minHeight: 620, component: 'DaolaArenaApp' }
     },
 
     // 获取应用配置 - Get application configuration
@@ -1461,6 +1472,31 @@ const WindowManager = {
             return false;
         }
 
+        // 儿童模式：屏幕时间拦截（始终允许/系统核心应用除外）
+        if (typeof ChildMode !== 'undefined' && ChildMode.isEnabled && ChildMode.isEnabled()) {
+            const cfg = ChildMode.getConfig ? ChildMode.getConfig() : null;
+            const isSystemCore = !!(
+                cfg && cfg.systemAllowedApps && Array.isArray(cfg.systemAllowedApps)
+                && cfg.systemAllowedApps.includes(appId)
+            );
+            const check = typeof ChildMode.checkAppAllowed === 'function'
+                ? ChildMode.checkAppAllowed(appId, { isSystemApp: isSystemCore })
+                : null;
+            if (check) {
+                const needParent = () => {
+                    ChildMode.requestParentApproval({
+                        title: t('settings.child.app-approval-title'),
+                        message: t('settings.child.open-blocked')
+                    }).then((ok) => {
+                        if (ok) this.openApp(appId, data, options);
+                    });
+                    return false;
+                };
+                // 该 App 有限额且今日已用尽
+                return needParent();
+            }
+        }
+
         const config = this.getAppConfig(appId);
         if (!config) {
             console.warn(`App ${appId} not configured`);
@@ -1530,7 +1566,8 @@ const WindowManager = {
             snapLayout: initialBounds.snapLayout || null,
             lastNormalBounds: initialLastNormalBounds,
             launchSource: source,
-            instanceNumber: existingWindows.length + 1
+            instanceNumber: existingWindows.length + 1,
+            _childUsageOpenedAt: (typeof ChildMode !== 'undefined' && ChildMode.isEnabled && ChildMode.isEnabled()) ? Date.now() : null
         };
         this.windows.push(windowData);
 
@@ -2340,6 +2377,16 @@ const WindowManager = {
         const proceedClose = () => {
             if (windowData._closeState === 'closing') return;
             windowData._closeState = 'closing';
+            // 儿童模式：结算该窗口本次打开的使用时长（不足 1 分钟按 1 分钟计）
+            if (windowData._childUsageOpenedAt && typeof ChildMode !== 'undefined'
+                && ChildMode.isEnabled && ChildMode.isEnabled()
+                && typeof ChildMode.recordAppUsage === 'function') {
+                try {
+                    const usedMs = Date.now() - windowData._childUsageOpenedAt;
+                    const usedMin = Math.max(1, Math.round(usedMs / 60000));
+                    ChildMode.recordAppUsage(windowData.appId, usedMin);
+                } catch (_) { /* ignore */ }
+            }
             const closeDuration = this._effectiveDuration(this.CLOSE_DURATION_MS);
             const shouldSyncFullscreenClose = windowData.isMaximized === true;
             this._clearWindowMotionTimers(windowData);

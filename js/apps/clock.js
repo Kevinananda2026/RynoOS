@@ -196,7 +196,7 @@ const ClockApp = {
             .calendar-day-header { text-align: center; padding: 12px; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
             .calendar-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; background: var(--bg-tertiary); border-radius: var(--radius-md); cursor: pointer; transition: all var(--transition-fast); position: relative; }
             .calendar-day:hover { background: rgba(0, 0, 0, 0.05); }
-            .calendar-day.selected { background: rgba(var(--accent-rgb, 0, 120, 212), 0.08); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+            .calendar-day.selected { background: rgba(var(--accent-rgb, 103, 80, 164), 0.08); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
             .calendar-day.today { border: 2px solid var(--accent); }
             .calendar-day.other-month { opacity: 0.3; }
             .calendar-day.has-event::after { content: ''; position: absolute; bottom: 4px; width: 4px; height: 4px; background: var(--accent); border-radius: 50%; }
@@ -239,7 +239,7 @@ const ClockApp = {
             .clock-event-field { display: flex; flex-direction: column; gap: 8px; }
             .clock-event-field label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
             .clock-event-field input { width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-secondary); color: var(--text-primary); outline: none; font: inherit; }
-            .clock-event-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb, 0, 120, 212), 0.16); }
+            .clock-event-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb, 103, 80, 164), 0.16); }
             .clock-event-error { display: none; min-height: 16px; color: #d13438; font-size: 12px; }
             
             /* 暗色模式 */

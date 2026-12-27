@@ -1,5 +1,5 @@
 /**
- * 控制中心模块
+ * 控制中心模块 (macOS 26 风格)
  */
 const ControlCenter = {
     element: null,
@@ -7,20 +7,19 @@ const ControlCenter = {
 
     init() {
         this.element = document.getElementById('control-center');
+        if (!this.element) return;
         this.bindEvents();
         this.updateTiles();
         this.updateLanguage();
-        
-        // 监听语言切换
+
         State.on('languageChange', () => {
             this.updateLanguage();
             this.updateTiles();
         });
-        
-        // 监听设置变更，实时同步
+
         State.on('settingsChange', (updates) => {
-            if (updates.bluetoothEnabled !== undefined || 
-                updates.enableBlur !== undefined || 
+            if (updates.bluetoothEnabled !== undefined ||
+                updates.enableBlur !== undefined ||
                 updates.enableAnimation !== undefined ||
                 updates.theme !== undefined ||
                 updates.volume !== undefined ||
@@ -29,23 +28,12 @@ const ControlCenter = {
             }
         });
     },
-    
+
     updateLanguage() {
-        // 更新 Wi-Fi 标题
         const wifiTitle = document.getElementById('wifi-tile-title');
         if (wifiTitle) wifiTitle.textContent = t('control.wifi');
-        
-        // 更新蓝牙标题
-        const bluetoothTitle = document.getElementById('bluetooth-tile-title');
-        if (bluetoothTitle) bluetoothTitle.textContent = t('control.bluetooth');
-        
-        // 更新模糊标题
-        const blurTitle = document.getElementById('blur-tile-title');
-        if (blurTitle) blurTitle.textContent = t('control.blur');
-        
-        // 更新动画标题
-        const animationTitle = document.getElementById('animation-tile-title');
-        if (animationTitle) animationTitle.textContent = t('control.animation');
+        const btTitle = document.getElementById('bluetooth-tile-title');
+        if (btTitle) btTitle.textContent = t('control.bluetooth');
 
         document.getElementById('volume-slider')?.setAttribute('aria-label', t('control.volume'));
         document.getElementById('brightness-slider')?.setAttribute('aria-label', t('control.brightness'));
@@ -53,21 +41,19 @@ const ControlCenter = {
 
     bindEvents() {
         this.element.addEventListener('keydown', (event) => {
-            const tile = event.target.closest?.('.control-tile[role="button"]');
+            const tile = event.target.closest?.('.cc-toggle, .cc-pill');
             if (!tile || (event.key !== 'Enter' && event.key !== ' ')) return;
             event.preventDefault();
             tile.click();
         });
 
-        // Wi-Fi 瓷贴
+        // Wi-Fi
         const wifiTile = document.getElementById('wifi-tile');
-        wifiTile.addEventListener('click', () => {
+        wifiTile?.addEventListener('click', () => {
             const isActive = wifiTile.dataset.active === 'true';
-            wifiTile.dataset.active = !isActive;
-            
-            const subtitle = wifiTile.querySelector('.tile-subtitle');
-            subtitle.textContent = isActive ? t('control.wifi.disconnected') : t('control.wifi.connected');
-            
+            wifiTile.dataset.active = (!isActive).toString();
+            const sub = document.getElementById('wifi-tile-subtitle');
+            if (sub) sub.textContent = isActive ? t('control.wifi.disconnected') : t('control.wifi.connected');
             State.addNotification({
                 title: t('control.wifi'),
                 message: isActive ? t('notify.wifi.disconnected') : t('notify.wifi.connected'),
@@ -75,27 +61,15 @@ const ControlCenter = {
             });
         });
 
-        // 蓝牙瓷贴
-        const bluetoothTile = document.getElementById('bluetooth-tile');
-        bluetoothTile.addEventListener('click', () => {
-            const isActive = bluetoothTile.dataset.active === 'true';
+        // 蓝牙
+        const btTile = document.getElementById('bluetooth-tile');
+        btTile?.addEventListener('click', () => {
+            const isActive = btTile.dataset.active === 'true';
             const newState = !isActive;
-            bluetoothTile.dataset.active = newState;
-            
-            // 同步到设置状态
+            btTile.dataset.active = newState.toString();
             State.updateSettings({ bluetoothEnabled: newState });
-            
-            // 更新图标（带动画）
-            const iconOff = bluetoothTile.querySelector('.bluetooth-icon-off');
-            const iconOn = bluetoothTile.querySelector('.bluetooth-icon-on');
-            if (iconOff && iconOn) {
-                iconOff.style.opacity = newState ? '0' : '1';
-                iconOn.style.opacity = newState ? '1' : '0';
-            }
-            
-            const subtitle = bluetoothTile.querySelector('.tile-subtitle');
-            subtitle.textContent = newState ? t('control.bluetooth.on') : t('control.bluetooth.off');
-            
+            const sub = document.getElementById('bluetooth-tile-subtitle');
+            if (sub) sub.textContent = newState ? t('control.bluetooth.on') : t('control.bluetooth.off');
             State.addNotification({
                 title: t('control.bluetooth'),
                 message: newState ? t('notify.bluetooth.on') : t('notify.bluetooth.off'),
@@ -103,34 +77,46 @@ const ControlCenter = {
             });
         });
 
-        // 主题瓷贴
+        // 隔空投送
+        const airdropTile = document.getElementById('airdrop-tile');
+        airdropTile?.addEventListener('click', () => {
+            const isActive = airdropTile.dataset.active === 'true';
+            airdropTile.dataset.active = (!isActive).toString();
+            const sub = document.getElementById('airdrop-tile-subtitle');
+            if (sub) sub.textContent = isActive ? '关闭' : '所有人';
+        });
+
+        // 专注模式
+        const focusTile = document.getElementById('focus-tile');
+        focusTile?.addEventListener('click', () => {
+            const isActive = focusTile.dataset.active === 'true';
+            focusTile.dataset.active = (!isActive).toString();
+            const sub = document.getElementById('focus-tile-subtitle');
+            if (sub) sub.textContent = isActive ? '关' : '开';
+        });
+
+        // 深色模式
         const themeTile = document.getElementById('theme-tile');
         const themeTileTitle = document.getElementById('theme-tile-title');
-        themeTile.addEventListener('click', () => {
+        themeTile?.addEventListener('click', () => {
             const currentTheme = State.settings.theme;
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            
             State.updateSettings({ theme: newTheme });
             themeTile.dataset.active = newTheme === 'dark' ? 'true' : 'false';
-            
-            // 更新按钮文字：显示当前模式
-            themeTileTitle.textContent = newTheme === 'dark' ? t('control.theme') : t('control.theme.light');
-            
-            const modeName = newTheme === 'dark' ? t('control.theme') : t('control.theme.light');
+            if (themeTileTitle) themeTileTitle.textContent = newTheme === 'dark' ? t('control.theme') : t('control.theme.light');
             State.addNotification({
                 title: t('settings.theme'),
-                message: t('notify.theme.changed', { mode: modeName }),
+                message: t('notify.theme.changed', { mode: newTheme === 'dark' ? t('control.theme') : t('control.theme.light') }),
                 type: 'info'
             });
         });
 
-        // 模糊瓷贴
+        // 模糊效果
         const blurTile = document.getElementById('blur-tile');
-        blurTile.addEventListener('click', () => {
+        blurTile?.addEventListener('click', () => {
             const isActive = blurTile.dataset.active === 'true';
             State.updateSettings({ enableBlur: !isActive });
-            blurTile.dataset.active = !isActive;
-            
+            blurTile.dataset.active = (!isActive).toString();
             State.addNotification({
                 title: t('control.blur'),
                 message: isActive ? t('notify.blur.off') : t('notify.blur.on'),
@@ -138,13 +124,12 @@ const ControlCenter = {
             });
         });
 
-        // 动画瓷贴
+        // 动画
         const animationTile = document.getElementById('animation-tile');
-        animationTile.addEventListener('click', () => {
+        animationTile?.addEventListener('click', () => {
             const isActive = animationTile.dataset.active === 'true';
             State.updateSettings({ enableAnimation: !isActive });
-            animationTile.dataset.active = !isActive;
-            
+            animationTile.dataset.active = (!isActive).toString();
             State.addNotification({
                 title: t('control.animation'),
                 message: isActive ? t('notify.animation.off') : t('notify.animation.on'),
@@ -155,7 +140,7 @@ const ControlCenter = {
         // 音量滑块
         const volumeSlider = document.getElementById('volume-slider');
         const volumeValue = document.getElementById('volume-value');
-        volumeSlider.addEventListener('input', (e) => {
+        volumeSlider?.addEventListener('input', (e) => {
             const value = e.target.value;
             volumeValue.textContent = value;
             this.syncSliderVisual(e.target);
@@ -165,73 +150,64 @@ const ControlCenter = {
         // 亮度滑块
         const brightnessSlider = document.getElementById('brightness-slider');
         const brightnessValue = document.getElementById('brightness-value');
-        brightnessSlider.addEventListener('input', (e) => {
+        brightnessSlider?.addEventListener('input', (e) => {
             const value = e.target.value;
             brightnessValue.textContent = value;
             this.syncSliderVisual(e.target);
             State.updateSettings({ brightness: parseInt(value, 10) });
         });
 
-        // 点击外部关闭
+        // 点击外部关闭（排除菜单栏控制中心按钮）
         document.addEventListener('click', (e) => {
-            if (!this.element.contains(e.target) && 
-                !e.target.closest('#control-center-btn')) {
+            if (!this.element.contains(e.target) &&
+                !e.target.closest('#menubar-controlcenter')) {
                 this.close();
             }
         });
     },
 
     updateTiles() {
-        // 更新瓷贴状态
+        const wifiTile = document.getElementById('wifi-tile');
+        const btTile = document.getElementById('bluetooth-tile');
         const themeTile = document.getElementById('theme-tile');
         const themeTileTitle = document.getElementById('theme-tile-title');
-        themeTile.dataset.active = State.settings.theme === 'dark' ? 'true' : 'false';
-        // 更新主题瓷贴文字：显示当前模式
-        themeTileTitle.textContent = State.settings.theme === 'dark' ? t('control.theme') : t('control.theme.light');
-        
-        // 更新 Wi-Fi 和蓝牙的副标题
-        const wifiSubtitle = document.getElementById('wifi-tile-subtitle');
-        const wifiTile = document.getElementById('wifi-tile');
-        if (wifiSubtitle && wifiTile) {
+        if (themeTile) themeTile.dataset.active = State.settings.theme === 'dark' ? 'true' : 'false';
+        if (themeTileTitle) themeTileTitle.textContent = State.settings.theme === 'dark' ? t('control.theme') : t('control.theme.light');
+
+        const wifiSub = document.getElementById('wifi-tile-subtitle');
+        if (wifiSub && wifiTile) {
             const isWifiActive = wifiTile.dataset.active === 'true';
-            wifiSubtitle.textContent = isWifiActive ? t('control.wifi.connected') : t('control.wifi.disconnected');
+            wifiSub.textContent = isWifiActive ? t('control.wifi.connected') : t('control.wifi.disconnected');
         }
-        
-        const bluetoothSubtitle = document.getElementById('bluetooth-tile-subtitle');
-        const bluetoothTile = document.getElementById('bluetooth-tile');
-        if (bluetoothSubtitle && bluetoothTile) {
-            // 从设置同步蓝牙状态
+
+        const btSub = document.getElementById('bluetooth-tile-subtitle');
+        if (btSub && btTile) {
             const btEnabled = State.settings.bluetoothEnabled !== false;
-            bluetoothTile.dataset.active = btEnabled ? 'true' : 'false';
-            bluetoothSubtitle.textContent = btEnabled ? t('control.bluetooth.on') : t('control.bluetooth.off');
-            
-            // 更新蓝牙图标
-            const iconOff = bluetoothTile.querySelector('.bluetooth-icon-off');
-            const iconOn = bluetoothTile.querySelector('.bluetooth-icon-on');
-            if (iconOff && iconOn) {
-                iconOff.style.opacity = btEnabled ? '0' : '1';
-                iconOn.style.opacity = btEnabled ? '1' : '0';
-            }
+            btTile.dataset.active = btEnabled ? 'true' : 'false';
+            btSub.textContent = btEnabled ? t('control.bluetooth.on') : t('control.bluetooth.off');
         }
 
         const blurTile = document.getElementById('blur-tile');
-        blurTile.dataset.active = State.settings.enableBlur ? 'true' : 'false';
+        if (blurTile) blurTile.dataset.active = State.settings.enableBlur ? 'true' : 'false';
 
         const animationTile = document.getElementById('animation-tile');
-        animationTile.dataset.active = State.settings.enableAnimation ? 'true' : 'false';
+        if (animationTile) animationTile.dataset.active = State.settings.enableAnimation ? 'true' : 'false';
 
-        // 更新滑块值
         const volumeSlider = document.getElementById('volume-slider');
         const volumeValue = document.getElementById('volume-value');
-        volumeSlider.value = State.settings.volume ?? 50;
-        volumeValue.textContent = State.settings.volume ?? 50;
-        this.syncSliderVisual(volumeSlider);
+        if (volumeSlider) {
+            volumeSlider.value = State.settings.volume ?? 50;
+            volumeValue.textContent = State.settings.volume ?? 50;
+            this.syncSliderVisual(volumeSlider);
+        }
 
         const brightnessSlider = document.getElementById('brightness-slider');
         const brightnessValue = document.getElementById('brightness-value');
-        brightnessSlider.value = State.settings.brightness ?? 100;
-        brightnessValue.textContent = State.settings.brightness ?? 100;
-        this.syncSliderVisual(brightnessSlider);
+        if (brightnessSlider) {
+            brightnessSlider.value = State.settings.brightness ?? 100;
+            brightnessValue.textContent = State.settings.brightness ?? 100;
+            this.syncSliderVisual(brightnessSlider);
+        }
     },
 
     syncSliderVisual(slider) {
@@ -244,70 +220,38 @@ const ControlCenter = {
     },
 
     toggle() {
-        if (this.isOpen) {
-            this.close();
-        } else {
-            this.open();
-        }
+        if (this.isOpen) this.close();
+        else this.open();
     },
 
     open() {
         this.updateTiles();
-
-        // 计算控制中心按钮位置
-        const btn = document.getElementById('control-center-btn');
-        const btnRect = btn.getBoundingClientRect();
-        
-        // 先显示元素以获取正确的尺寸
         this.element.classList.remove('hidden');
         this.element.classList.remove('closing');
-        
-        // 先隐藏显示以获取宽度
         this.element.style.visibility = 'hidden';
         this.element.style.display = 'block';
-        
-        const panelRect = this.element.getBoundingClientRect();
-        
-        // 计算按钮中心点
-        const btnCenterX = btnRect.left + btnRect.width / 2;
-        
-        // 设置控制中心位置：底部距离任务栏按钮顶部 8px
-        const bottomDistance = window.innerHeight - btnRect.top + 8;
-        this.element.style.bottom = `${bottomDistance}px`;
-        // 使用left定位，让控制中心的中心点对齐按钮的中心点
-        this.element.style.left = `${btnCenterX - panelRect.width / 2}px`;
-        this.element.style.right = 'auto';
-        
-        // 显示面板
+
+        // macOS 风格：固定在右上角
+        this.element.style.top = '38px';
+        this.element.style.right = '12px';
+        this.element.style.left = 'auto';
+        this.element.style.bottom = 'auto';
+
         this.element.style.visibility = 'visible';
-        
         this.isOpen = true;
-        
-        // 更新按钮状态
-        btn.classList.add('active');
 
-        // 关闭其他面板（互斥）
-        StartMenu.close();
-        NotificationCenter.close();
-        if (typeof Fingo !== 'undefined' && Fingo && Fingo.isOpen) {
-            Fingo.hide('panel-switch');
-        }
-
+        if (typeof StartMenu !== 'undefined') StartMenu.close();
+        if (typeof NotificationCenter !== 'undefined') NotificationCenter.close();
+        if (typeof Fingo !== 'undefined' && Fingo.isOpen) Fingo.hide('panel-switch');
     },
 
     close() {
         if (!this.isOpen) return;
-        
-        const btn = document.getElementById('control-center-btn');
-        btn.classList.remove('active');
-        
-        // 添加关闭动画
         if (State.settings.enableAnimation) {
             this.element.classList.add('closing');
             setTimeout(() => {
                 this.element.classList.add('hidden');
                 this.element.classList.remove('closing');
-                // 清除inline样式，恢复到默认状态
                 this.element.style.display = '';
                 this.element.style.visibility = '';
             }, 200);
@@ -316,7 +260,6 @@ const ControlCenter = {
             this.element.style.display = '';
             this.element.style.visibility = '';
         }
-        
         this.isOpen = false;
     }
 };

@@ -1,0 +1,369 @@
+/* RynoOS 跨年彩蛋 2026 → 2027 · MD3 风格，跟随系统浅色/深色主题 */
+.nye-overlay {
+    position: fixed; inset: 0; z-index: 2147483000;
+    display: flex; align-items: center; justify-content: center;
+    /* 不用 backdrop-filter：部分设备上全屏模糊会被渲染成黑屏 */
+    background: rgba(16, 20, 32, .42);
+    animation: nye-fadein .45s ease both;
+    font-family: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+}
+@keyframes nye-fadein { from { opacity: 0; } to { opacity: 1; } }
+
+/* 烟花画布：铺满 App 窗口，在卡片下层，不拦截点击 */
+.nye-fw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* 跨年 App：普通窗口里的内容，不再是全屏弹层 */
+.nye-app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 12px 16px;
+    overflow: auto;
+    background: transparent;
+    font-family: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+}
+.nye-app .nye-card {
+    width: min(100%, 480px);
+    max-height: none;
+    margin: auto;
+    padding: 24px 30px 20px;
+    overflow: visible;
+    box-shadow: 0 10px 30px rgba(15, 18, 32, .16);
+    animation: nye-pop .4s cubic-bezier(.2,.9,.3,1.2) both;
+}
+.nye-app .nye-brand { margin-bottom: 14px; }
+.nye-app .nye-actions { margin-top: 16px; }
+
+/* 年度总结内容较长：收紧间距，保证「保存 / 收下祝福」在窗口内可见 */
+.nye-app .nye-card-summary { padding: 14px 24px 12px; }
+.nye-app .nye-card-summary .nye-brand { margin-bottom: 8px; }
+.nye-app .nye-card-summary .nye-note-head { margin-bottom: 4px; }
+.nye-app .nye-card-summary .nye-note-paper .nye-sum-title { margin: 0 0 6px; }
+.nye-app .nye-card-summary .nye-note-paper .nye-stat { padding: 6px 12px; }
+.nye-app .nye-card-summary .nye-stat-value { margin-top: 2px; }
+.nye-app .nye-card-summary .nye-memory { margin-top: 8px; }
+.nye-app .nye-card-summary .nye-warm { margin-top: 4px; line-height: 1.55; }
+.nye-app .nye-card-summary .nye-chips { margin-top: 6px; }
+.nye-app .nye-card-summary .nye-link-row { margin-top: 8px; }
+.nye-app .nye-card-summary .nye-actions { margin-top: 10px; }
+.nye-app .nye-card::-webkit-scrollbar { width: 6px; }
+.nye-app .nye-card::-webkit-scrollbar-thumb { background: var(--border-color, rgba(0,0,0,.16)); border-radius: 999px; }
+
+/* 主卡片 */
+.nye-card {
+    position: relative; z-index: 2;
+    width: min(92vw, 480px);
+    box-sizing: border-box;
+    padding: 34px 34px 26px;
+    border-radius: 28px;
+    background: var(--bg-primary, #fdfcff);
+    border: 1px solid var(--border-color, rgba(0,0,0,.08));
+    box-shadow: 0 24px 80px rgba(15, 18, 32, .28), 0 2px 10px rgba(15,18,32,.12);
+    color: var(--text-primary, #1d1b20);
+    text-align: center;
+    overflow: hidden;
+    animation: nye-pop .5s cubic-bezier(.2,.9,.3,1.2) both;
+}
+@keyframes nye-pop { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
+
+/* 顶部柔光 */
+.nye-glow {
+    position: absolute; left: 50%; top: -90px; width: 320px; height: 220px;
+    transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(60,253,193,.42), rgba(91,140,255,.20) 55%, transparent 78%);
+    filter: blur(8px);
+}
+
+/* 关闭按钮 */
+.nye-close {
+    position: absolute; right: 14px; top: 14px; z-index: 3;
+    width: 32px; height: 32px; border: 0; border-radius: 50%;
+    background: var(--bg-tertiary, rgba(0,0,0,.05));
+    color: var(--text-secondary, #6b6f76);
+    font-size: 14px; line-height: 1; cursor: pointer;
+    transition: background .16s ease, transform .16s ease;
+}
+.nye-close:hover { background: var(--hover-color, rgba(0,0,0,.1)); transform: rotate(90deg); }
+
+/* 品牌行 */
+.nye-brand {
+    position: relative; display: inline-flex; align-items: center; gap: 9px;
+    padding: 6px 14px 6px 7px; border-radius: 999px;
+    background: var(--bg-secondary, rgba(0,0,0,.04));
+    font-size: 12px; font-weight: 600; letter-spacing: .01em;
+    color: var(--text-secondary, #6b6f76);
+    margin-bottom: 20px;
+}
+.nye-logo { width: 24px; height: 24px; border-radius: 6px; object-fit: contain; }
+
+/* 正文 */
+.nye-body { position: relative; }
+.nye-sub { font-size: 12.5px; color: var(--text-secondary, #6b6f76); font-weight: 500; }
+.nye-title { margin: 12px 0 20px; font-size: 20px; font-weight: 650; letter-spacing: .01em; }
+
+/* 倒计时时钟 */
+.nye-clock { display: flex; align-items: flex-start; justify-content: center; gap: 8px; }
+.nye-unit { min-width: 74px; }
+.nye-num {
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(38px, 11vw, 58px); line-height: 1; font-weight: 700;
+    letter-spacing: -.02em;
+    background: linear-gradient(135deg, #1a9e7a, #2d7ff0);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(45,127,240,.18));
+}
+.nye-label { margin-top: 8px; font-size: 12px; color: var(--text-secondary, #6b6f76); font-weight: 600; }
+.nye-colon { font-size: clamp(30px, 9vw, 46px); font-weight: 600; line-height: 1.1; color: var(--text-tertiary, #a0a4ab); margin-top: -2px; }
+
+/* 日期行 */
+.nye-date {
+    margin-top: 24px; display: inline-block;
+    padding: 9px 20px; border-radius: 999px;
+    background: var(--bg-secondary, rgba(0,0,0,.04));
+    border: 1px solid var(--border-color, rgba(0,0,0,.06));
+    font-size: 14px; font-weight: 600; letter-spacing: .04em;
+    color: var(--text-primary, #1d1b20);
+}
+
+/* 跨年大标题 */
+.nye-big {
+    margin: 10px 0 18px; font-size: clamp(24px, 7vw, 34px); font-weight: 750;
+    background: linear-gradient(120deg, #ff5d8f, #ffd166 40%, #3cfdc1 72%, #5b8cff);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    animation: nye-shine 2.4s ease-in-out infinite alternate;
+}
+@keyframes nye-shine { from { filter: brightness(1) drop-shadow(0 2px 12px rgba(255,93,143,.2)); } to { filter: brightness(1.14) drop-shadow(0 4px 20px rgba(60,253,193,.35)); } }
+
+/* 翻牌日期：2026年12月31日 → 2027年1月1日 */
+.nye-flip { perspective: 700px; margin: 6px auto 18px; width: min(100%, 320px); height: 60px; }
+.nye-flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.4,.05,.2,1); transform: rotateX(0deg); }
+.nye-flip-inner.is-old { transform: rotateX(-180deg); }
+.nye-flip-inner.is-new { transform: rotateX(0deg); }
+.nye-flip-face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 16px; font-size: 17px; font-weight: 650; letter-spacing: .04em;
+    border: 1px solid var(--border-color, rgba(0,0,0,.06));
+}
+.nye-flip-face.front {
+    background: linear-gradient(135deg, rgba(60,253,193,.16), rgba(45,127,240,.14));
+    color: var(--text-primary, #1d1b20);
+}
+.nye-flip-face.back {
+    background: var(--bg-secondary, rgba(0,0,0,.04));
+    color: var(--text-secondary, #6b6f76);
+    transform: rotateX(180deg);
+}
+.nye-wish { margin: 4px auto 2px; max-width: 380px; font-size: 13px; line-height: 1.65; color: var(--text-secondary, #6b6f76); }
+
+/* 按钮 */
+.nye-actions { position: relative; display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
+.nye-btn {
+    min-width: 108px; padding: 10px 20px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 600; cursor: pointer;
+    border: 1px solid transparent; transition: transform .14s ease, box-shadow .14s ease, background .14s ease;
+    font-family: inherit;
+}
+.nye-btn:hover { transform: translateY(-1px); }
+.nye-btn:active { transform: translateY(0); }
+.nye-btn.ghost { background: var(--bg-secondary, rgba(0,0,0,.04)); color: var(--text-primary, #1d1b20); border-color: var(--border-color, rgba(0,0,0,.08)); }
+.nye-btn.primary {
+    color: #fff; border: 0;
+    background: linear-gradient(120deg, #1a9e7a, #2d7ff0);
+    box-shadow: 0 6px 18px rgba(45,127,240,.3);
+}
+.nye-btn.primary:hover { box-shadow: 0 8px 24px rgba(45,127,240,.42); }
+
+/* 深色模式适配 */
+.dark-mode .nye-overlay { background: rgba(6, 8, 14, .58); }
+.dark-mode .nye-card { box-shadow: 0 24px 80px rgba(0,0,0,.6), 0 2px 12px rgba(0,0,0,.4); }
+.dark-mode .nye-num {
+    background: linear-gradient(135deg, #4df0c4, #7db0ff);
+    -webkit-background-clip: text; background-clip: text;
+}
+.dark-mode .nye-flip-face.front { background: linear-gradient(135deg, rgba(60,253,193,.18), rgba(91,140,255,.2)); }
+
+/* ---------- 2027 消息 / 年度总结 ---------- */
+.nye-card { max-height: 92vh; overflow-y: auto; overflow-x: hidden; }
+.nye-card::-webkit-scrollbar { width: 6px; }
+.nye-card::-webkit-scrollbar-thumb { background: var(--border-color, rgba(0,0,0,.16)); border-radius: 999px; }
+
+.nye-msg { display: flex; gap: 12px; align-items: flex-start; text-align: left; margin: 6px 0 4px; }
+.nye-avatar {
+    width: 46px; height: 46px; flex: 0 0 auto; border-radius: 13px; padding: 4px;
+    background: var(--bg-secondary, rgba(0,0,0,.05));
+    border: 1px solid var(--border-color, rgba(0,0,0,.06));
+    box-sizing: border-box; object-fit: contain;
+}
+.nye-msg-bubble {
+    flex: 1; min-width: 0;
+    background: var(--bg-secondary, rgba(0,0,0,.04));
+    border: 1px solid var(--border-color, rgba(0,0,0,.06));
+    border-radius: 18px 18px 18px 6px;
+    padding: 14px 16px;
+}
+.nye-msg-app { font-size: 11.5px; font-weight: 700; letter-spacing: .02em; color: #1a9e7a; }
+.nye-msg-title { margin-top: 4px; font-size: 17px; font-weight: 700; }
+.nye-msg-sub { margin-top: 2px; font-size: 12.5px; color: var(--text-secondary, #6b6f76); }
+.nye-msg-text { margin: 6px 0 0; font-size: 14px; line-height: 1.65; color: var(--text-primary, #1d1b20); }
+
+.nye-summary { text-align: left; }
+.nye-sum-title { margin: 2px 0 14px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--text-secondary, #6b6f76); }
+.nye-stat {
+    text-align: center; padding: 18px 16px; border-radius: 20px;
+    background: linear-gradient(135deg, rgba(26,158,122,.10), rgba(45,127,240,.12));
+    border: 1px solid var(--border-color, rgba(0,0,0,.06));
+}
+.nye-stat-label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary, #6b6f76); }
+.nye-stat-value {
+    margin-top: 8px; font-size: clamp(26px, 7vw, 34px); font-weight: 800; letter-spacing: -.01em;
+    background: linear-gradient(135deg, #1a9e7a, #2d7ff0);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.nye-memory { margin-top: 16px; font-size: 13.5px; line-height: 1.6; }
+.nye-memory strong { font-weight: 700; }
+.nye-warm { margin-top: 8px; font-size: 12.5px; line-height: 1.7; color: var(--text-secondary, #6b6f76); }
+.nye-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.nye-chip {
+    font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--bg-secondary, rgba(0,0,0,.05));
+    border: 1px solid var(--border-color, rgba(0,0,0,.06));
+}
+.nye-none { margin-top: 8px; font-size: 12px; color: var(--text-tertiary, #a0a4ab); }
+.nye-link-row { margin-top: 14px; text-align: center; }
+.nye-link {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 15px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border-color, rgba(0,0,0,.08));
+    background: var(--bg-secondary, rgba(0,0,0,.04));
+    color: var(--text-primary, #1d1b20);
+    font-family: inherit; font-size: 12.5px; font-weight: 600;
+    transition: background .16s ease, transform .14s ease;
+}
+.nye-link:hover { background: var(--hover-color, rgba(0,0,0,.08)); transform: translateY(-1px); }
+.nye-link::before { content: '▶'; font-size: 9px; color: #e64b8b; }
+.nye-save-note { min-height: 17px; margin-top: 8px; font-size: 11.5px; text-align: center; color: var(--text-secondary, #6b6f76); }
+
+.dark-mode .nye-stat { background: linear-gradient(135deg, rgba(60,253,193,.10), rgba(91,140,255,.14)); }
+.dark-mode .nye-stat-value {
+    background: linear-gradient(135deg, #4df0c4, #7db0ff);
+    -webkit-background-clip: text; background-clip: text;
+}
+
+/* ---------- 2027 新年快乐 → 信封 → 纸条 ---------- */
+.nye-ny { padding: 4px 0 6px; }
+.nye-ny-date {
+    display: inline-block; padding: 7px 18px; border-radius: 999px;
+    background: var(--bg-secondary, rgba(0,0,0,.04));
+    border: 1px solid var(--border-color, rgba(0,0,0,.06));
+    font-size: 13px; font-weight: 600; letter-spacing: .04em;
+}
+
+/* 信封舞台 */
+.nye-envelope-stage {
+    position: relative; height: 200px; margin: 10px 0 2px;
+    display: flex; align-items: center; justify-content: center;
+    perspective: 900px;
+}
+.nye-envelope {
+    position: relative; width: 190px; height: 130px;
+    transform-style: preserve-3d;
+    animation: nye-env-fly 1.6s cubic-bezier(.16,.84,.34,1) both;
+    filter: drop-shadow(0 16px 30px rgba(230,75,139,.28));
+}
+/* 从远处（很小、偏下）飞到面前 */
+@keyframes nye-env-fly {
+    0%   { opacity: 0; transform: translate3d(70px, 70px, -800px) scale(.05) rotate(-16deg); }
+    55%  { opacity: 1; }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+}
+.nye-env-front, .nye-env-letter {
+    position: absolute; inset: 0; border-radius: 12px;
+}
+.nye-env-letter { background: linear-gradient(160deg, #ffd9e2, #ffc2d1); }
+.nye-env-front {
+    z-index: 3;
+    background: linear-gradient(165deg, #ffc2d1, #ff9db8);
+    clip-path: polygon(0 0, 50% 48%, 100% 0, 100% 100%, 0 100%);
+}
+.nye-env-flap {
+    position: absolute; left: 0; top: 0; width: 100%; height: 56%;
+    z-index: 4; border-radius: 12px 12px 0 0;
+    background: linear-gradient(180deg, #ffb3c7, #ff8fab);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform .5s cubic-bezier(.4,.05,.2,1), z-index 0s .25s;
+}
+.nye-envelope.is-open .nye-env-flap { transform: rotateX(180deg); z-index: 1; }
+.nye-env-seal {
+    position: absolute; left: 50%; top: 46%; z-index: 5;
+    width: 34px; height: 34px; margin: -17px 0 0 -17px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; font-size: 15px; color: #fff;
+    background: radial-gradient(circle at 35% 30%, #ff7ba1, #e64b8b);
+    box-shadow: 0 2px 8px rgba(230,75,139,.45);
+    transition: opacity .25s ease, transform .25s ease;
+}
+.nye-envelope.is-open .nye-env-seal { opacity: 0; transform: scale(.4); }
+.nye-env-note {
+    position: absolute; left: 9%; bottom: 12%; z-index: 2;
+    width: 82%; height: 72%;
+    border-radius: 7px;
+    background:
+        repeating-linear-gradient(180deg, rgba(230,75,139,.10) 0 1px, transparent 1px 24px),
+        linear-gradient(180deg, #fffdf6, #fff7ea);
+    box-shadow: 0 2px 8px rgba(80,40,60,.18);
+    transform: translateY(8px) scale(.96);
+    transition: transform .6s cubic-bezier(.2,.9,.3,1.15), box-shadow .4s ease;
+}
+.nye-env-note.is-out {
+    transform: translateY(-64%) scale(1.05);
+    box-shadow: 0 14px 30px rgba(80,40,60,.25);
+}
+.nye-env-note::after {
+    content: ''; position: absolute; left: 12%; right: 12%; top: 18px; height: 8px;
+    border-radius: 4px; background: rgba(230,75,139,.25);
+    box-shadow: 0 22px 0 rgba(230,75,139,.18), 0 44px 0 rgba(230,75,139,.12);
+}
+
+/* 纸条上的总结 */
+.nye-note-paper {
+    position: relative; text-align: left;
+    padding: 20px 18px 16px; border-radius: 16px;
+    background:
+        repeating-linear-gradient(180deg, rgba(230,75,139,.06) 0 1px, transparent 1px 26px),
+        linear-gradient(180deg, #fffdf6, #fff8ec);
+    border: 1px solid rgba(230,75,139,.18);
+    box-shadow: 0 10px 28px rgba(80,40,60,.14);
+    animation: nye-note-in .55s cubic-bezier(.2,.9,.3,1.1) both;
+}
+@keyframes nye-note-in { from { opacity: 0; transform: translateY(26px) scale(.92); } to { opacity: 1; transform: none; } }
+.dark-mode .nye-note-paper {
+    background:
+        repeating-linear-gradient(180deg, rgba(255,255,255,.035) 0 1px, transparent 1px 26px),
+        linear-gradient(180deg, #241b26, #1d1620);
+    border-color: rgba(255,143,171,.22);
+}
+.nye-note-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; }
+.nye-note-head-text { flex: 1; min-width: 0; }
+.nye-note-greet { margin: 3px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-primary, #1d1b20); }
+.nye-note-paper .nye-sum-title { text-align: left; margin-bottom: 10px; }
+.nye-note-paper .nye-stat { padding: 14px 12px; border-radius: 16px; }
+
+/* 桌面上的「跨年」App 图标 */
+.nye-desktop-icon { animation: nye-fadein .4s ease both; }
+
+
+
+@media (max-width: 420px) {
+    .nye-card { padding: 28px 20px 22px; border-radius: 24px; }
+    .nye-unit { min-width: 62px; }
+    .nye-actions { flex-wrap: wrap; }
+    .nye-msg { gap: 9px; }
+    .nye-avatar { width: 40px; height: 40px; }
+}

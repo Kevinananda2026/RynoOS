@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t d">
+  <title id="t">TurboWarp — RynoOS app icon</title>
+  <desc id="d">Original artwork drawn for RynoOS: a gradient squircle with turbine arcs and a lightning bolt. Released under CC0 1.0 Universal (public domain dedication). Free for commercial use. No third-party logo, mascot or trademark artwork is used.</desc>
+  <!--
+    License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+    Copyright: Released into the public domain by the RynoOS project.
+    This icon is ORIGINAL artwork. It is NOT the TurboWarp logo and does not
+    contain any Scratch / TurboWarp / third-party trademark artwork.
+    "TurboWarp" is a trademark of its respective owner; the name is used only
+    to identify the third-party application this icon links to.
+  -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b6df6"/>
+      <stop offset="0.48" stop-color="#7b3fe4"/>
+      <stop offset="1" stop-color="#e0408f"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0.15" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#fff6c2"/>
+      <stop offset="0.46" stop-color="#ffd54a"/>
+      <stop offset="1" stop-color="#ff9a1f"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#2b1055" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- squircle body -->
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#bg)"/>
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#sheen)"/>
+
+  <!-- turbine arcs: three rotating blades, decorative and generic -->
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.30" stroke-width="11" stroke-linecap="round">
+    <path d="M128 34 A 94 94 0 0 1 209 81"/>
+    <path d="M128 34 A 94 94 0 0 1 209 81" transform="rotate(120 128 128)"/>
+    <path d="M128 34 A 94 94 0 0 1 209 81" transform="rotate(240 128 128)"/>
+  </g>
+  <circle cx="128" cy="128" r="70" fill="none" stroke="#ffffff" stroke-opacity="0.13" stroke-width="9"/>
+
+  <!-- lightning bolt: speed / compiler -->
+  <path d="M149 36 L83 139 h37 l-15 81 74-111 h-40 z" fill="url(#bolt)" filter="url(#soft)"/>
+  <path d="M149 36 L83 139 h37 l-15 81 74-111 h-40 z" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" stroke-linejoin="round"/>
+</svg>

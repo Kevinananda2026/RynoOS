@@ -220,6 +220,12 @@ const CameraApp = {
             return;
         }
 
+        if (!localStorage.getItem('rynoos.consent.camera')) {
+            const agreed = confirm('RynoOS 的相机应用需要调用你的摄像头。\n\n摄像头画面仅在你本机显示，不会上传到任何服务器；拍摄的照片保存在你浏览器本地。\n\n是否允许使用摄像头？');
+            if (!agreed) return;
+            localStorage.setItem('rynoos.consent.camera', '1');
+        }
+
         try {
             this.stopCamera(false);
             const requestId = this._cameraRequestId;
@@ -961,10 +967,10 @@ const CameraApp = {
             }
 
             .camera-grid-toggle.active {
-                color: var(--accent, #0078d4);
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.18);
-                border-color: rgba(var(--accent-rgb, 0, 120, 212), 0.42);
-                box-shadow: 0 0 0 1px rgba(var(--accent-rgb, 0, 120, 212), 0.12) inset, var(--camera-glass-shadow);
+                color: var(--accent, #6750a4);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.18);
+                border-color: rgba(var(--accent-rgb, 103, 80, 164), 0.42);
+                box-shadow: 0 0 0 1px rgba(var(--accent-rgb, 103, 80, 164), 0.12) inset, var(--camera-glass-shadow);
             }
 
             .camera-shutter {
@@ -1036,9 +1042,9 @@ const CameraApp = {
             }
 
             .camera-mode-btn.active {
-                color: var(--accent, #0078d4);
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.16);
-                box-shadow: 0 0 0 1px rgba(var(--accent-rgb, 0, 120, 212), 0.22) inset;
+                color: var(--accent, #6750a4);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.16);
+                box-shadow: 0 0 0 1px rgba(var(--accent-rgb, 103, 80, 164), 0.22) inset;
             }
 
             .camera-page-header {
@@ -1070,7 +1076,7 @@ const CameraApp = {
                 align-items: center;
                 justify-content: center;
                 border-radius: 999px;
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.16);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.16);
                 color: var(--accent);
                 font-weight: 700;
             }
@@ -1303,7 +1309,7 @@ const CameraApp = {
             }
 
             .camera-tool-btn:hover {
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.14) !important;
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.14) !important;
                 transform: scale(1.1);
             }
 

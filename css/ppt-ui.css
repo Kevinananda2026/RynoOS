@@ -1,0 +1,478 @@
+/**
+ * RynoOS — Windows 12 概念设计稿（PPT）视觉校准层
+ *
+ * 依据 /Users/macos/Documents/Windows 12 2025pptx.pptx 全 195 页导出图重做：
+ *   P144/P176  开始菜单：居中竖版磨砂卡片、顶部用户、6 列固定应用、底部搜索框
+ *   P145/P187  任务栏：全宽贴底、左侧天气、居中图标组、右侧托盘
+ *   P187       快速设置：右下角圆角面板、方形白色磁贴、亮度/音量滑块
+ *   P159/P181  窗口：大圆角 Mica、细边框、极简标题栏
+ *   P108       OOBE 完成页：居中白色对话框 + 蓝色主按钮
+ *
+ * 这是覆盖层：只改视觉，不改 js/ui/win11-shell.js 的任何逻辑与 DOM。
+ * Copyright (C) 2026 KevinAnanda2026 / RynoOS contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+:root {
+    --ppt-accent: #0a66e0;
+    --ppt-bar-bg: rgba(233, 240, 248, 0.76);
+    --ppt-panel-bg: rgba(243, 246, 250, 0.82);
+    --ppt-card: rgba(255, 255, 255, 0.92);
+    --ppt-ink: #1c2230;
+    --ppt-sub: #5d6675;
+    --ppt-line: rgba(28, 40, 66, 0.10);
+    --ppt-radius: 10px;
+}
+
+/* ============================================================
+   1. 任务栏 —— 悬浮磨砂胶囊（不贴底，四周留白 + 大圆角 + 毛玻璃）
+   ============================================================ */
+#win11-shell .win-taskbar,
+.win-taskbar {
+    left: 50% !important;
+    right: auto !important;
+    bottom: 10px !important;
+    width: auto !important;
+    max-width: calc(100vw - 28px) !important;
+    transform: translateX(-50%) !important;
+    height: 48px !important;
+    border-radius: 18px !important;
+    padding: 0 10px !important;
+    gap: 3px !important;
+    justify-content: center !important;
+    background: var(--ppt-bar-bg) !important;
+    border: 1px solid rgba(255, 255, 255, 0.66) !important;
+    box-shadow: 0 12px 34px rgba(24, 38, 66, 0.24), 0 2px 10px rgba(24, 38, 66, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+    -webkit-backdrop-filter: blur(34px) saturate(1.6) !important;
+    backdrop-filter: blur(34px) saturate(1.6) !important;
+    color: var(--ppt-ink) !important;
+}
+.win-taskbar.dark {
+    background: rgba(28, 33, 43, 0.78) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+}
+.win-taskbar .win-tb-btn { width: 34px !important; height: 34px !important; border-radius: 9px !important; }
+.win-taskbar .win-tb-btn:hover { background: rgba(255, 255, 255, 0.62) !important; }
+.win-taskbar .win-tb-apps { gap: 2px !important; }
+.win-taskbar .win-tb-app { width: 34px !important; height: 34px !important; border-radius: 9px !important; }
+.win-taskbar .win-tb-app img { width: 22px !important; height: 22px !important; }
+.win-taskbar .win-tb-app.active { background: rgba(255, 255, 255, 0.72) !important; }
+/* 加号按钮：浅色圆底（PPT 视觉），点击弹出固定应用选择面板 */
+.win-taskbar .win-tb-add {
+    width: 34px !important;
+    height: 34px !important;
+    margin-left: 2px !important;
+    border: none !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.55) !important;
+    color: var(--ppt-ink) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: background .12s ease, transform .12s ease !important;
+}
+.win-taskbar .win-tb-add:hover { background: rgba(255, 255, 255, 0.85) !important; }
+.win-taskbar .win-tb-add:active { transform: scale(0.94) !important; }
+.win-taskbar.dark .win-tb-add { background: rgba(255, 255, 255, 0.14) !important; color: #eef1f7 !important; }
+.win-taskbar.dark .win-tb-add:hover { background: rgba(255, 255, 255, 0.26) !important; }
+/* 运行指示条只在应用真正运行时出现（PPT 里未运行的图标是干净的） */
+.win-taskbar .win-tb-app .run-dot {
+    bottom: 1px !important;
+    background: var(--ppt-accent) !important;
+    opacity: 0 !important;
+    transition: opacity .16s ease, width .16s ease;
+}
+.win-taskbar .win-tb-app.running .run-dot,
+.win-taskbar .win-tb-app.active .run-dot { opacity: 1 !important; }
+.win-taskbar .win-tb-sep { display: none !important; }
+
+/* 天气小组件：悬浮胶囊内最左端（PPT 布局） */
+.win-taskbar > .win-tb-weather {
+    position: static !important;
+    left: auto !important;
+    bottom: auto !important;
+    height: 36px !important;
+    margin-right: 4px !important;
+    padding: 0 10px 0 6px !important;
+    gap: 5px !important;
+    font-size: 11.5px !important;
+    color: var(--ppt-ink) !important;
+    border-radius: 10px !important;
+}
+.win-taskbar > .win-tb-weather:hover { background: rgba(255, 255, 255, 0.55) !important; }
+.win-taskbar > .win-tb-weather .wloc { font-size: 10px !important; opacity: .72; }
+.win-taskbar > .win-tb-weather .wtemp { font-weight: 650; }
+
+/* 系统托盘：悬浮胶囊内右端（回流布局，不再绝对定位） */
+.win-taskbar .win-tb-tray {
+    position: static !important;
+    right: auto !important;
+    top: auto !important;
+    height: 100% !important;
+    margin: 0 0 0 4px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    gap: 1px !important;
+}
+.win-taskbar .win-tb-tray .win-tb-btn { width: 26px !important; height: 30px !important; }
+.win-taskbar .win-tb-clock { font-size: 11.5px !important; line-height: 1.15 !important; padding: 0 4px !important; }
+.win-taskbar .win-tb-clock .time { font-weight: 640 !important; }
+.win-taskbar .win-tb-clock .date { font-size: 10px !important; opacity: .72; }
+
+/* ============================================================
+   2. 开始菜单 —— 居中竖版卡片，搜索框在底部（PPT P144 / P176）
+   ============================================================ */
+#win11-shell .win-start,
+.win-start {
+    width: 480px !important;
+    max-width: 94vw !important;
+    max-height: min(680px, 86vh) !important;
+    bottom: 64px !important;
+    left: 50% !important;
+    transform: translateX(-50%) translateY(10px) !important;
+    border-radius: var(--ppt-radius) !important;
+    background: var(--ppt-panel-bg) !important;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    box-shadow: 0 22px 60px rgba(24, 38, 66, 0.24), inset 0 1px 0 rgba(255, 255, 255, .85) !important;
+    -webkit-backdrop-filter: blur(40px) saturate(1.45) !important;
+    backdrop-filter: blur(40px) saturate(1.45) !important;
+    color: var(--ppt-ink) !important;
+    overflow: hidden !important;
+}
+.win-start.open, .win-start.visible, #win11-shell .win-start.open {
+    transform: translateX(-50%) translateY(0) !important;
+}
+.win-start.dark { background: rgba(36, 41, 52, 0.86) !important; color: #eef1f7 !important; }
+
+/* 顶部：头像 + 用户名居中（PPT 里没有「早上好」问候语） */
+.win-start .win-start-header {
+    justify-content: center !important;
+    gap: 10px !important;
+    padding: 22px 20px 12px !important;
+}
+.win-start .win-start-header img { width: 32px !important; height: 32px !important; border-radius: 50% !important; object-fit: cover; }
+.win-start .win-start-greet { font-size: 13px !important; font-weight: 620 !important; }
+.win-start .win-start-section-title {
+    padding: 0 22px 8px !important;
+    font-size: 11.5px !important; font-weight: 640 !important;
+    color: var(--ppt-sub) !important;
+}
+.win-start .win-start-pinned {
+    grid-template-columns: repeat(6, 1fr) !important;
+    gap: 2px !important;
+    padding: 0 16px 8px !important;
+    max-height: 224px !important;
+}
+.win-start .win-start-app {
+    flex-direction: column !important;
+    gap: 4px !important;
+    padding: 8px 2px !important;
+    border-radius: 8px !important;
+}
+.win-start .win-start-app img { width: 28px !important; height: 28px !important; }
+.win-start .win-start-app span {
+    font-size: 10px !important;
+    max-width: 100% !important;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    opacity: .82;
+}
+.win-start .win-start-app:hover { background: rgba(255, 255, 255, .72) !important; }
+.win-start .win-start-recommend { padding: 4px 0 2px !important; }
+.win-start .win-start-rec-grid { padding: 0 16px !important; gap: 4px !important; }
+
+/* 搜索框移动到底部（PPT 的关键特征） */
+.win-start {
+    display: flex !important;
+    flex-direction: column !important;
+}
+.win-start .win-start-header { order: 0 !important; }
+.win-start .win-start-section-title { order: 1 !important; }
+.win-start .win-start-pinned { order: 2 !important; }
+.win-start .win-start-recommend { order: 3 !important; }
+.win-start .win-start-search { order: 4 !important; }
+.win-start .win-start-footer { order: 5 !important; }
+.win-start .win-start-search {
+    margin: 8px 20px 10px !important;
+    height: 34px !important;
+    padding: 0 14px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    border: 1px solid rgba(28, 40, 66, 0.08) !important;
+    box-shadow: 0 2px 8px rgba(24, 38, 66, .06) !important;
+}
+.win-start .win-start-search svg { width: 15px !important; height: 15px !important; opacity: .6; }
+.win-start .win-start-search input { font-size: 12.5px !important; }
+.win-start .win-start-footer {
+    padding: 8px 18px 12px !important;
+    border-top: 1px solid rgba(255, 255, 255, .6) !important;
+}
+.win-start .win-start-user img { width: 26px !important; height: 26px !important; border-radius: 50%; }
+.win-start .win-start-user span { font-size: 12px !important; font-weight: 600; }
+.win-start .win-start-power button { border-radius: 7px !important; }
+.win-start .win-start-power button:hover { background: rgba(255, 255, 255, .8) !important; }
+
+/* ============================================================
+   3. 快速设置 —— 右下角方形白色磁贴（PPT P187）
+   ============================================================ */
+#win11-shell .win-quick,
+.win-quick {
+    width: 268px !important;
+    right: 10px !important;
+    bottom: 50px !important;
+    padding: 14px !important;
+    border-radius: var(--ppt-radius) !important;
+    background: var(--ppt-panel-bg) !important;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    box-shadow: 0 20px 52px rgba(24, 38, 66, .24) !important;
+    -webkit-backdrop-filter: blur(40px) saturate(1.45) !important;
+    backdrop-filter: blur(40px) saturate(1.45) !important;
+    color: var(--ppt-ink) !important;
+}
+.win-quick .win-quick-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 7px !important; }
+.win-quick .win-quick-toggle {
+    height: 46px !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    background: var(--ppt-card) !important;
+    border: 1px solid rgba(255, 255, 255, .9) !important;
+    box-shadow: 0 1px 4px rgba(24, 38, 66, .07) !important;
+    font-size: 0 !important;
+}
+.win-quick .win-quick-toggle svg { width: 18px !important; height: 18px !important; }
+.win-quick .win-quick-toggle span { display: none !important; }
+.win-quick .win-quick-toggle.on {
+    background: var(--ppt-accent) !important;
+    color: #fff !important;
+    border-color: rgba(255, 255, 255, .35) !important;
+}
+.win-quick .win-quick-slider { margin: 12px 2px 0 !important; gap: 10px !important; }
+.win-quick .win-quick-slider input[type="range"] { accent-color: var(--ppt-accent) !important; }
+.win-quick .win-quick-footer { margin-top: 12px !important; padding-top: 10px !important; border-top: 1px solid var(--ppt-line) !important; }
+.win-quick .win-quick-footer button { border-radius: 7px !important; }
+
+/* 天气面板也贴左下（PPT 里天气组件从左下弹出） */
+.win-weather-panel {
+    left: 8px !important;
+    right: auto !important;
+    bottom: 50px !important;
+    border-radius: var(--ppt-radius) !important;
+    background: var(--ppt-panel-bg) !important;
+    -webkit-backdrop-filter: blur(40px) saturate(1.45) !important;
+    backdrop-filter: blur(40px) saturate(1.45) !important;
+}
+
+/* ============================================================
+   4. 窗口 —— 大圆角 Mica（PPT P159 / P181）
+   ============================================================ */
+#windows-container .window {
+    border-radius: 12px !important;
+    border: 1px solid rgba(255, 255, 255, 0.7) !important;
+    box-shadow: 0 24px 70px rgba(20, 34, 60, .26), 0 2px 10px rgba(20, 34, 60, .10) !important;
+    overflow: hidden;
+}
+#windows-container .window .window-header,
+#windows-container .window .title-bar {
+    background: rgba(255, 255, 255, .48) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, .62) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.4);
+}
+#windows-container .window.active { box-shadow: 0 28px 78px rgba(20, 34, 60, .30), 0 2px 12px rgba(20, 34, 60, .12) !important; }
+
+/* 桌面图标：PPT 中是极简小图标，去掉厚重的白底标签 */
+.desktop-icons.win11 .desktop-icon { color: #fff !important; text-shadow: 0 1px 4px rgba(0, 0, 0, .5) !important; }
+
+/* ============================================================
+   5. OOBE「大功告成」完成页 —— 与整套浅色设计统一（PPT P108）
+   之前的紫色光晕 + 风景壁纸 + 白字与 OOBE 白色对话框不协调，
+   这里改成纯净的浅色渐变 + 居中白色卡片 + 蓝色主按钮。
+   ============================================================ */
+.oobe-completion::before,
+.oobe-completion::after {
+    display: none !important;
+}
+.oobe-completion {
+    background: linear-gradient(160deg, #eaf1fb 0%, #f6f8fc 48%, #e8eef8 100%) !important;
+}
+.oobe-completion-content {
+    width: min(480px, 88vw) !important;
+    max-width: 480px !important;
+    padding: 44px 52px 40px !important;
+    gap: 16px !important;
+    background: #fff !important;
+    border: 1px solid rgba(28, 40, 66, 0.08) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 24px 64px rgba(28, 44, 76, 0.14), 0 2px 8px rgba(28, 44, 76, 0.06) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+.oobe-completion-avatar-wrap {
+    width: 76px !important;
+    height: 76px !important;
+    padding: 3px !important;
+    background: linear-gradient(150deg, rgba(10, 102, 224, .16), rgba(138, 99, 232, .12)) !important;
+    box-shadow: 0 0 0 1px rgba(10, 102, 224, .14), 0 8px 22px rgba(10, 102, 224, .14) !important;
+}
+.oobe-completion-title {
+    color: #1b2230 !important;
+    font-size: clamp(25px, 2.6vw, 31px) !important;
+    font-weight: 660 !important;
+    letter-spacing: .005em !important;
+    white-space: nowrap !important;
+    text-shadow: none !important;
+}
+.oobe-completion-subtitle {
+    color: #5d6675 !important;
+    font-size: 14.5px !important;
+    line-height: 1.6 !important;
+    text-shadow: none !important;
+    max-width: 350px;
+}
+.oobe-completion-button {
+    min-width: 164px !important;
+    height: 44px !important;
+    padding: 0 30px !important;
+    margin-top: 14px !important;
+    border-radius: 7px !important;
+    background: var(--ppt-accent) !important;
+    color: #fff !important;
+    font-size: 14.5px !important;
+    font-weight: 620 !important;
+    box-shadow: 0 8px 20px rgba(10, 102, 224, .24) !important;
+}
+.oobe-completion-button:hover { background: #085bc6 !important; transform: translateY(-1px) !important; }
+.oobe-completion-button:active { background: #064ea6 !important; transform: translateY(0) !important; }
+#oobe-screen.oobe-completion-visible .oobe-completion-glow,
+.oobe-completion-particles { opacity: 0 !important; display: none !important; }
+
+/* 完成页入场动画：贴合 PPT 里平滑淡入的节奏 */
+#oobe-screen.oobe-completion-visible .oobe-completion-avatar-wrap {
+    animation: pptFadeUp 620ms cubic-bezier(.16, 1, .3, 1) both !important;
+}
+#oobe-screen.oobe-completion-visible .oobe-completion-title {
+    animation: pptFadeUp 620ms 80ms cubic-bezier(.16, 1, .3, 1) both !important;
+}
+#oobe-screen.oobe-completion-visible .oobe-completion-subtitle {
+    animation: pptFadeUp 620ms 150ms cubic-bezier(.16, 1, .3, 1) both !important;
+}
+#oobe-screen.oobe-completion-visible .oobe-completion-button {
+    animation: pptFadeUp 620ms 220ms cubic-bezier(.16, 1, .3, 1) both !important;
+}
+@keyframes pptFadeUp {
+    0% { opacity: 0; transform: translate3d(0, 12px, 0); filter: none; }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); filter: none; }
+}
+
+/* ============================================================
+   6. 暗色模式兜底
+   ============================================================ */
+.dark-mode .oobe-completion { background: linear-gradient(160deg, #1b2230, #232b3b) !important; }
+.dark-mode .oobe-completion-content { background: #2a3242 !important; border-color: rgba(255, 255, 255, .10) !important; }
+.dark-mode .oobe-completion-title { color: #f0f3f9 !important; }
+.dark-mode .oobe-completion-subtitle { color: #aeb8c8 !important; }
+
+/* ============================================================
+   7. 锁屏 / 登录 —— 与 PPT 浅色磨砂风格统一
+   覆盖 macos26.css 的 macOS 风格，改为 Windows 12 概念稿的
+   毛玻璃 + 蓝色强调 + 居中头像卡片。
+   ============================================================ */
+#lock-screen {
+    background: #0c1322 !important;
+    font-family: "Google Sans", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif !important;
+}
+#lock-screen .lock-wallpaper {
+    filter: blur(30px) brightness(.62) saturate(1.12) !important;
+    transform: scale(1.25) !important;
+}
+#lock-screen::after {
+    content: "" !important;
+    position: absolute !important; inset: 0 !important;
+    background: linear-gradient(180deg, rgba(8,14,28,.30), rgba(8,14,28,.55)) !important;
+    pointer-events: none !important;
+}
+#lock-screen .lock-time-container { z-index: 2 !important; margin-bottom: 22px !important; text-align: center !important; }
+#lock-screen .lock-time {
+    font-size: 76px !important; font-weight: 300 !important; letter-spacing: .5px !important;
+    color: #fff !important; text-shadow: 0 2px 22px rgba(0,0,0,.45) !important; line-height: 1 !important;
+}
+#lock-screen .lock-date { font-size: 18px !important; color: rgba(255,255,255,.85) !important; margin-top: 4px !important; }
+#lock-screen .lock-user { z-index: 2 !important; margin-bottom: 14px !important; cursor: pointer !important; }
+#lock-screen #lock-avatar {
+    width: 96px !important; height: 96px !important; border-radius: 50% !important;
+    border: 3px solid rgba(255,255,255,.55) !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,.4) !important; object-fit: cover !important;
+}
+#lock-screen .lock-auth { z-index: 2 !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 10px !important; }
+#lock-screen .lock-username { color: #fff !important; font-size: 19px !important; font-weight: 500 !important; text-shadow: 0 1px 8px rgba(0,0,0,.4) !important; }
+#lock-screen .lock-password {
+    display: flex !important; align-items: center !important; gap: 8px !important;
+    background: rgba(255,255,255,.14) !important; border: 1px solid rgba(255,255,255,.22) !important;
+    border-radius: 999px !important; padding: 6px 6px 6px 18px !important;
+    -webkit-backdrop-filter: blur(20px) !important; backdrop-filter: blur(20px) !important;
+}
+#lock-screen .lock-password-input {
+    background: transparent !important; border: 0 !important; color: #fff !important;
+    font-size: 15px !important; width: 180px !important; outline: none !important;
+}
+#lock-screen .lock-password-input::placeholder { color: rgba(255,255,255,.6) !important; }
+#lock-screen .lock-password-toggle, #lock-screen .lock-password-submit {
+    width: 38px !important; height: 38px !important; border: 0 !important; border-radius: 50% !important;
+    display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important;
+}
+#lock-screen .lock-password-toggle { background: rgba(255,255,255,.16) !important; }
+#lock-screen .lock-password-toggle:hover { background: rgba(255,255,255,.28) !important; }
+#lock-screen .lock-password-toggle img, #lock-screen .lock-password-submit img { width: 18px !important; height: 18px !important; filter: invert(1) brightness(2); }
+#lock-screen .lock-password-submit { background: var(--ppt-accent) !important; }
+#lock-screen .lock-password-submit:hover { background: #085bc6 !important; }
+#lock-screen .lock-error { color: #ff9b9b !important; font-size: 13px !important; min-height: 16px !important; }
+#lock-screen .lock-notifications { z-index: 2 !important; }
+
+/* 登录（PIN）屏同样统一风格 */
+#login-screen {
+    background: #0c1322 !important;
+    font-family: "Google Sans", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif !important;
+}
+#login-screen .login-wallpaper { filter: blur(30px) brightness(.62) saturate(1.12) !important; transform: scale(1.25) !important; }
+#login-screen::after {
+    content: "" !important; position: absolute !important; inset: 0 !important;
+    background: linear-gradient(180deg, rgba(8,14,28,.30), rgba(8,14,28,.55)) !important; pointer-events: none !important;
+}
+#login-screen .login-card {
+    z-index: 2 !important; background: rgba(255,255,255,.10) !important; border: 1px solid rgba(255,255,255,.18) !important;
+    -webkit-backdrop-filter: blur(24px) !important; backdrop-filter: blur(24px) !important;
+    border-radius: 16px !important; box-shadow: 0 24px 60px rgba(0,0,0,.4) !important;
+}
+#login-screen .login-avatar img, #login-screen .login-avatar { border-radius: 50% !important; }
+#login-screen .login-username { color: #fff !important; }
+#login-screen .login-email { color: rgba(255,255,255,.7) !important; }
+#login-screen .login-pin-input {
+    background: rgba(255,255,255,.14) !important; border: 1px solid rgba(255,255,255,.22) !important;
+    color: #fff !important; border-radius: 10px !important;
+}
+#login-screen .login-pin-input::placeholder { color: rgba(255,255,255,.6) !important; }
+
+/* ============================================================
+   8. 安装程序 / OOBE 强调色统一为 PPT 蓝 (#0a66e0)
+   ============================================================ */
+.installer-btn-primary,
+.installer-next-button {
+    background: var(--ppt-accent) !important;
+    border-color: var(--ppt-accent) !important;
+}
+.installer-btn-primary:hover,
+.installer-next-button:hover { background: #085bc6 !important; }
+.installer-card.selected {
+    border-color: var(--ppt-accent) !important;
+    box-shadow: 0 0 0 2px var(--ppt-accent) !important;
+}
+.installer-progress-bar > i,
+.installer-progress > i { background: var(--ppt-accent) !important; }
+#oobe-screen {
+    --accent: #0a66e0 !important;
+    --accent-rgb: 10, 102, 224 !important;
+}
+#oobe-screen .oobe-next-button { background: var(--ppt-accent) !important; }
+#oobe-screen.oobe-theme-light { --bg-primary: #eef2f8 !important; }
+

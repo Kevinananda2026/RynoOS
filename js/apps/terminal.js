@@ -1,4 +1,4 @@
-/** FluentOS Terminal - a command interface for local Web OS controls. */
+/** RynoOS Terminal - a command interface for local Web OS controls. */
 const TerminalApp = {
     windowId: null,
     container: null,
@@ -23,18 +23,18 @@ const TerminalApp = {
         this.container.innerHTML = `
             <div class="terminal-app" role="application" aria-label="Terminal">
                 <div class="terminal-toolbar">
-                    <span class="terminal-session-dot"></span><span>NyouOS Shell</span>
+                    <span class="terminal-session-dot"></span><span>RynoOS Shell</span>
                     <button type="button" data-action="clear" title="Clear terminal">Clear</button>
                 </div>
                 <div class="terminal-output" role="log" aria-live="polite"></div>
                 <div class="terminal-input-row">
-                    <label for="${this.windowId}-terminal-input"><span class="terminal-user">owner@fluentos</span><span class="terminal-path"> ~</span><span class="terminal-prompt"> ❯</span></label>
+                    <label for="${this.windowId}-terminal-input"><span class="terminal-user">owner@rynoos</span><span class="terminal-path"> ~</span><span class="terminal-prompt"> ❯</span></label>
                     <input id="${this.windowId}-terminal-input" class="terminal-input" autocomplete="off" spellcheck="false" aria-label="Command input">
                 </div>
             </div>`;
         this.output = this.container.querySelector('.terminal-output');
         this.input = this.container.querySelector('.terminal-input');
-        this.print('NyouOS Terminal 2.0.0', 'banner');
+        this.print('RynoOS Terminal 2.0.0', 'banner');
         this.print('Type help to list commands. Tab completes commands; Up/Down recalls history.', 'muted');
         this.container.querySelector('[data-action="clear"]').addEventListener('click', () => this.clear());
         this.input.addEventListener('keydown', (event) => this.onKeyDown(event));
@@ -92,7 +92,7 @@ const TerminalApp = {
     print(text = '', type = '') {
         const line = document.createElement('div');
         line.className = `terminal-line ${type}`;
-        if (type === 'command') line.dataset.prompt = `owner@fluentos ${this.currentDirectory === '/home/owner' ? '~' : this.currentDirectory} ❯ `;
+        if (type === 'command') line.dataset.prompt = `owner@rynoos ${this.currentDirectory === '/home/owner' ? '~' : this.currentDirectory} ❯ `;
         line.textContent = String(text);
         this.output.appendChild(line);
         this.output.scrollTop = this.output.scrollHeight;
@@ -140,7 +140,7 @@ const TerminalApp = {
         }
     },
 
-    commandNames() { return ['help','man','clear','history','echo','date','whoami','hostname','pwd','cd','ls','uname','neofetch','fluentfetch','ps','kill','xdg-open','fluentctl','systemctl','loginctl','shutdown','reboot','poweroff','exit','sudo','cancel']; },
+    commandNames() { return ['help','man','clear','history','echo','date','whoami','hostname','pwd','cd','ls','uname','neofetch','fluentfetch','ps','kill','xdg-open','fluentctl','systemctl','loginctl','shutdown','reboot','poweroff','exit','sudo','cancel','newyear','nye']; },
     args(raw) {
         const result = [];
         let token = '', quote = '', escaped = false;
@@ -191,7 +191,7 @@ const TerminalApp = {
             case 'echo': return this.print(argv.join(' '));
             case 'date': return this.print(new Date().toLocaleString());
             case 'whoami': return this.print(State.settings.userName || 'Owner');
-            case 'hostname': return this.print(State.settings.deviceName || 'FLUENTOS-PC');
+            case 'hostname': return this.print(State.settings.deviceName || 'RYNOOS-PC');
             case 'pwd': if (argv.length) return this.usage('pwd'); return this.print(this.currentDirectory);
             case 'cd': return this.changeDirectory(argv);
             case 'ls': return this.listPath(argv);
@@ -208,6 +208,8 @@ const TerminalApp = {
             case 'loginctl': return this.loginctl(argv);
             case 'shutdown': return this.shutdownCommand(argv);
             case 'reboot': if (argv.length) return this.usage('reboot'); return this.requestPower('restart');
+            case 'newyear': case 'nye': return this.newyearCommand(argv);
+            case 'bsod': return this.bsodCommand(argv);
             case 'poweroff': if (argv.length) return this.usage('poweroff'); return this.requestPower('shutdown');
             case 'exit': return WindowManager.closeWindow(this.windowId);
             case 'cancel': this.pendingPower = null; return this.print('Cancelled.', 'success');
@@ -215,15 +217,87 @@ const TerminalApp = {
         }
     },
 
+    bsodCommand(argv) {
+        const total = typeof BSOD !== 'undefined' && BSOD.codes ? BSOD.codes.length : 50;
+        if (argv.length === 1 && ['--help', '-h'].includes(argv[0])) {
+            this.print(`Usage: bsod [index|code]\nTriggers the RynoOS blue screen (Stop Error).\nAvailable stop codes: 0 - ${total - 1} (${total} total).\nExample: bsod 12   /   bsod SYSTEM_SERVICE_EXCEPTION`, 'muted');
+            return;
+        }
+        if (typeof BSOD === 'undefined' || typeof BSOD.show !== 'function') {
+            this.print('bsod: BSOD module is unavailable', 'error');
+            return;
+        }
+        const index = argv.length ? argv[0] : undefined;
+        const ok = BSOD.show(index);
+        if (ok) {
+            this.print('Triggering blue screen… (press ESC to dismiss)', 'muted');
+        } else {
+            this.print(`bsod: unknown stop code '${index}'. Run 'bsod --help' to list valid codes.`, 'error');
+        }
+    },
+
+    newyearCommand(argv) {
+        const action = String(argv[0] || 'open').toLowerCase();
+        const nye = globalThis.NewYearEaster;
+        if (!nye) return this.print('newyear: New Year app is unavailable', 'error');
+        if (action === 'help' || action === '--help' || action === '-h') {
+            this.print([
+                'Usage: newyear [open|pin|unpin|countdown|celebrate|status]',
+                '  open      固定并打开跨年 App',
+                '  pin       固定到桌面、Dock 和启动台',
+                '  unpin     取消固定并关闭跨年 App',
+                '  countdown 打开倒计时（调试）',
+                '  celebrate 打开跨年祝福（调试）',
+                '  status    查看当前状态'
+            ].join('\n'));
+            return;
+        }
+        if (action === 'status') {
+            const times = nye.debugTimes();
+            this.print([
+                `phase: ${nye.phase()}`,
+                `reveal: ${nye.shouldReveal() ? 'yes' : 'no'}`,
+                `window: ${new Date(times.windowStart).toLocaleString()} -> ${new Date(times.windowEnd).toLocaleString()}`,
+                `pinned: ${(State.settings.pinnedApps || []).includes('newyear') ? 'yes' : 'no'}`
+            ].join('\n'), 'muted');
+            return;
+        }
+        if (action === 'unpin' || action === 'off' || action === 'hide') {
+            nye.setForceReveal(false);
+            nye.close();
+            this.print('跨年 App 已取消固定并关闭。', 'success');
+            return;
+        }
+        if (action === 'pin') {
+            nye.setForceReveal(true);
+            this.print('跨年 App 已固定到桌面、Dock 和启动台。', 'success');
+            return;
+        }
+        if (action === 'countdown' || action === 'celebrate') {
+            nye.setForceReveal(true);
+            nye.openApp(action);
+            this.print(`已打开跨年 App（${action}）。`, 'success');
+            return;
+        }
+        if (action === 'open' || action === 'show') {
+            nye.setForceReveal(true);
+            nye.openApp();
+            this.print('已打开跨年 App。', 'success');
+            return;
+        }
+        this.print(`newyear: unknown action '${action}' (try 'newyear help')`, 'error');
+    },
+
     showHelp(topic) {
         if (topic) return this.showManual(topic);
         this.print([
-            'NyouOS shell commands:',
+            'RynoOS shell commands:',
             '  help, man, clear, history, echo, date, whoami, hostname',
             '  pwd, cd, ls, uname, neofetch, ps, kill, xdg-open, exit',
-            '  systemctl, loginctl, shutdown, reboot, poweroff',
+            '  systemctl, loginctl, shutdown, reboot, poweroff, bsod',
+            '  newyear [open|pin|unpin|countdown|celebrate|status]',
             '',
-            'NyouOS system control:',
+            'RynoOS system control:',
             '  fluentctl <object> <action> [arguments]',
             '  fluentctl --help',
             '',
@@ -233,8 +307,8 @@ const TerminalApp = {
     showManual(topic) {
         const pages = {
             fluentctl: [
-                'FLUENTCTL(1)                 NyouOS Manual', '',
-                'NAME', '    fluentctl - control NyouOS services and desktop state', '',
+                'FLUENTCTL(1)                 RynoOS Manual', '',
+                'NAME', '    fluentctl - control RynoOS services and desktop state', '',
                 'SYNOPSIS', '    fluentctl <object> <action> [arguments]', '',
                 'OBJECTS',
                 '    status',
@@ -253,14 +327,14 @@ const TerminalApp = {
                 '    user reset    (requires sudo and lock-screen PIN)'
             ],
             ls: ['LS(1)', '', 'SYNOPSIS', '    ls [PATH]', '', 'PATHS', '    /home/owner', '    /usr/share/applications', '    /proc/windows'],
-            ps: ['PS(1)', '', 'SYNOPSIS', '    ps [-a]', '', 'Lists NyouOS app windows as processes.'],
+            ps: ['PS(1)', '', 'SYNOPSIS', '    ps [-a]', '', 'Lists RynoOS app windows as processes.'],
             kill: ['KILL(1)', '', 'SYNOPSIS', '    kill [-TERM|-STOP|-CONT|-9] <PID|APP-ID>'],
             'xdg-open': ['XDG-OPEN(1)', '', 'SYNOPSIS', '    xdg-open app://<app-id>', '    xdg-open settings://<page-id>'],
             systemctl: ['SYSTEMCTL(1)', '', 'SYNOPSIS', '    systemctl reboot', '    systemctl poweroff'],
             loginctl: ['LOGINCTL(1)', '', 'SYNOPSIS', '    loginctl lock-session', '    loginctl terminate-user'],
             shutdown: ['SHUTDOWN(8)', '', 'SYNOPSIS', '    shutdown -h now', '    shutdown -r now'],
             uname: ['UNAME(1)', '', 'SYNOPSIS', '    uname [-a|-s|-r|-m]'],
-            neofetch: ['NEOFETCH(1)', '', 'NAME', '    neofetch - display NyouOS system information', '', 'SYNOPSIS', '    neofetch', '    fluentfetch']
+            neofetch: ['NEOFETCH(1)', '', 'NAME', '    neofetch - display RynoOS system information', '', 'SYNOPSIS', '    neofetch', '    fluentfetch']
         };
         const page = pages[String(topic || '').toLowerCase()];
         if (!page) return this.print(`No manual entry for ${topic}`, 'error');
@@ -319,7 +393,7 @@ const TerminalApp = {
         if (argv.length > 1 || (argv[0] && !['-a','-s','-r','-m'].includes(argv[0]))) return this.usage('uname');
         const flag = argv[0] || '-s';
         const version = this.getSystemVersion();
-        const values = { '-s':'NyouOS', '-r':version, '-m':'web', '-a':`NyouOS nyouos ${version} NyouOS-Web web` };
+        const values = { '-s':'RynoOS', '-r':version, '-m':'web', '-a':`RynoOS rynoos ${version} RynoOS-Web web` };
         this.print(values[flag]);
     },
     getSystemVersion() {
@@ -364,19 +438,19 @@ const TerminalApp = {
             '    FFF                      '
         ].join('\n');
         const owner = String(State.settings.userName || 'Owner').trim() || 'Owner';
-        const host = String(State.settings.deviceName || 'fluentos').trim() || 'fluentos';
+        const host = String(State.settings.deviceName || 'rynoos').trim() || 'rynoos';
         const resolution = globalThis.screen
             ? `${globalThis.screen.width}x${globalThis.screen.height} @${globalThis.devicePixelRatio || 1}x`
             : `${globalThis.innerWidth || 0}x${globalThis.innerHeight || 0}`;
         const nativeCount = Desktop.apps.filter(app => app.isPWA !== true).length;
         const pwaCount = Desktop.apps.length - nativeCount;
         const rows = [
-            ['OS', `NyouOS Web ${this.getSystemVersion()}`],
+            ['OS', `RynoOS Web ${this.getSystemVersion()}`],
             ['Host', host],
-            ['Kernel', `NyouOS ${this.getSystemVersion()}`],
+            ['Kernel', `RynoOS ${this.getSystemVersion()}`],
             ['Uptime', this.formatUptime(globalThis.performance?.now?.() || 0)],
             ['Packages', `${Desktop.apps.length} (${nativeCount} native, ${pwaCount} web)`],
-            ['Shell', 'NyouOS Shell 2.0.0'],
+            ['Shell', 'RynoOS Shell 2.0.0'],
             ['Resolution', resolution],
             ['DE', 'Fluent Desktop'],
             ['WM', 'Fluent Window Manager'],
@@ -612,7 +686,7 @@ const TerminalApp = {
             return;
         }
         this.cancelProfileClear(false);
-        this.print('PIN verified. Clearing local user data and restarting NyouOS...', 'success');
+        this.print('PIN verified. Clearing local user data and restarting RynoOS...', 'success');
         if (typeof SettingsApp.runDataClearAndReboot === 'function') {
             void SettingsApp.runDataClearAndReboot();
         } else {

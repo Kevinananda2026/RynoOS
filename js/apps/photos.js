@@ -1545,7 +1545,7 @@
             }
             const featured = filtered[0];
             const rest = filtered.slice(1);
-            return `${featured ? this.renderBingCard(featured.item, featured.index, '#0078d4', true) : ''}
+            return `${featured ? this.renderBingCard(featured.item, featured.index, '#6750a4', true) : ''}
                 <div class="photos-card-grid">
                     ${rest.map(({ item, index }) => this.renderBingCard(item, index, colors[index % colors.length], false)).join('')}
                 </div>`;

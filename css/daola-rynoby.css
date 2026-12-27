@@ -1,0 +1,324 @@
+/* ============================================================
+   RynoBy 模式 — 仿 B站 Claude 分店风格（深色为主，可切浅色/1987）
+   ============================================================ */
+.rb-root {
+    --rb-bg: #1c1b1a;
+    --rb-side: #171615;
+    --rb-panel: #23211f;
+    --rb-panel-2: #2b2826;
+    --rb-text: #ece8e2;
+    --rb-sub: #a09a91;
+    --rb-line: #33302c;
+    --rb-accent: #e07b4f;
+    --rb-accent-soft: rgba(224,123,79,.14);
+    --rb-bubble: #2a2724;
+    --rb-shadow: 0 12px 36px rgba(0,0,0,.35);
+    position: relative; display: flex; width: 100%; height: 100%;
+    background: var(--rb-bg); color: var(--rb-text);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 14px; overflow: hidden;
+}
+.rb-root.rb-theme-light {
+    --rb-bg: #faf9f7; --rb-side: #f0eee9; --rb-panel: #fff; --rb-panel-2: #f6f4f0;
+    --rb-text: #2b2825; --rb-sub: #7a746c; --rb-line: #e4e0da;
+    --rb-accent: #c85f34; --rb-accent-soft: rgba(200,95,52,.1);
+    --rb-bubble: #f0ede8; --rb-shadow: 0 12px 30px rgba(0,0,0,.1);
+}
+.rb-root.rb-theme-1987 {
+    --rb-bg: #101820; --rb-side: #0a1119; --rb-panel: #16212c; --rb-panel-2: #1d2b38;
+    --rb-text: #7dffb0; --rb-sub: #4f9e74; --rb-line: #24405a;
+    --rb-accent: #39ff88; --rb-accent-soft: rgba(57,255,136,.12);
+    --rb-bubble: #152532; --rb-shadow: 0 12px 30px rgba(0,0,0,.5);
+    font-family: "Consolas", monospace;
+}
+.rb-root *, .rb-root *::before, .rb-root *::after { box-sizing: border-box; }
+.rb-root button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+.rb-root input, .rb-root textarea { font-family: inherit; }
+
+/* -------- 侧栏 -------- */
+.rb-side {
+    width: 248px; flex: 0 0 248px; display: flex; flex-direction: column;
+    background: var(--rb-side); border-right: 1px solid var(--rb-line);
+    padding: 12px 10px; gap: 4px; transition: width .2s, flex-basis .2s;
+}
+.rb-root.rb-side-collapsed .rb-side { width: 0; flex-basis: 0; padding: 0; overflow: hidden; border: 0; }
+.rb-side-top { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.rb-side-toggle { font-size: 16px; color: var(--rb-sub); padding: 6px; border-radius: 8px; }
+.rb-side-toggle:hover { background: var(--rb-panel-2); }
+.rb-new {
+    flex: 1; display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    color: var(--rb-accent); font-weight: 600; border-radius: 9px; text-align: left;
+}
+.rb-new:hover { background: var(--rb-accent-soft); }
+.rb-new-plus { font-size: 20px; line-height: 1; }
+.rb-navs { display: flex; flex-direction: column; gap: 2px; }
+.rb-nav {
+    display: flex; align-items: center; gap: 11px; padding: 8px 12px; border-radius: 8px;
+    color: var(--rb-sub); text-align: left; font-size: 13.5px; position: relative;
+}
+.rb-nav:hover { background: var(--rb-panel); color: var(--rb-text); }
+.rb-nav.active { background: var(--rb-panel-2); color: var(--rb-text); font-weight: 600; }
+.rb-nav-ico { width: 16px; text-align: center; font-size: 15px; }
+.rb-nav-dot { margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--rb-accent); }
+.rb-recent-label { margin: 14px 12px 4px; color: var(--rb-sub); font-size: 11px; letter-spacing: .5px; }
+.rb-convs { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.rb-conv {
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 7px;
+    color: var(--rb-sub); text-align: left; font-size: 12.5px;
+}
+.rb-conv:hover { background: var(--rb-panel); }
+.rb-conv.active { color: var(--rb-text); background: var(--rb-panel-2); }
+.rb-conv-ico { font-size: 12px; opacity: .7; }
+.rb-conv-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-empty { color: var(--rb-sub); padding: 8px 12px; font-size: 12px; }
+.rb-side-foot { border-top: 1px solid var(--rb-line); padding-top: 8px; }
+.rb-user {
+    display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px;
+    border-radius: 9px; text-align: left;
+}
+.rb-user:hover { background: var(--rb-panel-2); }
+.rb-user-ava { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #ddd; }
+.rb-user-meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.rb-user-meta b { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-user-meta small { color: var(--rb-sub); font-size: 10.5px; }
+.rb-user-caret { margin-left: auto; color: var(--rb-sub); }
+
+/* -------- 主区 -------- */
+.rb-main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--rb-bg); }
+.rb-head {
+    height: 52px; flex: 0 0 52px; display: flex; align-items: center; gap: 8px;
+    padding: 0 18px; border-bottom: 1px solid var(--rb-line);
+}
+.rb-head-menu { font-size: 14.5px; font-weight: 600; padding: 6px 8px; border-radius: 7px; }
+.rb-head-menu:hover { background: var(--rb-panel-2); }
+.rb-head-caret { color: var(--rb-sub); margin-left: 3px; font-size: 12px; }
+.rb-head-spacer { flex: 1; }
+.rb-tier { padding: 4px 10px; border-radius: 999px; font-size: 11px; background: var(--rb-panel-2); color: var(--rb-sub); }
+.rb-tier.pro { color: #d9a066; } .rb-tier.max { color: #e07b4f; }
+.rb-head-ic { padding: 6px 9px; border-radius: 7px; color: var(--rb-sub); font-size: 13px; }
+.rb-head-ic:hover { background: var(--rb-panel-2); }
+.rb-stage { flex: 1; overflow-y: auto; display: flex; flex-direction: column; min-height: 0; }
+
+/* -------- 欢迎页 -------- */
+.rb-welcome { margin: auto; text-align: center; padding: 40px 20px; max-width: 640px; }
+.rb-welcome-mark { font-size: 40px; color: var(--rb-accent); margin-bottom: 12px; }
+.rb-welcome h1 { font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+.rb-welcome-sub { color: var(--rb-sub); font-size: 13.5px; margin: 0 0 26px; }
+.rb-quicks { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; }
+.rb-quick {
+    display: flex; align-items: center; gap: 6px; padding: 8px 14px;
+    border: 1px solid var(--rb-line); border-radius: 999px; color: var(--rb-sub); font-size: 12.5px;
+}
+.rb-quick:hover { border-color: var(--rb-accent); color: var(--rb-accent); background: var(--rb-accent-soft); }
+.rb-quick span { font-size: 14px; }
+
+/* -------- 消息 -------- */
+.rb-msgs { max-width: 780px; width: 100%; margin: 0 auto; padding: 26px 22px 10px; display: flex; flex-direction: column; gap: 18px; }
+.rb-row { display: flex; gap: 10px; align-items: flex-start; }
+.rb-row-user { justify-content: flex-end; }
+.rb-bubble { padding: 10px 14px; border-radius: 14px; line-height: 1.65; max-width: 76%; white-space: pre-wrap; }
+.rb-bubble-user { background: var(--rb-accent); color: #fff; border-bottom-right-radius: 3px; }
+.rb-bubble-bot { background: var(--rb-bubble); border-bottom-left-radius: 3px; }
+.rb-msg-ava { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+.rb-bot-mark { width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%; display: grid; place-items: center; background: var(--rb-accent-soft); color: var(--rb-accent); font-size: 15px; }
+.rb-bot-mark.fish { font-size: 14px; }
+
+/* -------- 输入框 -------- */
+.rb-composer-wrap { flex: 0 0 auto; padding: 8px 22px 12px; background: var(--rb-bg); }
+.rb-composer { max-width: 780px; margin: 0 auto; background: var(--rb-panel); border: 1px solid var(--rb-line); border-radius: 16px; padding: 12px 14px 8px; box-shadow: var(--rb-shadow); }
+.rb-composer:focus-within { border-color: var(--rb-accent); }
+.rb-plus { color: var(--rb-sub); font-size: 20px; padding: 0 6px; }
+.rb-input {
+    width: calc(100% - 40px); resize: none; border: 0; outline: 0; background: transparent;
+    color: var(--rb-text); font-size: 14px; line-height: 1.5; min-height: 24px; max-height: 120px;
+}
+.rb-input::placeholder { color: var(--rb-sub); }
+.rb-composer-foot { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.rb-foot-left { flex: 1; min-width: 0; }
+.rb-rest { font-size: 11px; color: var(--rb-sub); }
+.rb-rest.tired { color: var(--rb-accent); }
+.rb-model-btn { padding: 4px 10px; border-radius: 999px; background: var(--rb-panel-2); color: var(--rb-sub); font-size: 11.5px; }
+.rb-model-btn:hover { color: var(--rb-text); }
+.rb-model-caret { margin-left: 3px; }
+.rb-send { width: 30px; height: 30px; border-radius: 9px; background: var(--rb-accent); color: #fff; font-size: 17px; line-height: 1; }
+.rb-send:hover { filter: brightness(1.1); }
+.rb-disclaimer { text-align: center; color: var(--rb-sub); font-size: 10.5px; margin-top: 8px; }
+
+/* -------- 浮层菜单 -------- */
+.rb-menu { position: absolute; z-index: 50; background: var(--rb-panel); border: 1px solid var(--rb-line); border-radius: 14px; box-shadow: var(--rb-shadow); padding: 8px; animation: rbPop .14s ease-out; }
+@keyframes rbPop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+.rb-avatar-menu { left: 12px; bottom: 66px; width: 236px; }
+.rb-model-menu { left: 50%; bottom: 120px; transform: translateX(-50%); width: 300px; }
+.rb-head-menu-pop { left: 16px; top: 48px; width: 200px; }
+.rb-menu-head { display: grid; grid-template-columns: 34px 1fr; gap: 2px 9px; align-items: center; padding: 8px 8px 12px; border-bottom: 1px solid var(--rb-line); margin-bottom: 6px; }
+.rb-menu-head img { width: 34px; height: 34px; border-radius: 50%; grid-row: span 2; }
+.rb-menu-head b { font-size: 13px; } .rb-menu-head small { color: var(--rb-sub); font-size: 11px; }
+.rb-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border-radius: 8px; text-align: left; font-size: 13px; }
+.rb-menu-item:hover { background: var(--rb-panel-2); }
+.rb-menu-item.sel { background: var(--rb-accent-soft); color: var(--rb-accent); }
+.rb-menu-item span { width: 18px; text-align: center; }
+.rb-menu-item b { font-weight: 600; }
+.rb-menu-item em { font-style: normal; font-size: 10px; color: var(--rb-sub); }
+.rb-menu-item small { display: block; color: var(--rb-sub); font-size: 10.5px; margin-left: auto; }
+.rb-toast { position: absolute; left: 50%; bottom: 130px; transform: translateX(-50%) translateY(10px); background: var(--rb-panel-2); color: var(--rb-text); padding: 10px 18px; border-radius: 10px; box-shadow: var(--rb-shadow); font-size: 12.5px; opacity: 0; transition: .2s; z-index: 90; pointer-events: none; }
+.rb-toast.show { opacity: 1; transform: translateX(-50%); }
+
+/* -------- 通用页面容器 -------- */
+.rb-artifacts, .rb-code, .rb-collection, .rb-settings, .rb-plans, .rb-simple { max-width: 1020px; width: 100%; margin: 0 auto; padding: 26px 30px; overflow-y: auto; }
+.rb-artifacts { display: flex; gap: 20px; max-width: 1180px; }
+.rb-arts-list { flex: 1; min-width: 0; }
+.rb-arts-list h2, .rb-collection h2, .rb-settings h2, .rb-plans h2, .rb-simple h2 { font-size: 20px; margin: 0 0 6px; font-weight: 600; }
+.rb-arts-desc { color: var(--rb-sub); font-size: 12px; margin: 0 0 18px; }
+.rb-arts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.rb-art-card { display: flex; flex-direction: column; gap: 5px; text-align: left; padding: 8px; border: 1px solid var(--rb-line); border-radius: 10px; background: var(--rb-panel); }
+.rb-art-card:hover, .rb-art-card.active { border-color: var(--rb-accent); }
+.rb-art-thumb { height: 62px; border-radius: 6px; background: linear-gradient(135deg, var(--rb-panel-2), var(--rb-line)); display: grid; place-items: center; font-size: 22px; }
+.rb-art-card.locked .rb-art-thumb { filter: grayscale(1); opacity: .6; }
+.rb-art-name { font-size: 12px; font-weight: 600; }
+.rb-art-tag { font-size: 10.5px; color: var(--rb-sub); }
+
+/* -------- Artifacts 预览 -------- */
+.rb-art-preview { width: 380px; flex: 0 0 380px; background: var(--rb-panel); border: 1px solid var(--rb-line); border-radius: 12px; padding: 14px; align-self: flex-start; position: sticky; top: 0; }
+.rb-art-prev-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.rb-art-prev-head b { font-size: 13px; } .rb-art-prev-head span { color: var(--rb-sub); font-size: 10.5px; }
+.rb-art-close { margin-left: auto; color: var(--rb-sub); font-size: 18px; line-height: 1; }
+.rb-art-placeholder { height: 220px; display: grid; place-items: center; color: var(--rb-sub); border: 1px dashed var(--rb-line); border-radius: 8px; }
+.rb-art-prev-foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.rb-mini-btn { padding: 5px 10px; border: 1px solid var(--rb-line); border-radius: 7px; font-size: 11px; color: var(--rb-sub); }
+.rb-mini-btn:hover { color: var(--rb-accent); border-color: var(--rb-accent); }
+
+/* -------- 贪吃蛇 -------- */
+.rb-game { background: #efe9dc; border-radius: 8px; padding: 10px; color: #3a342c; }
+.rb-game-head { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 8px; color: #6b6155; }
+.rb-game-board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1px; background: #e2d9c8; padding: 1px; border-radius: 4px; }
+.rb-g-cell { aspect-ratio: 1; background: #faf6ed; display: grid; place-items: center; font-size: 12px; }
+.rb-g-cell:nth-child(odd) { background: #f3ecdd; }
+.rb-g-cell.head { background: #cfe8d8; } .rb-g-cell.body { background: #dff0e4; }
+.rb-game-tip { font-size: 9.5px; color: #6b6155; margin-top: 8px; text-align: center; }
+.rb-game-pad { text-align: center; margin-top: 6px; }
+.rb-game-pad button { background: #fff8ea; border: 1px solid #d8cbb4; border-radius: 6px; width: 34px; height: 30px; margin: 2px; color: #3a342c; }
+.rb-game-pad > div { display: inline-flex; }
+
+/* -------- Code -------- */
+.rb-code { display: flex; flex-direction: column; max-width: 900px; }
+.rb-code-head { font-size: 15px; font-weight: 600; padding-bottom: 10px; border-bottom: 1px solid var(--rb-line); }
+.rb-code-sub { color: var(--rb-sub); font-size: 11px; font-weight: 400; margin-left: 8px; }
+.rb-code-body { flex: 1; min-height: 260px; background: #14110f; border: 1px solid #3a2b22; border-radius: 10px; padding: 16px; margin: 14px 0; font-family: Consolas, monospace; font-size: 12px; line-height: 1.8; color: #e3c9b0; overflow-y: auto; }
+.rb-theme-light .rb-code-body { background: #fff; border-color: #e4d8cc; color: #7a4b2a; }
+.rb-code-hi { color: #ff9c6b; font-weight: 600; }
+.rb-code-line { white-space: pre-wrap; }
+.rb-code-cmds { display: flex; gap: 8px; }
+.rb-code-cmds button { padding: 5px 12px; border: 1px solid var(--rb-line); border-radius: 7px; font-size: 11px; color: var(--rb-sub); }
+.rb-code-input { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--rb-line); border-radius: 9px; background: var(--rb-panel); }
+.rb-code-input span { color: var(--rb-accent); }
+.rb-code-input input { flex: 1; border: 0; outline: 0; background: transparent; color: var(--rb-text); font-size: 12.5px; }
+
+/* -------- 收藏册 -------- */
+.rb-col-tabs { display: flex; gap: 6px; margin: 14px 0 8px; }
+.rb-col-tabs button { padding: 6px 14px; border-radius: 999px; color: var(--rb-sub); font-size: 12px; background: var(--rb-panel); }
+.rb-col-tabs button.active { background: var(--rb-accent); color: #fff; }
+.rb-col-count { color: var(--rb-sub); font-size: 11px; margin-bottom: 14px; }
+.rb-col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.rb-col-card { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.rb-col-card:hover .rb-col-thumb { transform: translateY(-2px); box-shadow: var(--rb-shadow); }
+.rb-col-thumb { height: 110px; border-radius: 10px; display: grid; place-items: center; font-size: 40px; transition: .16s; }
+.rb-col-name { font-size: 12.5px; font-weight: 600; }
+.rb-col-tag { font-size: 10.5px; color: var(--rb-sub); }
+
+/* -------- 设置 -------- */
+.rb-settings { max-width: 640px; }
+.rb-set-group { background: var(--rb-panel); border: 1px solid var(--rb-line); border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+.rb-set-title { color: var(--rb-accent); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+.rb-set-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--rb-line); font-size: 12.5px; }
+.rb-set-row:last-child { border-bottom: 0; }
+.rb-set-label { color: var(--rb-text); }
+.rb-set-val { color: var(--rb-sub); font-size: 11.5px; }
+.rb-set-note { color: var(--rb-sub); font-size: 11px; line-height: 1.6; margin: 8px 0 0; }
+.rb-theme-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rb-theme { padding: 10px; border: 1px solid var(--rb-line); border-radius: 8px; font-size: 12px; text-align: left; }
+.rb-theme.active { border-color: var(--rb-accent); color: var(--rb-accent); }
+.rb-switch { width: 40px; height: 22px; border-radius: 999px; background: var(--rb-line); position: relative; }
+.rb-switch span { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: .16s; }
+.rb-switch.on { background: var(--rb-accent); }
+.rb-switch.on span { left: 20px; }
+
+/* -------- 套餐 -------- */
+.rb-plans { max-width: 940px; }
+.rb-plan-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+.rb-plan { background: var(--rb-panel); border: 1px solid var(--rb-line); border-radius: 14px; padding: 18px; text-align: center; }
+.rb-plan.cur { border-color: var(--rb-accent); }
+.rb-plan.max { background: linear-gradient(160deg, var(--rb-panel), var(--rb-accent-soft)); }
+.rb-plan-ico { font-size: 34px; }
+.rb-plan-name { font-size: 17px; font-weight: 700; margin-top: 6px; }
+.rb-plan-price { color: var(--rb-sub); font-size: 12px; margin-top: 2px; }
+.rb-plan-sub { color: var(--rb-sub); font-size: 11px; min-height: 30px; margin-top: 6px; }
+.rb-plan-btn { margin: 12px 0; padding: 9px; border-radius: 9px; background: var(--rb-panel-2); border: 1px solid var(--rb-line); font-size: 12px; }
+.rb-plan-btn:hover { border-color: var(--rb-accent); }
+.rb-plan-btn.done { opacity: .6; cursor: default; }
+.rb-plan.max .rb-plan-btn { background: var(--rb-accent); color: #fff; border-color: var(--rb-accent); }
+.rb-plan-feats { list-style: none; padding: 0; margin: 0; text-align: left; font-size: 11.5px; color: var(--rb-sub); }
+.rb-plan-feats li { padding: 4px 0; }
+.rb-plan-feats li::first-letter { color: var(--rb-accent); }
+.rb-plans-note { color: var(--rb-sub); font-size: 11px; text-align: center; margin-top: 20px; line-height: 1.6; }
+
+/* -------- 简单页 -------- */
+.rb-simple { text-align: center; margin: auto; }
+.rb-simple-ico { font-size: 54px; color: var(--rb-accent); }
+.rb-simple p { color: var(--rb-sub); font-size: 13px; }
+
+/* -------- 进场：轻微淡入（不再使用白色盖层，避免 WebView 里残留挡住界面） -------- */
+.rb-root.rb-enter { animation: rbEnter .3s ease-out both; }
+@keyframes rbEnter {
+    from { opacity: .35; }
+    to { opacity: 1; }
+}
+
+/* ============================================================
+   RynoOS 兼容层（务必保留）
+   fluent-v2 的「白条修复」规则会给窗口内所有元素的 background-color
+   强制 transparent（见 css/fluent-ui.css 第 1276 行那条超长 :not 链），
+   特异性远高于 .rb-root，于是深色底全部消失、浅色文字浮在白色玻璃上，
+   整个 RynoBy 界面看起来一片发白。这里用 !important 把关键表面拿回来。
+   ============================================================ */
+body.fluent-v2 .rb-root { background-color: var(--rb-bg) !important; }
+body.fluent-v2 .rb-side { background-color: var(--rb-side) !important; }
+body.fluent-v2 .rb-main,
+body.fluent-v2 .rb-composer-wrap { background-color: var(--rb-bg) !important; }
+body.fluent-v2 .rb-composer,
+body.fluent-v2 .rb-menu,
+body.fluent-v2 .rb-art-card,
+body.fluent-v2 .rb-art-preview,
+body.fluent-v2 .rb-set-group,
+body.fluent-v2 .rb-plan,
+body.fluent-v2 .rb-code-input,
+body.fluent-v2 .rb-col-tabs button { background-color: var(--rb-panel) !important; }
+body.fluent-v2 .rb-toast,
+body.fluent-v2 .rb-tier,
+body.fluent-v2 .rb-model-btn,
+body.fluent-v2 .rb-plan-btn,
+body.fluent-v2 .rb-nav.active,
+body.fluent-v2 .rb-conv.active { background-color: var(--rb-panel-2) !important; }
+body.fluent-v2 .rb-bubble-bot { background-color: var(--rb-bubble) !important; }
+body.fluent-v2 .rb-bubble-user,
+body.fluent-v2 .rb-send,
+body.fluent-v2 .rb-nav-dot,
+body.fluent-v2 .rb-plan.max .rb-plan-btn,
+body.fluent-v2 .rb-col-tabs button.active { background-color: var(--rb-accent) !important; }
+body.fluent-v2 .rb-code-body { background-color: #14110f !important; }
+body.fluent-v2 .rb-theme-light .rb-code-body { background-color: #fff !important; }
+body.fluent-v2 .rb-game { background-color: #efe9dc !important; }
+body.fluent-v2 .rb-game-board { background-color: #e2d9c8 !important; }
+body.fluent-v2 .rb-g-cell { background-color: #faf6ed !important; }
+body.fluent-v2 .rb-g-cell:nth-child(odd) { background-color: #f3ecdd !important; }
+body.fluent-v2 .rb-g-cell.head { background-color: #cfe8d8 !important; }
+body.fluent-v2 .rb-g-cell.body { background-color: #dff0e4 !important; }
+body.fluent-v2 .rb-game-pad button { background-color: #fff8ea !important; }
+body.fluent-v2 .rb-switch { background-color: var(--rb-line) !important; }
+body.fluent-v2 .rb-switch.on { background-color: var(--rb-accent) !important; }
+body.fluent-v2 .rb-user-ava { background-color: #ddd !important; }
+/* 悬停反馈也别丢 */
+body.fluent-v2 .rb-nav:hover,
+body.fluent-v2 .rb-conv:hover,
+body.fluent-v2 .rb-menu-item:hover,
+body.fluent-v2 .rb-user:hover { background-color: var(--rb-panel-2) !important; }
+body.fluent-v2 .rb-menu-item.sel { background-color: var(--rb-accent-soft) !important; }

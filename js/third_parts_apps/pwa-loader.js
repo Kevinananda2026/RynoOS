@@ -77,7 +77,7 @@ const PWALoader = {
             window.addEventListener('message', onMessage);
             try {
                 target.postMessage({
-                    source: 'NyouOS',
+                    source: 'RynoOS',
                     type: 'fluentos:storage-request',
                     version: 2,
                     requestId,
@@ -238,7 +238,7 @@ const PWALoader = {
                 if (!frame || !frame.contentWindow) return;
                 try {
                     frame.contentWindow.postMessage({
-                        source: 'NyouOS',
+                        source: 'RynoOS',
                         type: 'fluentos:tombstone',
                         action,
                         appId: this.config.id,

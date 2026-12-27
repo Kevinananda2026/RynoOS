@@ -12,8 +12,8 @@
     const nowIso = () => new Date().toISOString();
     const rand = () => Math.random().toString(36).slice(2, 10);
 
-    const ALLOWED_IMPORT_EXTENSIONS = new Set(['jpg', 'png', 'webp', 'mp3', 'txt', 'md', 'fap']);
-    const ALLOWED_IMPORT_ACCEPT = '.jpg,.png,.webp,.mp3,.txt,.md,.fap';
+    const ALLOWED_IMPORT_EXTENSIONS = new Set(['jpg', 'png', 'webp', 'mp3', 'mp4', 'webm', 'ogv', 'mov', 'm4v', 'mkv', 'txt', 'md', 'fap', 'docx', 'xlsx', 'pptx']);
+    const ALLOWED_IMPORT_ACCEPT = '.jpg,.png,.webp,.mp3,.mp4,.webm,.ogv,.mov,.m4v,.mkv,.txt,.md,.fap,.docx,.xlsx,.pptx';
 
     function isEnabledFlag(value) {
         if (value === true || value === 1) return true;
@@ -80,7 +80,7 @@
 
     function unsupportedTypeMessage(name) {
         const safeName = String(name || 'file');
-        const allowed = 'jpg/png/webp/mp3/txt/md/fap';
+        const allowed = 'jpg/png/webp/mp3/mp4/webm/ogv/mov/m4v/mkv/txt/md/fap/docx/xlsx/pptx';
         return isZh()
             ? `不支持的文件类型，已跳过：${safeName}（仅支持 ${allowed}）`
             : `Unsupported file type skipped: ${safeName} (allowed: ${allowed})`;
@@ -107,8 +107,22 @@
         return ['png', 'jpg', 'webp'].includes(getFileExt(file?.name || ''));
     }
 
+    const VIDEO_IMPORT_EXTENSIONS = new Set(['mp4', 'webm', 'ogv', 'mov', 'm4v', 'mkv']);
+    const VIDEO_MIME_MAP = {
+        mp4: 'video/mp4',
+        webm: 'video/webm',
+        ogv: 'video/ogg',
+        mov: 'video/quicktime',
+        m4v: 'video/mp4',
+        mkv: 'video/x-matroska'
+    };
+
     function isPackageImportFile(file) {
         return getFileExt(file?.name || '') === 'fap';
+    }
+
+    function isVideoImportFile(file) {
+        return VIDEO_IMPORT_EXTENSIONS.has(getFileExt(file?.name || ''));
     }
 
     function imageMimeForFile(file) {
@@ -433,17 +447,22 @@
                             task.bytesLoaded = task.bytesTotal;
                             task.progressEl.setValue(100);
                             this._refreshOverall();
-                        } else if (getFileExt(task.file?.name || '') === 'mp3'
+                        } else if ((getFileExt(task.file?.name || '') === 'mp3'
+                            || isVideoImportFile(task.file))
                             && typeof MediaApp !== 'undefined'
                             && typeof MediaApp.withMediaStore === 'function') {
                             const mediaRecordId = `fs-${importNodeId}`;
+                            const isVideo = isVideoImportFile(task.file);
+                            const mediaMime = isVideo
+                                ? (VIDEO_MIME_MAP[getFileExt(task.file?.name || '')] || task.file.type || 'video/mp4')
+                                : (task.file.type || 'audio/mpeg');
                             try {
                                 await MediaApp.withMediaStore('readwrite', (store) => {
                                     store.put({
                                         id: mediaRecordId,
                                         file: task.file,
                                         name: task.file.name,
-                                        mimeType: task.file.type || 'audio/mpeg',
+                                        mimeType: mediaMime,
                                         lastModified: task.file.lastModified || Date.now(),
                                         size: Number(task.file.size || 0),
                                         sourceNodeId: importNodeId,
@@ -514,7 +533,7 @@
                             ...(cachedAudio ? { mediaRecordId: cachedAudio.mediaRecordId } : {}),
                             ...(cachedPackage ? { packageCacheId: cachedPackage.cacheKey } : {}),
                             size: Number(task.file.size || 0),
-                            mime: String(isPackageImportFile(task.file) ? 'application/vnd.fluent.app-package' : (task.file.type || (cachedImage ? imageMimeForFile(task.file) : (cachedAudio ? 'audio/mpeg' : (isText ? 'text/plain' : 'application/octet-stream'))))),
+                            mime: String(isPackageImportFile(task.file) ? 'application/vnd.fluent.app-package' : (task.file.type || (cachedImage ? imageMimeForFile(task.file) : (cachedAudio ? (isVideoImportFile(task.file) ? (VIDEO_MIME_MAP[getFileExt(task.file?.name || '')] || 'video/mp4') : 'audio/mpeg') : (isText ? 'text/plain' : 'application/octet-stream'))))),
                             encoding: cachedImage ? 'photos-local-cache' : (cachedAudio ? 'media-local-cache' : (cachedPackage ? 'fap-package-cache' : (isText ? 'text' : 'dataurl'))),
                             source: 'files-import',
                             imported: true,

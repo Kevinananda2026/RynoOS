@@ -338,7 +338,7 @@ const FocusTimerApp = {
 
     _updateTitleTimer() {
         this._clearTitleTimer();
-        const original = document.title || 'NyouOS';
+        const original = document.title || 'RynoOS';
         const self = this;
         const render = () => {
             if (self.state === 'running') {

@@ -18,6 +18,8 @@ const StartMenu = {
 
     init() {
         this.element = document.getElementById('start-menu');
+        // 开始菜单已从界面移除（改用 Dock + 启动台），此处安全退出，仅保留数据方法供其它模块调用
+        if (!this.element) return;
         this.appsGrid = document.getElementById('start-apps-grid');
         this.searchContainer = this.element?.querySelector('.start-search') || null;
         this.searchInput = document.getElementById('start-search-input');
@@ -62,6 +64,7 @@ const StartMenu = {
     },
     
     updateLanguage() {
+        if (!this.element) return;
         // 更新搜索框占位符
         if (this.searchInput) {
             this.searchInput.placeholder = t('start.search.placeholder');
@@ -225,7 +228,7 @@ const StartMenu = {
         const pinyinInitialById = {
             files:'W', settings:'S', 'process-manager':'J', 'developer-center':'K', terminal:'Z', tips:'T',
             calculator:'J', notes:'J', browser:'L', clock:'S', weather:'T', appshop:'A',
-            camera:'X', photos:'Z', media:'D', office:'O', 'shimo-office':'S',
+            camera:'X', photos:'Z', media:'D', 'security-center':'A', 'security-center':'A', office:'O', 'shimo-office':'S',
             'qq-mail':'Q', didaqingdan:'D', canva:'C', chatgpt:'C', deepseek:'D', qwen:'Q', kimi:'K',
             baidu:'B', 'baidu-netdisk':'B', youdaofanyi:'Y', coolapk:'K', bilibili:'B',
             youku:'Y', douyin:'D', douyu:'D', 'qq-music':'Q', 'kugou-music':'K',
@@ -349,6 +352,7 @@ const StartMenu = {
     },
 
     renderAllApps(resetScroll = false) {
+        if (!this.element) return;
         const list = this.ensureAllAppsView().querySelector('#start-all-apps-list');
         if (!list) return;
         const scrollTop = list.scrollTop;
@@ -358,6 +362,7 @@ const StartMenu = {
     },
 
     renderSearchResults(query) {
+        if (!this.element) return;
         const view = this.ensureSearchResultsView();
         const list = view.querySelector('#start-search-results-list');
         if (!list) return;
@@ -770,6 +775,7 @@ const StartMenu = {
     },
 
     renderRecent() {
+        if (!this.element) return;
         if (!this.recentContainer) return;
         const list = RecentFiles.getRecentFiles().slice(0, 4);
         this.recentContainer.replaceChildren();
@@ -1033,6 +1039,7 @@ const StartMenu = {
     },
 
     toggle() {
+        if (!this.element) return;
         if (this.isOpen) {
             this.close();
         } else {
@@ -1041,6 +1048,7 @@ const StartMenu = {
     },
 
     open() {
+        if (!this.element) return;
         if (typeof Taskbar !== 'undefined') Taskbar.hideStartContextMenus?.();
         this.element.classList.remove('hidden');
         this.element.classList.remove('closing');
@@ -1061,6 +1069,7 @@ const StartMenu = {
     },
 
     close() {
+        if (!this.element) return;
         if (!this.isOpen) return;
 
         // 添加关闭动画
@@ -1166,7 +1175,7 @@ const StartMenu = {
     },
 
     // 系统内置应用列表（不可卸载）
-    systemApps: ['files', 'settings', 'terminal', 'calculator', 'notes', 'browser', 'clock', 'weather', 'appshop'],
+    systemApps: ['files', 'settings', 'terminal', 'calculator', 'notes', 'browser', 'clock', 'weather', 'appshop', 'security-center'],
     
     showAppContextMenu(event, appId) {
         const app = Desktop.apps.find(a => a.id === appId);

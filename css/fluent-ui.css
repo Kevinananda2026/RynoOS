@@ -27,7 +27,7 @@ body:not(.fluent-v2) .fluent-btn-primary .fluent-btn-text { color: #ffffff !impo
 .fluent-btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-primary); }
 .fluent-btn-outline:hover:not(:disabled) { background: rgba(0, 0, 0, 0.05); }
 .fluent-btn-text { background: transparent; color: var(--accent); }
-.fluent-btn-text:hover:not(:disabled) { background: rgba(var(--accent-rgb, 0, 120, 212), 0.1); }
+.fluent-btn-text:hover:not(:disabled) { background: rgba(var(--accent-rgb, 103, 80, 164), 0.1); }
 .fluent-btn-danger { background: #d13438; color: white; }
 .fluent-btn-danger:hover:not(:disabled) { background: #a4262c; }
 .fluent-btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -100,7 +100,7 @@ body:not(.fluent-v2) .fluent-btn-primary .fluent-btn-text { color: #ffffff !impo
 
 /* ============ 输入框/搜索框 ============ */
 .fluent-input-wrapper { display: flex; align-items: center; gap: 8px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0 12px; transition: all var(--transition-fast); }
-.fluent-input-wrapper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb, 0, 120, 212), 0.2); }
+.fluent-input-wrapper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb, 103, 80, 164), 0.2); }
 .fluent-input-disabled { opacity: 0.5; pointer-events: none; }
 .fluent-input-icon { width: 16px; height: 16px; opacity: 0.5; flex-shrink: 0; }
 .fluent-input { flex: 1; border: none; background: transparent; padding: 10px 0; font-size: 14px; font-family: inherit; color: var(--text-primary); outline: none; min-width: 0; }
@@ -285,7 +285,7 @@ body:not(.fluent-v2) .fluent-btn-primary .fluent-btn-text { color: #ffffff !impo
 }
 
 .fluent-scroll-area.dragging .fluent-scroll-thumb {
-    background: rgba(var(--accent-rgb, 0, 120, 212), 0.62);
+    background: rgba(var(--accent-rgb, 103, 80, 164), 0.62);
 }
 
 .fluent-scroll-area.no-scroll .fluent-scroll-rail {
@@ -333,9 +333,9 @@ body:not(.fluent-v2) .fluent-btn-primary .fluent-btn-text { color: #ffffff !impo
 }
 .fluent-toggle-thumb::before { display: none; }
 .fluent-toggle.active .fluent-toggle-track {
-    border-color: rgba(var(--accent-rgb, 0, 120, 212), 0.5);
-    background: linear-gradient(180deg, rgba(var(--accent-rgb, 0, 120, 212), 0.62), rgba(var(--accent-rgb, 0, 120, 212), 0.46));
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1), 0 0 16px rgba(var(--accent-rgb, 0, 120, 212), 0.3);
+    border-color: rgba(var(--accent-rgb, 103, 80, 164), 0.5);
+    background: linear-gradient(180deg, rgba(var(--accent-rgb, 103, 80, 164), 0.62), rgba(var(--accent-rgb, 103, 80, 164), 0.46));
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1), 0 0 16px rgba(var(--accent-rgb, 103, 80, 164), 0.3);
 }
 .fluent-toggle.active .fluent-toggle-thumb {
     left: 17px;
@@ -343,7 +343,7 @@ body:not(.fluent-v2) .fluent-btn-primary .fluent-btn-text { color: #ffffff !impo
     background: rgba(255, 255, 255, 0.8);
 }
 .fluent-toggle:focus-visible .fluent-toggle-track {
-    outline: 2px solid rgba(var(--accent-rgb, 0, 120, 212), 0.65);
+    outline: 2px solid rgba(var(--accent-rgb, 103, 80, 164), 0.65);
     outline-offset: 3px;
 }
 .fluent-toggle-label { font-size: 14px; color: var(--text-primary); }
@@ -525,7 +525,7 @@ body.button-glow-enabled .button-edge-glow {
         radial-gradient(circle,
             rgba(255, 255, 255, 0.42) 0%,
             rgba(255, 255, 255, 0.20) 30%,
-            rgba(var(--accent-rgb, 0, 120, 212), 0.14) 48%,
+            rgba(var(--accent-rgb, 103, 80, 164), 0.14) 48%,
             transparent 72%);
     filter: blur(7px);
     mix-blend-mode: screen;
@@ -547,7 +547,7 @@ body.button-glow-enabled .button-glow-ripple {
         radial-gradient(circle,
             rgba(255, 255, 255, 0.34) 0%,
             rgba(255, 255, 255, 0.18) 36%,
-            rgba(var(--accent-rgb, 0, 120, 212), 0.12) 54%,
+            rgba(var(--accent-rgb, 103, 80, 164), 0.12) 54%,
             transparent 72%);
     mix-blend-mode: screen;
     animation: button-glow-ripple-out 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -567,8 +567,8 @@ body.button-glow-enabled.dark-mode .button-edge-glow {
     background:
         radial-gradient(circle,
             rgba(255, 255, 255, 0.34) 0%,
-            rgba(var(--accent-rgb, 0, 120, 212), 0.18) 34%,
-            rgba(var(--accent-rgb, 0, 120, 212), 0.10) 52%,
+            rgba(var(--accent-rgb, 103, 80, 164), 0.18) 34%,
+            rgba(var(--accent-rgb, 103, 80, 164), 0.10) 52%,
             transparent 74%);
 }
 
@@ -576,8 +576,8 @@ body.button-glow-enabled.dark-mode .button-glow-ripple {
     background:
         radial-gradient(circle,
             rgba(255, 255, 255, 0.28) 0%,
-            rgba(var(--accent-rgb, 0, 120, 212), 0.16) 38%,
-            rgba(var(--accent-rgb, 0, 120, 212), 0.08) 56%,
+            rgba(var(--accent-rgb, 103, 80, 164), 0.16) 38%,
+            rgba(var(--accent-rgb, 103, 80, 164), 0.08) 56%,
             transparent 74%);
 }
 
@@ -610,7 +610,7 @@ body.fluent-v2 {
     --v2-blur-light: 20px;
     --fluent-material-blur: var(--v2-blur);
     --fluent-material-blur-light: var(--v2-blur-light);
-    --fluent-wallpaper-url: url("../Theme/Picture/Fluent-2.png");
+    --fluent-wallpaper-url: url("../Theme/Picture/Mountain-water-4K.png");
     --v2-glass-bg: rgba(255, 255, 255, 0.2);
     --v2-glass-bg-dark: rgba(40, 40, 40, 0.5);
     --v2-glass-border: rgba(255, 255, 255, 0.25);
@@ -919,7 +919,7 @@ body.fluent-v2 .fluent-select-option {
 }
 
 body.fluent-v2 .fluent-select-option.selected {
-    background: rgba(var(--accent-rgb, 0, 120, 212), 0.8);
+    background: rgba(var(--accent-rgb, 103, 80, 164), 0.8);
     backdrop-filter: blur(10px);
 }
 
@@ -1273,7 +1273,7 @@ body.fluent-v2 .settings-content > div:not(.settings-section):not(.settings-over
 }
 
 /* 修复V2模式下窗口重叠时的白条问题 */
-body.fluent-v2 .window *:not(.fluent-setting-item):not(.fw-nav-item):not(.fluent-button):not(.fluent-toggle):not(.fluent-toggle-track):not(.fluent-toggle-thumb):not(.button-toggle-glow-surface):not(.button-edge-glow):not(.button-glow-ripple):not(.fluent-select):not(.settings-recommend-item):not(.settings-recent-item):not(.network-hero-card):not(.network-option-item):not(.network-expand-panel):not(.wallpaper-item):not(.settings-overview-wallpaper):not(.settings-accent-swatch):not(.settings-accent-entry-swatch):not(.storage-bar-wrapper):not(.storage-bar-fill):not(.legend-dot):not(.photos-toolbar-classic):not(.photos-toolbar-v2):not(.photos-tool-btn):not(.photos-adjust-panel):not(.photos-info-panel):not(.photos-viewer):not(.photos-back-btn):not(.photos-counter):not(.photos-card):not(.photos-card-inner):not(.photos-card-caption):not(.photos-card-meta):not(.photos-search-bar):not(.photos-search-input):not(.photos-retry-btn):not(.photos-wallpaper-menu):not(.photos-wpmenu-item):not(.photos-no-result) {
+body.fluent-v2 .window *:not(.fluent-setting-item):not(.fw-nav-item):not(.fluent-button):not(.fluent-toggle):not(.fluent-toggle-track):not(.fluent-toggle-thumb):not(.button-toggle-glow-surface):not(.button-edge-glow):not(.button-glow-ripple):not(.fluent-select):not(.settings-recommend-item):not(.settings-recent-item):not(.network-hero-card):not(.network-option-item):not(.network-expand-panel):not(.wallpaper-item):not(.settings-overview-wallpaper):not(.settings-accent-swatch):not(.settings-accent-entry-swatch):not(.storage-bar-wrapper):not(.storage-bar-fill):not(.legend-dot):not(.photos-toolbar-classic):not(.photos-toolbar-v2):not(.photos-tool-btn):not(.photos-adjust-panel):not(.photos-info-panel):not(.photos-viewer):not(.photos-back-btn):not(.photos-counter):not(.photos-card):not(.photos-card-inner):not(.photos-card-caption):not(.photos-card-meta):not(.photos-search-bar):not(.photos-search-input):not(.photos-retry-btn):not(.photos-wallpaper-menu):not(.photos-wpmenu-item):not(.photos-no-result):not(.rb-root):not(.rb-root *) {
     background-color: transparent;
 }
 
@@ -1347,11 +1347,11 @@ body.fluent-v2.dark-mode .calc-btn {
 }
 
 body.fluent-v2 .calc-btn-operator {
-    background: rgba(var(--accent-rgb, 0, 120, 212), 0.2) !important;
+    background: rgba(var(--accent-rgb, 103, 80, 164), 0.2) !important;
 }
 
 body.fluent-v2 .calc-btn-equals {
-    background: linear-gradient(135deg, rgba(var(--accent-rgb, 0, 120, 212), 0.6), var(--accent-hover)) !important;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb, 103, 80, 164), 0.6), var(--accent-hover)) !important;
     color: white !important;
 }
 
@@ -1597,7 +1597,7 @@ body.fluent-v2 .fluent-input-dialog-input {
 
 body.fluent-v2 .fluent-input-dialog-input:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(var(--accent-rgb, 0, 120, 212), 0.25);
+    box-shadow: 0 0 0 2px rgba(var(--accent-rgb, 103, 80, 164), 0.25);
 }
 
 body.fluent-v2.dark-mode .fluent-input-dialog-input {
@@ -1836,3 +1836,10 @@ body.fluent-v2.dark-mode .appshop-category-card:hover,
 body.fluent-v2.dark-mode .worldclock-card:hover {
     background-color: var(--fluent-card-bg-dark-hover) !important;
 }
+
+/* ===== RynoOS 数据导出：滑动确认 ===== */
+.ryno-slide-dialog .fluent-dialog-content{padding:20px 24px}
+.ryno-slide-thumb{transition:left .12s ease;touch-action:none;-webkit-user-select:none;user-select:none}
+.ryno-slide-thumb:active{transition:none}
+.ryno-slide-fill{transition:width .08s linear}
+.ryno-slide-dialog .fluent-dialog-header .fluent-dialog-title{font-size:16px;font-weight:600}

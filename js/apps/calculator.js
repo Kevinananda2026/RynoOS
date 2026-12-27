@@ -1054,7 +1054,7 @@ const CalculatorApp = {
                 margin: 0;
                 padding: var(--calc-mode-pad-y) var(--calc-mode-pad-x);
                 border-radius: 999px;
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.12);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.12);
                 color: var(--accent);
                 font-size: var(--calc-mode-font-size);
                 font-weight: 600;
@@ -1167,7 +1167,7 @@ const CalculatorApp = {
             }
 
             .calc-btn:hover {
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.12) !important;
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.12) !important;
                 transform: scale(1.015);
             }
 
@@ -1176,7 +1176,7 @@ const CalculatorApp = {
             }
 
             .calc-btn-operator {
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.13) !important;
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.13) !important;
                 color: var(--accent);
                 font-weight: 600;
             }
@@ -1189,7 +1189,7 @@ const CalculatorApp = {
 
             .calc-btn-equals {
                 background: var(--accent) !important;
-                border-color: rgba(var(--accent-rgb, 0, 120, 212), 0.4);
+                border-color: rgba(var(--accent-rgb, 103, 80, 164), 0.4);
                 color: #fff;
                 font-weight: 700;
             }
@@ -1257,7 +1257,7 @@ const CalculatorApp = {
 
             .calculator-history-item:hover,
             .calc-secondary-button:hover {
-                background: rgba(var(--accent-rgb, 0, 120, 212), 0.12);
+                background: rgba(var(--accent-rgb, 103, 80, 164), 0.12);
             }
 
             .calculator-history-item strong {

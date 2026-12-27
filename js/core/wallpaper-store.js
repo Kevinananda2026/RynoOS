@@ -9,8 +9,8 @@ const WallpaperStore = {
     STORE_NAME: 'wallpapers',
     REF_PREFIX: 'wallpaper-cache:',
     DEFAULTS: {
-        desktop: 'Theme/Picture/Fluent-2.png',
-        lock: 'Theme/Picture/Fluent-1.png'
+        desktop: 'Theme/Picture/Mountain-water-4K.png',
+        lock: 'Theme/Picture/Mountain-water-4K.png'
     },
     _dbPromise: null,
     _objectUrls: new Map(),
@@ -38,6 +38,7 @@ const WallpaperStore = {
 
     isBuiltIn(value) {
         const raw = String(value || '').replace(/\\/g, '/').replace(/^\.\//, '');
+        if (typeof AnimatedWallpapers !== 'undefined' && AnimatedWallpapers.isDynamic(raw)) return true;
         return raw.startsWith('Theme/') || raw.startsWith('/Theme/');
     },
 

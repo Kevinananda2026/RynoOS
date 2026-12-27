@@ -64,7 +64,7 @@
 
 #oobe-screen.dark-mode .oobe-option-btn.active {
     border-color: var(--accent) !important;
-    background-color: rgba(var(--accent-rgb, 0, 120, 212), 0.2) !important;
+    background-color: rgba(var(--accent-rgb, 103, 80, 164), 0.2) !important;
 }
 
 #oobe-screen.dark-mode .fluent-segmented,
@@ -138,8 +138,8 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
 .oobe-background {
     background-position: center;
     background-size: cover;
-    transform: scale(1.08);
-    filter: saturate(0.94);
+    transform: scale(1.06);
+    filter: saturate(1.02);
     transition: filter 1500ms cubic-bezier(0.16, 1, 0.3, 1), transform 1700ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -180,14 +180,14 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
 }
 
 #oobe-screen.oobe-completing .oobe-background {
-    transform: scale(1.16);
-    filter: blur(18px) saturate(1.08) brightness(0.72);
+    transform: scale(1.03);
+    filter: saturate(1.04);
 }
 
 #oobe-screen.oobe-completing .oobe-background-mask {
-    background: rgba(19, 28, 45, 0.34);
-    backdrop-filter: blur(29px) saturate(145%);
-    -webkit-backdrop-filter: blur(29px) saturate(145%);
+    background: rgba(14, 22, 38, 0.24);
+    backdrop-filter: blur(3px) saturate(115%);
+    -webkit-backdrop-filter: blur(3px) saturate(115%);
 }
 
 #oobe-screen.oobe-completing .oobe-shell {
@@ -223,42 +223,96 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
     display: flex;
     align-items: center;
     flex-direction: column;
-    gap: clamp(68px, 10vh, 112px);
+    gap: 18px;
     text-align: center;
+    padding: 0 32px;
+}
+
+/* macOS「欢迎使用」风格：圆形头像 + 光环 */
+.oobe-completion-avatar-wrap {
+    position: relative;
+    width: clamp(104px, 12vw, 136px);
+    height: clamp(104px, 12vw, 136px);
+    border-radius: 50%;
+    padding: 4px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.18));
+    box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.32),
+        0 0 0 1px rgba(255, 255, 255, 0.28),
+        0 0 68px rgba(var(--accent-rgb, 103, 80, 164), 0.42);
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.82);
+}
+
+#oobe-screen.oobe-completion-visible .oobe-completion-avatar-wrap {
+    animation: oobe-completion-avatar-in 900ms cubic-bezier(0.16, 1.34, 0.32, 1) both;
+}
+
+@keyframes oobe-completion-avatar-in {
+    0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.82); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.oobe-completion-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: rgba(255, 255, 255, 0.16);
 }
 
 .oobe-completion-title {
     margin: 0;
     color: #fff;
-    font-size: clamp(56px, 8.4vw, 138px);
-    font-weight: 720;
-    line-height: 1;
-    letter-spacing: 0.12em;
-    text-indent: 0.12em;
+    font-size: clamp(34px, 4.6vw, 54px);
+    font-weight: 660;
+    line-height: 1.12;
+    letter-spacing: 0.01em;
     opacity: 0;
-    transform: translate3d(0, 26px, 0) scale(0.04);
-    filter: blur(16px);
-    text-shadow: 0 5px 30px rgba(0, 0, 0, 0.28), 0 0 52px rgba(var(--accent-rgb, 0, 120, 212), 0.5);
+    transform: translate3d(0, 20px, 0);
+    filter: blur(10px);
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.3), 0 0 46px rgba(var(--accent-rgb, 103, 80, 164), 0.42);
 }
 
 #oobe-screen.oobe-completion-visible .oobe-completion-title {
-    animation: oobe-completion-title-in 1050ms cubic-bezier(0.16, 1.42, 0.32, 1) both;
+    animation: oobe-completion-title-in 900ms 120ms cubic-bezier(0.16, 1.28, 0.32, 1) both;
 }
 
 @keyframes oobe-completion-title-in {
-    0% { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.04); filter: blur(16px); letter-spacing: -0.08em; }
-    58% { opacity: 1; transform: translate3d(0, -8px, 0) scale(1.08); filter: blur(0); }
-    78% { transform: translate3d(0, 3px, 0) scale(0.97); }
-    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); letter-spacing: 0.12em; }
+    0% { opacity: 0; transform: translate3d(0, 20px, 0); filter: blur(10px); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+
+.oobe-completion-subtitle {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: clamp(15px, 1.6vw, 20px);
+    font-weight: 450;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.34);
+}
+
+#oobe-screen.oobe-completion-visible .oobe-completion-subtitle {
+    animation: oobe-completion-subtitle-in 760ms 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes oobe-completion-subtitle-in {
+    0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .oobe-completion-button {
-    min-width: 148px;
-    height: 48px;
-    padding: 0 28px;
+    min-width: 138px;
+    height: 46px;
+    padding: 0 30px;
+    margin-top: 12px;
     border: 1px solid rgba(255, 255, 255, 0.34);
-    border-radius: 13px;
-    background: rgba(255, 255, 255, 0.88);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
     color: #152033;
     box-shadow: 0 14px 38px rgba(0, 0, 0, 0.22), inset 0 1px rgba(255, 255, 255, 0.8);
     font: inherit;
@@ -275,13 +329,13 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
 #oobe-screen.oobe-completion-visible .oobe-completion-button {
     opacity: 1;
     transform: translateY(0) scale(1);
-    animation: oobe-completion-button-in 620ms 500ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation: oobe-completion-button-in 620ms 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
     pointer-events: auto;
 }
 
 .oobe-completion-button:hover { transform: translateY(-2px) scale(1.025); background: #fff; }
 .oobe-completion-button:active { transform: translateY(0) scale(0.975); }
-.oobe-completion-button:focus-visible { outline: 3px solid rgba(var(--accent-rgb, 0, 120, 212), 0.72); outline-offset: 4px; }
+.oobe-completion-button:focus-visible { outline: 3px solid rgba(var(--accent-rgb, 103, 80, 164), 0.72); outline-offset: 4px; }
 .oobe-completion-button:disabled { pointer-events: none; opacity: 0.55 !important; }
 
 @keyframes oobe-completion-button-in {
@@ -298,7 +352,7 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
     border-radius: 50%;
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.05);
-    background: radial-gradient(circle, rgba(var(--accent-rgb, 0, 120, 212), 0.3) 0, rgba(var(--accent-rgb, 0, 120, 212), 0.08) 34%, transparent 70%);
+    background: radial-gradient(circle, rgba(var(--accent-rgb, 103, 80, 164), 0.3) 0, rgba(var(--accent-rgb, 103, 80, 164), 0.08) 34%, transparent 70%);
 }
 
 #oobe-screen.oobe-completion-visible .oobe-completion-glow {
@@ -460,7 +514,7 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
     overflow: auto;
     padding: 28px 14px 18px 4px;
     scrollbar-width: thin;
-    scrollbar-color: rgba(var(--accent-rgb, 0, 120, 212), 0.4) transparent;
+    scrollbar-color: rgba(var(--accent-rgb, 103, 80, 164), 0.4) transparent;
 }
 
 .oobe-panel h1 {
@@ -512,7 +566,7 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
     border-color: var(--accent) !important;
     background: var(--accent) !important;
     color: #fff !important;
-    box-shadow: 0 8px 20px rgba(var(--accent-rgb, 0, 120, 212), 0.24);
+    box-shadow: 0 8px 20px rgba(var(--accent-rgb, 103, 80, 164), 0.24);
 }
 
 #oobe-screen .fluent-btn-primary:hover:not(:disabled) {
@@ -600,7 +654,7 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
 }
 
 .oobe-next-button:focus-visible {
-    box-shadow: 0 0 0 3px var(--bg-primary), 0 0 0 5px rgba(var(--accent-rgb, 0, 120, 212), 0.5);
+    box-shadow: 0 0 0 3px var(--bg-primary), 0 0 0 5px rgba(var(--accent-rgb, 103, 80, 164), 0.5);
 }
 
 .oobe-next-button.is-disabled,
@@ -825,7 +879,7 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
 
 .oobe-option-btn.active {
     border-color: var(--accent);
-    background: rgba(var(--accent-rgb, 0, 120, 212), 0.12);
+    background: rgba(var(--accent-rgb, 103, 80, 164), 0.12);
 }
 
 .oobe-language-mark {
@@ -834,7 +888,7 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
     height: 44px;
     place-items: center;
     border-radius: 8px;
-    background: rgba(var(--accent-rgb, 0, 120, 212), 0.12);
+    background: rgba(var(--accent-rgb, 103, 80, 164), 0.12);
     color: var(--accent);
     font-size: 17px;
     font-weight: 700;
@@ -950,6 +1004,21 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+.oobe-wallpaper-grid button.oobe-wallpaper-dynamic {
+    background: #0d1328;
+}
+
+.oobe-wallpaper-grid .oobe-dynamic-preview {
+    display: block;
+    position: absolute;
+    inset: 0;
+}
+
+.oobe-wallpaper-grid .oobe-dynamic-preview .ryno-anim-layer {
+    position: absolute;
+    inset: 0;
 }
 
 .oobe-setting-card,
@@ -1152,9 +1221,9 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
 .oobe-preview-nav-row span { width: var(--placeholder-width); height: 7px; }
 
 .oobe-preview-nav-row.active {
-    border-color: rgba(var(--accent-rgb, 0, 120, 212), 0.55);
-    background: rgba(var(--accent-rgb, 0, 120, 212), 0.25);
-    box-shadow: inset 3px 0 var(--oobe-preview-accent, #0078d4);
+    border-color: rgba(var(--accent-rgb, 103, 80, 164), 0.55);
+    background: rgba(var(--accent-rgb, 103, 80, 164), 0.25);
+    box-shadow: inset 3px 0 var(--oobe-preview-accent, #6750a4);
 }
 
 .oobe-preview-nav-row.active i { background: rgba(255, 255, 255, 0.88); }
@@ -1194,14 +1263,14 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
     height: 54px;
     flex: 0 0 54px;
     border-radius: 12px;
-    background: linear-gradient(145deg, rgba(var(--accent-rgb, 0, 120, 212), 0.42), rgba(102, 199, 210, 0.22));
+    background: linear-gradient(145deg, rgba(var(--accent-rgb, 103, 80, 164), 0.42), rgba(102, 199, 210, 0.22));
     box-shadow: 0 6px 14px rgba(20, 28, 40, 0.15);
 }
 
 .oobe-preview-device-copy { display: grid; gap: 7px; width: 45%; }
 .oobe-preview-device-copy b { width: 82%; height: 12px; }
 .oobe-preview-device-copy span { width: 62%; height: 7px; }
-.oobe-preview-device-copy small { width: 38%; height: 6px; background: rgba(var(--accent-rgb, 0, 120, 212), 0.5); }
+.oobe-preview-device-copy small { width: 38%; height: 6px; background: rgba(var(--accent-rgb, 103, 80, 164), 0.5); }
 .oobe-preview-section-heading { width: 30%; height: 11px; margin-bottom: 8px; }
 .oobe-preview-recommendations { display: grid; gap: 9px; }
 
@@ -1532,8 +1601,8 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
 }
 
 #oobe-screen .oobe-fingo-key-row .fluent-btn-primary {
-    border-color: rgba(var(--accent-rgb, 0, 120, 212), 0.5) !important;
-    box-shadow: inset 3px 0 0 var(--accent), 0 4px 16px rgba(var(--accent-rgb, 0, 120, 212), 0.18);
+    border-color: rgba(var(--accent-rgb, 103, 80, 164), 0.5) !important;
+    box-shadow: inset 3px 0 0 var(--accent), 0 4px 16px rgba(var(--accent-rgb, 103, 80, 164), 0.18);
 }
 
 #oobe-screen .oobe-fingo-key-row .fluent-btn .fluent-btn-text {
@@ -1836,4 +1905,158 @@ body.oobe-dark-dialog-mode .fluent-toast-message { color: #b7bbc3; }
     }
 
     .oobe-tilt-target { transform: none !important; }
+}
+
+/* ===== RynoOS 27.0 Beta: Human Verification Modal ===== */
+.oobe-captcha-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: oobe-captcha-fade 0.2s ease-out;
+}
+.oobe-captcha-card {
+    width: min(440px, calc(100vw - 48px));
+    background: var(--oobe-card-bg, #ffffff);
+    color: var(--oobe-card-fg, #1b1b1b);
+    border-radius: 14px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+    padding: 28px 26px 22px;
+    box-sizing: border-box;
+    animation: oobe-captcha-pop 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+body.dark-mode .oobe-captcha-card { background: #202020; color: #f5f5f5; }
+.oobe-captcha-title {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+}
+.oobe-captcha-subtitle {
+    margin: 0 0 18px;
+    font-size: 13px;
+    opacity: 0.75;
+    text-align: center;
+}
+.oobe-captcha-shapes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    min-height: 120px;
+    padding: 16px 8px;
+    background: rgba(127, 127, 127, 0.08);
+    border-radius: 10px;
+    border: 1px solid rgba(127, 127, 127, 0.18);
+}
+.oobe-captcha-shape {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 84px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.12s ease, background 0.12s ease;
+}
+.oobe-captcha-shape:hover { background: rgba(103, 80, 164, 0.12); transform: scale(1.06); }
+.oobe-captcha-shape:active { transform: scale(0.94); }
+.oobe-captcha-shape svg { display: block; }
+.oobe-captcha-error {
+    min-height: 18px;
+    margin: 10px 0 4px;
+    font-size: 12.5px;
+    color: #e81123;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+.oobe-captcha-error.show { opacity: 1; }
+.oobe-captcha-error.wobble { animation: oobe-captcha-wobble 0.3s ease; }
+.oobe-captcha-toolbar {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 14px;
+    min-height: 36px;
+}
+.oobe-captcha-btn {
+    border: 1px solid rgba(127, 127, 127, 0.35);
+    background: rgba(127, 127, 127, 0.1);
+    color: inherit;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.12s ease, opacity 0.2s ease;
+}
+.oobe-captcha-btn:hover { background: rgba(127, 127, 127, 0.22); }
+.oobe-captcha-btn.skip { background: rgba(103, 80, 164, 0.9); border-color: transparent; color: #fff; }
+.oobe-captcha-btn.skip:hover { background: rgba(103, 80, 164, 1); }
+.oobe-captcha-btn.hidden { display: none; }
+.oobe-captcha-localnote {
+    margin-top: 14px;
+    font-size: 11px;
+    opacity: 0.55;
+    text-align: center;
+    line-height: 1.5;
+}
+@keyframes oobe-captcha-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes oobe-captcha-pop { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes oobe-captcha-wobble {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+    100% { transform: translateX(0); }
+}
+
+/* OOBE 数据导入步骤：按钮居中 */
+.oobe-actions.is-centered{justify-content:center}
+
+/* ===== OOBE RynoOS for Car 询问步骤 (1.2) ===== */
+.oobe-car-hero{
+  position:relative;width:100%;height:100%;min-height:280px;border-radius:26px;overflow:hidden;
+  background:
+    radial-gradient(700px 380px at 78% -8%,rgba(90,150,255,.35),transparent 60%),
+    radial-gradient(500px 340px at 8% 108%,rgba(0,220,180,.22),transparent 55%),
+    linear-gradient(160deg,#101a2b,#080e16);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#f5f7fa;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.oobe-car-hero-badge{position:absolute;top:18px;right:18px;font-size:11px;font-weight:800;letter-spacing:1px;padding:4px 9px;border-radius:6px;background:linear-gradient(120deg,#ffb648,#ff8a3d);color:#2a1600}
+.oobe-car-hero-glyph{width:96px;height:96px;margin-bottom:10px;display:grid;place-items:center;background:rgba(103,80,164,.16);border:1px solid rgba(160,140,220,.35);border-radius:26px;box-shadow:0 10px 34px rgba(103,80,164,.28)}
+.oobe-car-hero-glyph img{width:60px;height:60px;filter:brightness(0) saturate(100%) invert(42%) sepia(60%) saturate(700%) hue-rotate(230deg)}
+.oobe-car-hero-title{font-size:24px;font-weight:800;letter-spacing:.3px}
+.oobe-car-hero-sub{font-size:13px;color:#9db0c6}
+
+/* Legal step: skip button (lets users proceed without accepting terms) */
+#oobe-screen .oobe-actions > .oobe-skip-legal {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 0 18px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--oobe-control-bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 160ms ease;
+}
+#oobe-screen .oobe-actions > .oobe-skip-legal:hover {
+    background: var(--oobe-control-hover);
+}
+#oobe-screen.dark-mode .oobe-skip-legal {
+    color: var(--text-primary);
 }

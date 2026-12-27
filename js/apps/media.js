@@ -41,6 +41,7 @@ const MediaApp = {
     isRestoring: false,
     audioElement: null,
     audioHost: null,
+    _codecWarnShown: false,
     pendingPlaybackState: null,
     suppressNextPageAnimation: false,
     _lastPlaybackSaveAt: 0,
@@ -124,7 +125,9 @@ const MediaApp = {
             return this.audioElement || null;
         }
         if (current?.type === 'video') {
-            return this.container?.querySelector('video#media-player-element') || null;
+            return this.container?.querySelector('video#media-expanded-video')
+                || this.container?.querySelector('video#media-player-element')
+                || null;
         }
 
         return this.audioElement || this.container?.querySelector('#media-player-element') || null;
@@ -205,7 +208,9 @@ const MediaApp = {
 
     async loadFile(fileId) {
         const node = typeof State !== 'undefined' && State.findNode ? State.findNode(fileId) : null;
-        if (!node || node.type !== 'file' || this.getExt(node.name) !== 'mp3') return false;
+        const nodeExt = this.getExt(node?.name || '');
+        if (!node || node.type !== 'file'
+            || (!this.audioTypes.has(nodeExt) && !this.videoTypes.has(nodeExt))) return false;
 
         await this.ensureLibraryReady();
         const stableId = `fs-${node.id}`;
@@ -224,6 +229,7 @@ const MediaApp = {
         this.library.push(item);
         this.currentIndex = this.library.length - 1;
         this.activeView = 'now';
+        this.playerExpanded = true;
         this.persistMediaItem(item);
         this.saveLibraryManifest();
         this.render();
@@ -406,6 +412,7 @@ const MediaApp = {
                 speed: '倍速',
                 volume: '音量',
                 fullscreen: '全屏',
+                exitFullscreen: '退出全屏',
                 frequent: '高频播放',
                 forYou: '猜你喜欢',
                 settings: '设置',
@@ -425,7 +432,8 @@ const MediaApp = {
                 expand: '展开播放界面',
                 collapse: '收起播放界面',
                 skipBack: '后退 10 秒',
-                skipForward: '前进 10 秒'
+                skipForward: '前进 10 秒',
+                videoCodecError: '此视频的视频编码不受浏览器支持（常见为 HEVC/H.265），画面无法显示，请转换为 H.264 后重新导入。'
             },
             en: {
                 app: 'Multimedia',
@@ -449,6 +457,7 @@ const MediaApp = {
                 speed: 'Speed',
                 volume: 'Volume',
                 fullscreen: 'Fullscreen',
+                exitFullscreen: 'Exit fullscreen',
                 frequent: 'Frequent plays',
                 forYou: 'For You',
                 settings: 'Settings',
@@ -468,7 +477,8 @@ const MediaApp = {
                 expand: 'Expand player',
                 collapse: 'Collapse player',
                 skipBack: 'Back 10 seconds',
-                skipForward: 'Forward 10 seconds'
+                skipForward: 'Forward 10 seconds',
+                videoCodecError: 'This video codec is not supported by your browser (often HEVC/H.265), so the picture cannot be displayed. Convert it to H.264 and import it again.'
             }
         };
         const lang = this.getLanguage();
@@ -537,6 +547,11 @@ const MediaApp = {
         }
 
         const renderMediaPage = (view, pageEl) => {
+            // 竞态防护：FluentWindow.navigate 用 170ms 延迟回调渲染页面，
+            // 若期间异步事件（切歌/fsChange/语言切换等）触发了整帧 render()，
+            // 旧 pageEl 已脱离文档。此时必须直接返回，否则会篡改共享状态、
+            // 把事件二次绑到新容器，导致音乐库与播放页状态错乱、视觉重叠。
+            if (!pageEl || !pageEl.isConnected) return;
             const pagePlaybackState = isInitialFrameRender ? initialPlaybackState : this.capturePlaybackState();
             const pageCurrentBeforeRender = this.activeItem;
             const pagePreservedAudio = isInitialFrameRender
@@ -552,6 +567,9 @@ const MediaApp = {
                     this.playerExpanded = true;
                 } else {
                     this.activeView = view;
+                    // 从播放页切到音乐库等其它视图时，必须收起展开的播放页，
+                    // 否则 .media-expanded 浮层会一直盖在库页面上造成"重合"。
+                    this.playerExpanded = false;
                 }
             }
 
@@ -1459,11 +1477,13 @@ const MediaApp = {
     renderExpandedPlayer(item) {
         const coverStyle = `background:${this.getArtBackgroundValue(item)}`;
         return `
-            <section class="media-expanded ${this.playerExpanded ? 'active' : ''}" style="${this.getExpandedThemeStyle(item)}">
+            <section class="media-expanded ${this.playerExpanded ? 'active' : ''} ${item?.type === 'video' ? 'video-mode' : ''}" style="${this.getExpandedThemeStyle(item)}">
                 <div class="media-expanded-bg" style="${coverStyle}"></div>
                 <button class="media-collapse-btn" data-action="collapse-player" title="${this.localText('collapse')}">${this.symbolIcon('Chevron Down.svg')}</button>
                 <div class="media-expanded-art" style="${coverStyle}">
-                    ${item?.coverUrl ? '' : this.symbolIcon(item?.type === 'video' ? 'Video Player.svg' : 'Music.svg', 'media-expanded-placeholder-icon')}
+                    ${item?.type === 'video'
+                        ? `<video id="media-expanded-video" class="media-expanded-video" playsinline preload="metadata"></video><button class="media-expanded-fullscreen" data-action="fullscreen" type="button" title="${this.localText('fullscreen')}">${this.symbolIcon('Maximize.svg')}</button>`
+                        : (item?.coverUrl ? '' : this.symbolIcon(item?.type === 'video' ? 'Video Player.svg' : 'Music.svg', 'media-expanded-placeholder-icon'))}
                 </div>
                 <div class="media-expanded-info">
                     <div>
@@ -1621,6 +1641,11 @@ const MediaApp = {
         this.container.querySelectorAll('[data-action]').forEach((button) => {
             button.addEventListener('click', (event) => this.handleAction(button.dataset.action, event));
         });
+
+        if (!this._fullscreenBound && typeof document !== 'undefined') {
+            this._fullscreenBound = true;
+            document.addEventListener('fullscreenchange', () => this.updateFullscreenButton());
+        }
 
         const playerBar = this.container.querySelector('.media-player-bar:not(.is-hidden)');
         if (playerBar) {
@@ -1840,10 +1865,37 @@ const MediaApp = {
             case 'collapse-player':
                 this.setExpandedPlayer(false);
                 break;
+            case 'fullscreen':
+                event?.stopPropagation();
+                this.toggleFullscreen();
+                break;
             case 'toggle-sidebar':
                 this.container?.querySelector('.media-app')?.classList.toggle('sidebar-collapsed');
                 break;
         }
+    },
+
+    async toggleFullscreen() {
+        const current = this.activeItem;
+        if (!current || current.type !== 'video') return;
+        const video = this.container?.querySelector('video#media-expanded-video') || this.mediaElement;
+        if (!video) return;
+        try {
+            if (document.fullscreenElement) {
+                await document.exitFullscreen();
+            } else {
+                await video.requestFullscreen();
+            }
+        } catch (_) { /* fullscreen may be unsupported or rejected */ }
+        this.updateFullscreenButton();
+    },
+
+    updateFullscreenButton() {
+        const button = this.container?.querySelector('.media-expanded-fullscreen');
+        if (!button) return;
+        const isFullscreen = !!document.fullscreenElement;
+        button.title = isFullscreen ? this.localText('exitFullscreen') : this.localText('fullscreen');
+        button.innerHTML = this.symbolIcon(isFullscreen ? 'Minimize.svg' : 'Maximize.svg');
     },
 
     setExpandedPlayer(active) {
@@ -1863,9 +1915,9 @@ const MediaApp = {
             this.playerExpanded = true;
             app.classList.remove('player-collapsing');
             app.classList.add('player-expanded');
-            requestAnimationFrame(() => {
-                expanded.classList.add('active');
-            });
+            // 同步加 active，不依赖 rAF：后台窗口/标签页里 rAF 会被节流甚至暂停，
+            // 若此时 render() 重建 DOM，会出现"播放条已隐藏但播放页还没出现"的中间态。
+            expanded.classList.add('active');
             return;
         }
 
@@ -1873,6 +1925,10 @@ const MediaApp = {
         app.classList.remove('player-expanded');
         app.classList.add('player-collapsing');
         expanded.classList.remove('active');
+        // 收起动画的原点要在移除 player-expanded 之后重新测量，
+        // 否则窗口 resize/侧栏收起后 --media-collapse-* 是过期值，
+        // 收缩动画会把播放页药丸定位到错误位置，浮在库列表上方造成"重合"。
+        this.updateExpandedAnimationOrigin();
         this.expandTransitionTimer = setTimeout(() => {
             app.classList.remove('player-collapsing');
         }, 800);
@@ -2436,6 +2492,7 @@ const MediaApp = {
         if (!media) return;
 
         if (media.dataset.itemId !== current.id) {
+            this._codecWarnShown = false;
             media.src = current.url;
             media.dataset.itemId = current.id;
             media.load();
@@ -2576,6 +2633,30 @@ const MediaApp = {
         }
         this.updateProgressUi();
         this.refreshTrackListOnly();
+
+        if (current?.type === 'video' && media && media.tagName === 'VIDEO'
+            && Number.isFinite(media.duration) && media.duration > 0
+            && !media.videoWidth && !media.videoHeight && !media.error) {
+            this.showCodecWarning();
+        }
+    },
+
+    showCodecWarning() {
+        if (this._codecWarnShown) return;
+        this._codecWarnShown = true;
+        const message = this.localText('videoCodecError');
+        if (typeof FluentUI !== 'undefined' && typeof FluentUI.Toast === 'function') {
+            FluentUI.Toast({ title: this.localText('video'), message, type: 'warning' });
+            return;
+        }
+        const art = this.container?.querySelector('.media-expanded-art');
+        if (art) {
+            const tip = document.createElement('div');
+            tip.className = 'media-codec-tip';
+            tip.textContent = message;
+            tip.style.cssText = 'position:absolute;left:12px;right:12px;bottom:12px;z-index:6;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;line-height:1.5;';
+            art.appendChild(tip);
+        }
     },
 
     loadDuration(item) {
@@ -2726,7 +2807,7 @@ const MediaApp = {
                 color: var(--text-primary);
             }
             .media-fw-app {
-                --media-accent: var(--accent, #0078d4);
+                --media-accent: var(--accent, #6750a4);
                 --media-pill-scroll-tail: 132px;
                 position: relative;
                 display: block !important;
@@ -2814,7 +2895,7 @@ const MediaApp = {
             .media-home-card.is-featured { min-height: 210px; }
             .media-home-card:hover {
                 transform: translateY(-2px);
-                border-color: rgba(var(--accent-rgb, 0, 120, 212), .36);
+                border-color: rgba(var(--accent-rgb, 103, 80, 164), .36);
                 box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
             }
             .media-home-card.active {
@@ -2887,7 +2968,7 @@ const MediaApp = {
                 cursor: pointer;
             }
             .media-track:hover { background: var(--bg-hover); }
-            .media-track.active { background: rgba(var(--accent-rgb, 0, 120, 212), .14); }
+            .media-track.active { background: rgba(var(--accent-rgb, 103, 80, 164), .14); }
             .media-track-index,
             .media-track-type,
             .media-track-duration { color: var(--text-secondary); font-size: 12px; }
@@ -3051,8 +3132,12 @@ const MediaApp = {
             .media-expanded::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, color-mix(in srgb, var(--bg-primary) 88%, transparent), color-mix(in srgb, var(--bg-primary) 74%, transparent)); }
             .media-expanded > *:not(.media-expanded-bg) { position: relative; z-index: 2; }
             .media-collapse-btn { position: absolute !important; top: 18px; left: 22px; }
-            .media-expanded-art { grid-area: art; justify-self: end; width: min(34vw, 330px); aspect-ratio: 1; border-radius: 24px; background-position: center !important; background-size: cover !important; box-shadow: 0 18px 50px rgba(0,0,0,.25); display: grid; place-items: center; }
+            .media-expanded-art { grid-area: art; justify-self: end; width: min(34vw, 330px); aspect-ratio: 1; border-radius: 24px; background-position: center !important; background-size: cover !important; box-shadow: 0 18px 50px rgba(0,0,0,.25); display: grid; place-items: center; overflow: hidden; }
             .media-expanded-placeholder-icon { width: 72px; height: 72px; filter: invert(1); opacity: .8; }
+            .media-expanded-video { width: 100%; height: 100%; object-fit: contain; background: #000; border-radius: 24px; display: block; }
+            .media-expanded-fullscreen { position: absolute; right: 10px; bottom: 10px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.22); cursor: pointer; }
+            .media-expanded-fullscreen .media-symbol { width: 16px; height: 16px; filter: brightness(0) invert(1) !important; }
+            .media-expanded-fullscreen:hover { background: rgba(0,0,0,.75); }
             .media-expanded-info { grid-area: info; min-width: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
             .media-expanded-info h2 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(28px, 4vw, 46px); }
             .media-expanded-info p { margin: 7px 0 0; color: var(--text-secondary); font-size: 17px; }
@@ -3228,6 +3313,55 @@ const MediaApp = {
                 transform: scale(1) !important;
                 clip-path: inset(0 0 0 0 round 0) !important;
             }
+            /* ===== 视频模式：16:9 大画面在上，控制在下方 ===== */
+            .media-expanded.video-mode {
+                grid-template-columns: minmax(0,1fr) !important;
+                grid-template-areas: 'art' 'info' 'progress' 'controls' 'aux' !important;
+                justify-items: center !important;
+                align-content: start !important;
+                gap: clamp(8px, 1.4cqh, 14px) !important;
+                padding: clamp(14px, 2.6cqh, 28px) clamp(18px, 3cqw, 40px) !important;
+                overflow-y: auto !important;
+            }
+            .media-expanded.video-mode .media-expanded-art {
+                position: relative;
+                width: 100% !important;
+                max-width: 100% !important;
+                aspect-ratio: auto !important;
+                height: auto !important;
+                justify-self: center !important;
+                border-radius: 14px !important;
+            }
+            .media-expanded.video-mode .media-expanded-video {
+                width: 100% !important;
+                height: auto !important;
+                max-height: 70vh;
+                border-radius: 14px !important;
+            }
+            .media-expanded.video-mode .media-expanded-info {
+                width: min(100%, 760px);
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                text-align: center;
+            }
+            .media-expanded.video-mode .media-expanded-info h2 { font-size: clamp(20px, 2.6cqw, 30px); }
+            .media-expanded.video-mode .media-expanded-progress-row,
+            .media-expanded.video-mode .media-expanded-controls,
+            .media-expanded.video-mode .media-expanded-aux { width: min(100%, 760px); }
+            .media-expanded.video-mode .media-expanded-aux { display: flex; justify-content: center; }
+            /* 视频播放时关闭模糊背景合成，避免掉帧卡顿 */
+            .media-expanded.video-mode {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                background: #0b0d10 !important;
+            }
+            .media-expanded.video-mode::before,
+            .media-expanded.video-mode::after,
+            .media-expanded.video-mode .media-expanded-bg {
+                display: none !important;
+                animation: none !important;
+            }
             .media-expanded::before {
                 content: '';
                 position: absolute;
@@ -3237,9 +3371,9 @@ const MediaApp = {
                 opacity: .96;
                 background:
                     radial-gradient(circle at 12% 20%, color-mix(in srgb, var(--media-theme-a,#5ac8fa) 96%, transparent), transparent 28%),
-                    radial-gradient(circle at 86% 14%, color-mix(in srgb, var(--media-theme-b,#0078d4) 90%, transparent), transparent 32%),
+                    radial-gradient(circle at 86% 14%, color-mix(in srgb, var(--media-theme-b,#6750a4) 90%, transparent), transparent 32%),
                     radial-gradient(circle at 66% 84%, color-mix(in srgb, var(--media-theme-c,#d8f3ff) 94%, transparent), transparent 35%),
-                    linear-gradient(145deg, var(--media-theme-a,#5ac8fa), var(--media-theme-b,#0078d4) 48%, var(--media-theme-c,#d8f3ff));
+                    linear-gradient(145deg, var(--media-theme-a,#5ac8fa), var(--media-theme-b,#6750a4) 48%, var(--media-theme-c,#d8f3ff));
                 background-size: 180% 180%;
                 filter: blur(50px) saturate(1.62) brightness(1.1);
                 animation: mediaFluentThemeDrift 14s cubic-bezier(.45,0,.2,1) infinite alternate;

@@ -1,0 +1,436 @@
+/**
+ * 「问问Daola」任务栏液态玻璃条 + Daola 思考玻璃 orb
+ * 视觉参照 glass-voice-orb-study（Source-Available Non-Commercial Study License）
+ * 本文件只含 DOM 覆盖层样式；玻璃本体由 js/core/daola-glass.js 渲染。
+ */
+
+/* ============ 根容器 ============ */
+#daola-glass-bar {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    pointer-events: none;
+}
+#daola-glass-bar.open { pointer-events: none; }
+/* 关闭时所有交互层必须完全穿透，避免隐藏输入框截获桌面点击 */
+#daola-glass-bar:not(.open) .dgb-overlay,
+#daola-glass-bar:not(.open) .dgb-overlay *,
+#daola-glass-bar:not(.open) .dgb-results,
+#daola-glass-bar:not(.open) .dgb-trace { pointer-events: none !important; }
+
+.dgb-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+/* 关闭时隐藏画布，防止残留最后一帧 */
+#daola-glass-bar:not(.open) .dgb-canvas { display: none; }
+
+/* ============ DOM 覆盖层（对齐玻璃内框） ============ */
+.dgb-overlay {
+    position: fixed;
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+    opacity: 0;
+    transition: opacity .22s ease;
+}
+/* 回答态：文字靠上排（长文本从顶部开始读） */
+#daola-glass-bar[data-mode="answer"] .dgb-overlay { align-items: start; }
+#daola-glass-bar.open .dgb-overlay { opacity: 1; }
+#daola-glass-bar[data-mode="thinking"] .dgb-overlay .dgb-ask,
+#daola-glass-bar[data-mode="thinking"] .dgb-overlay .dgb-answer { opacity: 0; pointer-events: none; }
+
+.dgb-ask,
+.dgb-answer {
+    grid-area: 1 / 1;
+    width: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .28s ease;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 10px rgba(0, 0, 0, 0.42);
+    font: 400 15px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+#daola-glass-bar[data-mode="ask"] .dgb-ask { opacity: 1; pointer-events: auto; transition-delay: .12s; }
+#daola-glass-bar[data-mode="answer"] .dgb-answer { opacity: .96; pointer-events: auto; transition-delay: .12s; }
+
+/* ---- 输入框 + 光标辉光（参照研究工程 caret-glow） ---- */
+.dgb-ask { position: relative; padding: 0 26px; }
+
+.dgb-input {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    caret-color: rgba(255, 255, 255, 0.92);
+}
+.dgb-input::placeholder { color: rgba(255, 255, 255, 0.44); }
+
+.dgb-caret {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    width: 3px;
+    height: 22px;
+    border-radius: 999px;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(180deg, #fff6a8 0%, #fff 38%, #74f3ff 62%, #665cff 100%);
+    box-shadow:
+        0 0 8px rgba(255, 236, 156, 0.9),
+        0 0 16px rgba(93, 230, 255, 0.85),
+        0 0 28px rgba(118, 94, 255, 0.7);
+    opacity: 0;
+    pointer-events: none;
+    animation: dgbCaretGlow 1.45s ease-in-out infinite;
+}
+.dgb-caret::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 40px;
+    height: 56px;
+    border-radius: 999px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse at center,
+        rgba(255, 255, 255, 0.8) 0%,
+        rgba(255, 238, 162, 0.66) 18%,
+        rgba(93, 230, 255, 0.56) 42%,
+        rgba(118, 94, 255, 0.34) 64%,
+        rgba(93, 230, 255, 0) 100%);
+    filter: blur(10px);
+    mix-blend-mode: screen;
+}
+#daola-glass-bar[data-mode="ask"] .dgb-caret { opacity: 1; }
+#daola-glass-bar[data-mode="ask"] .dgb-ask.has-text .dgb-caret { opacity: 0; animation: none; }
+
+@keyframes dgbCaretGlow {
+    0%, 100% { opacity: .5; transform: translate(-50%, -50%) scaleY(0.92); }
+    50%      { opacity: 1;  transform: translate(-50%, -50%) scaleY(1.08); }
+}
+
+/* ---- 回答文本（高度由 JS 按内容自适应，超过上限才内部滚动） ---- */
+.dgb-answer {
+    padding: 12px 20px;
+    max-height: 100%;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+    align-self: start;
+    scrollbar-width: thin;
+}
+/* 顶部灰色：用户刚才发的问题 + 铅笔修改按钮 */
+.dgb-answer-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px 5px 11px;
+    margin-bottom: 9px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 12px;
+    line-height: 1.35;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+}
+.dgb-answer-user-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dgb-edit-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+.dgb-edit-btn:hover { background: rgba(255, 255, 255, 0.24); color: #fff; }
+.dgb-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    opacity: .62;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+}
+
+/* ============ 应用搜索结果面板（玻璃条上方） ============ */
+.dgb-results {
+    position: fixed;
+    pointer-events: auto;
+    border-radius: 18px;
+    background: rgba(26, 28, 36, 0.55);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
+    overflow: hidden auto;
+    max-height: 320px;
+    padding: 6px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .18s ease, transform .18s ease;
+}
+.dgb-results.show { opacity: 1; transform: translateY(0); }
+
+.dgb-result {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #fff;
+    font: 500 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+    cursor: pointer;
+    text-align: left;
+}
+.dgb-result:hover,
+.dgb-result.sel { background: rgba(255, 255, 255, 0.16); }
+.dgb-result img {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    flex: none;
+    pointer-events: none;
+}
+.dgb-result small {
+    margin-left: auto;
+    opacity: .55;
+    font-weight: 400;
+    font-size: 11px;
+    pointer-events: none;
+}
+
+/* ============ WebGL 回退：CSS 玻璃 ============ */
+.dgb-fallback {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: none;
+    border-radius: 46px;
+    background: rgba(255, 255, 255, 0.13);
+    backdrop-filter: blur(26px) saturate(175%);
+    -webkit-backdrop-filter: blur(26px) saturate(175%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+        0 14px 44px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        inset 0 -12px 28px rgba(255, 255, 255, 0.08);
+    transition: border-radius .35s ease, width .35s ease, height .35s ease, left .35s ease, top .35s ease;
+}
+#daola-glass-bar[data-fallback="1"] .dgb-fallback { display: block; }
+#daola-glass-bar[data-fallback="1"] .dgb-canvas { display: none; }
+#daola-glass-bar[data-fallback="1"][data-mode="thinking"] .dgb-fallback {
+    border-radius: 50%;
+}
+
+/* 六点环 CSS 回退动画（WebGL 不可用时） */
+.dgb-dots-css {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 52px;
+    height: 52px;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity .25s ease;
+    pointer-events: none;
+}
+#daola-glass-bar[data-fallback="1"][data-mode="thinking"] .dgb-dots-css { opacity: 1; }
+.dgb-dots-css i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 8px rgba(120, 220, 255, 0.75);
+    transform: rotate(calc(var(--i) * 60deg)) translateY(-18px);
+    animation: dgbDotPulse 1.25s ease-in-out infinite;
+    animation-delay: calc(var(--i) * .12s);
+}
+@keyframes dgbDotPulse {
+    0%, 100% { opacity: .35; scale: .72; }
+    50%      { opacity: 1;   scale: 1.12; }
+}
+
+/* ============ Daola App 内思考玻璃 orb ============ */
+.rda-bubble.rda-glass-think {
+    position: relative;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 2px;
+    min-height: 0;
+    display: block;
+}
+.rda-glass-orb {
+    display: block;
+    width: 88px;
+    height: 88px;
+}
+.rda-glass-think .dgb-dots-css {
+    opacity: 1;
+    width: 64px;
+    height: 64px;
+}
+.rda-glass-think .dgb-dots-css i {
+    width: 9px;
+    height: 9px;
+    margin: -4.5px;
+    transform: rotate(calc(var(--i) * 60deg)) translateY(-20px);
+}
+
+/* ============ 任务栏「搜索」胶囊（Win11 26H2 / 26300 样式） ============
+   放大镜 + 紫粉 AI 星光 + 「搜索」文字；默认收成图标，hover 展开成胶囊。
+   注意：ppt-ui.css 对 .win-tb-btn 用了 !important 强制 34x34，
+   这里用 .win-taskbar .win-tb-daola 提高优先级覆盖。 */
+.win-taskbar .win-tb-daola {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px;
+    border-radius: 17px !important;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+    position: relative;
+    transition: width .22s cubic-bezier(.2, .8, .2, 1),
+                border-radius .22s cubic-bezier(.2, .8, .2, 1),
+                background .18s ease;
+    background: transparent;
+}
+.win-taskbar .win-tb-daola:hover,
+.win-taskbar .win-tb-daola:focus-visible {
+    width: 132px !important;
+    background: rgba(255, 255, 255, 0.10) !important;
+}
+.win-taskbar.dark .win-tb-daola:hover,
+.win-taskbar.dark .win-tb-daola:focus-visible {
+    background: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* 图标固定在最左侧，展开时不跟着挤 */
+.win-tb-search-glyph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    color: inherit;
+}
+.win-tb-search-glyph svg { width: 20px; height: 20px; }
+
+/* 文字默认隐藏，hover 时淡入 */
+.win-tb-search-label {
+    flex: none;
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    font: 400 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: inherit;
+    transition: max-width .22s cubic-bezier(.2, .8, .2, 1),
+                opacity .16s ease .04s;
+}
+.win-taskbar .win-tb-daola:hover .win-tb-search-label,
+.win-taskbar .win-tb-daola:focus-visible .win-tb-search-label {
+    max-width: 92px;
+    opacity: .92;
+}
+
+/* 点击瞬间的 3 点脉冲（Win11 26H2 点击后的形态） */
+.win-tb-daola-pulse {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    opacity: 0;
+    pointer-events: none;
+}
+.win-taskbar .win-tb-daola.pulsing .win-tb-daola-pulse { opacity: 1; }
+.win-taskbar .win-tb-daola.pulsing .win-tb-search-glyph,
+.win-taskbar .win-tb-daola.pulsing .win-tb-search-label { opacity: 0; }
+.win-tb-daola-pulse i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .45;
+    animation: dgbTaskPulse 1.05s ease-in-out infinite;
+}
+.win-tb-daola-pulse i:nth-child(2) { animation-delay: .13s; }
+.win-tb-daola-pulse i:nth-child(3) { animation-delay: .26s; }
+@keyframes dgbTaskPulse {
+    0%, 100% { opacity: .3; transform: scale(.8); }
+    45%      { opacity: 1; transform: scale(1.15); }
+}
+
+/* ============ 记忆状态条（回答最上方，常驻）与思考过程 ============ */
+.dgb-mem-banner {
+    display: none;
+    margin: 0 0 7px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font: 600 11.5px/1.35 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: rgba(60, 253, 193, .16);
+    border: 1px solid rgba(60, 200, 160, .35);
+    color: #fff;
+    pointer-events: auto;
+    cursor: pointer;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+}
+.dgb-mem-banner.show { display: block; }
+.dgb-mem-banner[data-state="saving"] { background: rgba(103, 80, 164, .28); border-color: rgba(180, 155, 255, .45); }
+.dgb-mem-banner[data-state="off"] { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.1); font-weight: 400; opacity: .78; }
+.dgb-mem-banner:hover { filter: brightness(1.15); }
+
+.dgb-trace {
+    position: fixed;
+    display: none;
+    max-height: 150px;
+    overflow-y: auto;
+    padding: 8px 12px;
+    border-radius: 11px;
+    background: rgba(20, 22, 30, .5);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, .12);
+    font: 400 11px/1.55 ui-monospace, "Cascadia Code", Consolas, system-ui, sans-serif;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: rgba(255, 255, 255, .92);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+    pointer-events: none;
+}
+.dgb-trace.show { display: block; }

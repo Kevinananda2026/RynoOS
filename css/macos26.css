@@ -1,0 +1,1365 @@
+/* ============================================================================
+ * RynoOS — macOS 26 (Tahoe) "Liquid Glass" design layer
+ * Loaded LAST so it overrides the base Fluent/MD3 theme.
+ * Pure visual skin: it re-uses the existing DOM classes (taskbar, window,
+ * start-menu, oobe-*, lock-*) and reskins them. No JS logic is changed here
+ * except for the optional top menu bar (see js/ui/menubar.js).
+ * ========================================================================== */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  --mac-font: -apple-system, "SF Pro Display", "SF Pro Text", "Segoe UI",
+    system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+
+  --mac-blue: #0a84ff;
+  --mac-blue-press: #0066d6;
+  --mac-red: #ff453a;
+  --mac-yellow: #ffd60a;
+  --mac-green: #32d74b;
+
+  /* Liquid glass material */
+  --mac-glass-light: rgba(255, 255, 255, 0.55);
+  --mac-glass-light-strong: rgba(255, 255, 255, 0.72);
+  --mac-glass-dark: rgba(38, 38, 42, 0.55);
+  --mac-glass-dark-strong: rgba(30, 30, 34, 0.72);
+  --mac-glass-border-light: rgba(255, 255, 255, 0.55);
+  --mac-glass-border-dark: rgba(255, 255, 255, 0.14);
+  --mac-blur: saturate(180%) blur(22px);
+  --mac-blur-strong: saturate(200%) blur(40px);
+  --mac-shadow: 0 12px 40px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.18);
+  --mac-shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.22);
+  --mac-radius-window: 14px;
+  --mac-radius-panel: 20px;
+  --mac-radius-pill: 980px;
+  --mac-text-light: #1d1d1f;
+  --mac-text-dark: #f5f5f7;
+  --mac-text-secondary-light: rgba(60, 60, 67, 0.6);
+  --mac-text-secondary-dark: rgba(235, 235, 245, 0.6);
+}
+
+body.dark-mode {
+  --mac-glass: var(--mac-glass-dark);
+  --mac-glass-strong: var(--mac-glass-dark-strong);
+  --mac-glass-border: var(--mac-glass-border-dark);
+  --mac-text: var(--mac-text-dark);
+  --mac-text-secondary: var(--mac-text-secondary-dark);
+}
+body:not(.dark-mode) {
+  --mac-glass: var(--mac-glass-light);
+  --mac-glass-strong: var(--mac-glass-light-strong);
+  --mac-glass-border: var(--mac-glass-border-light);
+  --mac-text: var(--mac-text-light);
+  --mac-text-secondary: var(--mac-text-secondary-light);
+}
+
+/* Glass helper used across components */
+.mac-glass {
+  background: var(--mac-glass);
+  -webkit-backdrop-filter: var(--mac-blur);
+  backdrop-filter: var(--mac-blur);
+  border: 0.5px solid var(--mac-glass-border);
+  box-shadow: var(--mac-shadow);
+}
+
+/* Global font + selection */
+body {
+  font-family: var(--mac-font) !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection {
+  background: rgba(10, 132, 255, 0.30);
+}
+
+/* ============================================================================
+ * 2. TOP MENU BAR
+ * ========================================================================== */
+#menu-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mac-text);
+  background: var(--mac-glass);
+  -webkit-backdrop-filter: var(--mac-blur);
+  backdrop-filter: var(--mac-blur);
+  border-bottom: 0.5px solid var(--mac-glass-border);
+  user-select: none;
+  opacity: 0;
+  transform: translateY(-100%);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+#menu-bar.mac-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* Show the menu bar only when the desktop is the active screen (robust, no JS needed) */
+#desktop-screen:not(.hidden) #menu-bar {
+  opacity: 1;
+  transform: translateY(0);
+}
+.mac-menubar-left,
+.mac-menubar-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+}
+.mac-menubar-brand {
+  background: none;
+  border: 0;
+  padding: 0 8px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--mac-text);
+}
+.mac-menubar-brand img {
+  width: 16px;
+  height: auto;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.25));
+}
+.mac-menubar-app {
+  font-weight: 700;
+  padding: 0 10px 0 6px;
+}
+.mac-menubar-item {
+  padding: 3px 10px;
+  border-radius: 6px;
+  cursor: default;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+.mac-menubar-item:hover {
+  background: rgba(120, 120, 128, 0.28);
+}
+.mac-menubar-status {
+  background: none;
+  border: 0;
+  padding: 0 7px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--mac-text);
+  border-radius: 6px;
+}
+.mac-menubar-status:hover {
+  background: rgba(120, 120, 128, 0.28);
+}
+.mac-menubar-status img,
+.mac-menubar-status svg {
+  width: 16px;
+  height: 16px;
+  filter: none;
+}
+.mac-menubar-clock {
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mac-menubar-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--mac-glass-border);
+  margin: 0 4px;
+}
+
+/* ============================================================================
+ * 3. DOCK (was .taskbar)
+ * ========================================================================== */
+.taskbar {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 10px !important;
+  top: auto !important;
+  transform: translateX(-50%);
+  width: auto !important;
+  max-width: calc(100vw - 24px);
+  height: auto !important;
+  padding: 6px 10px !important;
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  border-radius: 24px !important;
+  background: var(--mac-glass) !important;
+  -webkit-backdrop-filter: var(--mac-blur-strong);
+  backdrop-filter: var(--mac-blur-strong);
+  border: 0.5px solid var(--mac-glass-border) !important;
+  box-shadow: var(--mac-shadow) !important;
+  z-index: 8000;
+}
+.taskbar-left,
+.taskbar-center,
+.taskbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.taskbar-center {
+  flex: 0 1 auto;
+  justify-content: center;
+}
+.taskbar-left::after,
+.taskbar-right::before {
+  content: "";
+  width: 1px;
+  height: 28px;
+  background: var(--mac-glass-border);
+  margin: 0 4px;
+}
+.taskbar-btn {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 11px !important;
+  background: transparent !important;
+  border: 0 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.taskbar-btn:hover {
+  background: rgba(120, 120, 128, 0.22) !important;
+}
+.taskbar-btn:active {
+  transform: scale(0.92);
+}
+.taskbar-btn img {
+  width: 22px !important;
+  height: 22px !important;
+}
+.taskbar-app {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 12px !important;
+  margin: 0 1px !important;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+.taskbar-app img {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 9px;
+}
+.taskbar-app:hover {
+  transform: translateY(-6px) scale(1.12);
+}
+/* running indicator -> macOS style dots under icon */
+.taskbar-app::before {
+  bottom: -4px !important;
+  width: 4px !important;
+  height: 4px !important;
+  border-radius: 50% !important;
+  background: var(--mac-text) !important;
+  opacity: 0.85 !important;
+}
+/* hide the redundant clock inside the dock (it lives in the menu bar now) */
+.taskbar-right .notification-time-container {
+  display: none !important;
+}
+
+/* ============================================================================
+ * 4. WINDOWS — Liquid glass + traffic lights
+ * ========================================================================== */
+.window {
+  border-radius: var(--mac-radius-window) !important;
+  background: var(--mac-glass-strong) !important;
+  -webkit-backdrop-filter: var(--mac-blur-strong);
+  backdrop-filter: var(--mac-blur-strong);
+  border: 0.5px solid var(--mac-glass-border) !important;
+  box-shadow: var(--mac-shadow) !important;
+  overflow: hidden;
+}
+.window-header,
+.window-titlebar {
+  background: transparent !important;
+  border-bottom: 0.5px solid var(--mac-glass-border);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.window-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-direction: row-reverse; /* put close (last in DOM) on the left */
+}
+.window-control-btn {
+  width: 12px !important;
+  height: 12px !important;
+  min-width: 12px !important;
+  min-height: 12px !important;
+  border-radius: 50% !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.18) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  background-image: none !important;
+  transition: filter 0.15s ease;
+}
+.window-control-btn.minimize { background-color: #ffbd44 !important; }
+.window-control-btn.maximize { background-color: var(--mac-green) !important; }
+.window-control-btn.close { background-color: var(--mac-red) !important; }
+.window-control-btn:hover { filter: brightness(1.08); }
+.window-control-btn svg,
+.window-control-btn img { display: none !important; }
+
+/* ============================================================================
+ * 5. START MENU / CONTEXT MENU / LOGIN — glass panels
+ * ========================================================================== */
+.start-menu {
+  border-radius: var(--mac-radius-panel) !important;
+  background: var(--mac-glass-strong) !important;
+  -webkit-backdrop-filter: var(--mac-blur-strong);
+  backdrop-filter: var(--mac-blur-strong);
+  border: 0.5px solid var(--mac-glass-border) !important;
+  box-shadow: var(--mac-shadow) !important;
+  overflow: hidden;
+}
+.context-menu {
+  border-radius: 12px !important;
+  background: var(--mac-glass-strong) !important;
+  -webkit-backdrop-filter: var(--mac-blur-strong);
+  backdrop-filter: var(--mac-blur-strong);
+  border: 0.5px solid var(--mac-glass-border) !important;
+  box-shadow: var(--mac-shadow-sm) !important;
+  overflow: hidden;
+  padding: 6px !important;
+}
+.context-menu-item {
+  border-radius: 7px !important;
+}
+.context-menu-item:hover {
+  background: var(--mac-blue) !important;
+  color: #fff !important;
+}
+
+.login-card {
+  border-radius: var(--mac-radius-panel) !important;
+  background: var(--mac-glass-strong) !important;
+  -webkit-backdrop-filter: var(--mac-blur-strong);
+  backdrop-filter: var(--mac-blur-strong);
+  border: 0.5px solid var(--mac-glass-border) !important;
+  box-shadow: var(--mac-shadow) !important;
+  padding: 36px 40px !important;
+}
+.login-submit,
+.login-security-link {
+  border-radius: var(--mac-radius-pill) !important;
+}
+.login-submit {
+  background: var(--mac-blue) !important;
+  border: 0 !important;
+  font-weight: 600;
+}
+.login-submit:hover { background: var(--mac-blue-press) !important; }
+
+/* Generic macOS pill buttons / accents */
+.fluent-btn,
+.oobe-next-button,
+button.mac-pill {
+  border-radius: var(--mac-radius-pill) !important;
+}
+
+/* ============================================================================
+ * 6. CONTROL CENTER / NOTIFICATION CENTER — glass
+ * ========================================================================== */
+.control-center,
+.notification-center {
+  border-radius: var(--mac-radius-panel) !important;
+  background: var(--mac-glass-strong) !important;
+  -webkit-backdrop-filter: var(--mac-blur-strong);
+  backdrop-filter: var(--mac-blur-strong);
+  border: 0.5px solid var(--mac-glass-border) !important;
+  box-shadow: var(--mac-shadow) !important;
+  overflow: hidden;
+}
+
+/* ============================================================================
+ * 6.5 浏览器 — 内容区不要透出近黑的窗口底色（否则看起来像"黑屏"）
+ * ========================================================================== */
+.browser-content {
+  background: #ffffff !important;
+}
+
+body.dark-mode .browser-content {
+  background: #1d1d1f !important;
+}
+
+/* 起始页跟随内容区背景即可 */
+.browser-start-page {
+  background: transparent !important;
+}
+
+.browser-iframe {
+  display: block;
+  border: none;
+}
+
+/* 起始页：搜索框需要清晰可见的输入面，不要融进深色背景 */
+.start-page-search {
+  background: rgba(0, 0, 0, 0.045) !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.09) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07) !important;
+}
+
+body.dark-mode .start-page-search {
+  background: rgba(255, 255, 255, 0.13) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.dark-mode .start-page-search .search-icon {
+  opacity: 0.72 !important;
+}
+
+/* ============================================================================
+ * 7. OOBE — macOS 26 Setup Assistant look  (forced light, centered card)
+ * ========================================================================== */
+.oobe-screen,
+.oobe-theme-light,
+.oobe-theme-dark {
+  background:
+    radial-gradient(1200px 700px at 50% -10%, #eef2f7 0%, #e6ebf2 45%, #dde3ec 100%) !important;
+}
+.oobe-background {
+  display: block !important; /* OOBE 展示桌面壁纸 */
+}
+.oobe-background-mask {
+  display: block !important;
+  background: rgba(226, 233, 243, 0.26) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(118%);
+  backdrop-filter: blur(8px) saturate(118%);
+}
+.oobe-shell {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.oobe-card {
+  width: min(880px, 94vw) !important;
+  max-height: 88vh !important;
+  border-radius: 22px !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  -webkit-backdrop-filter: var(--mac-blur-strong);
+  backdrop-filter: var(--mac-blur-strong);
+  border: 0.5px solid rgba(255, 255, 255, 0.7) !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.oobe-step {
+  padding: 48px 56px !important;
+}
+.oobe-welcome-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 18px;
+}
+.oobe-welcome-logo {
+  width: 96px !important;
+  height: auto !important;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.12));
+}
+.oobe-welcome-brand {
+  font-size: 34px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.5px;
+  color: #1d1d1f;
+}
+.oobe-welcome-text {
+  font-size: 17px !important;
+  color: var(--mac-text-secondary-light);
+  max-width: 520px;
+}
+.oobe-welcome-continue {
+  margin-top: 10px;
+  font-size: 15px;
+  color: var(--mac-blue);
+  font-weight: 600;
+}
+.oobe-step-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center;
+  gap: 22px;
+}
+.oobe-illustration-visual {
+  display: none !important; /* macOS assistant uses icon, not side illustration */
+}
+.oobe-panel {
+  width: 100% !important;
+  max-width: 620px;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.oobe-panel-scroll {
+  text-align: center !important;
+}
+.oobe-panel h1,
+#oobe-title-language,
+#oobe-subtitle-language {
+  color: #1d1d1f !important;
+  text-align: center;
+}
+.oobe-panel h1 {
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.4px;
+  margin-bottom: 6px !important;
+}
+.oobe-panel p {
+  font-size: 15px !important;
+  color: var(--mac-text-secondary-light);
+}
+/* language / option rows -> macOS assistant list */
+.oobe-language-options {
+  display: flex !important;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+}
+.oobe-option-btn {
+  display: flex !important;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 18px !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.7) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: none !important;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.oobe-option-btn:hover {
+  background: rgba(255, 255, 255, 0.95) !important;
+}
+.oobe-option-btn.selected,
+.oobe-option-btn[aria-selected="true"] {
+  border-color: var(--mac-blue) !important;
+  background: rgba(10, 132, 255, 0.10) !important;
+}
+.oobe-language-mark {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(160deg, var(--mac-blue), #5e5ce6) !important;
+  color: #fff !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  flex: 0 0 auto;
+}
+.oobe-option-copy { display: flex; flex-direction: column; }
+.oobe-option-title { font-size: 16px; font-weight: 600; color: #1d1d1f; }
+.oobe-option-desc { font-size: 13px; color: var(--mac-text-secondary-light); }
+.oobe-option-check {
+  margin-left: auto;
+  width: 20px; height: 20px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.oobe-option-btn.selected .oobe-option-check { opacity: 1; }
+/* actions / continue button -> macOS pill */
+.oobe-actions {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 28px !important;
+}
+.fluent-icon-btn {
+  width: 40px; height: 40px;
+  border-radius: 50% !important;
+  background: rgba(120,120,128,0.16) !important;
+  border: 0 !important;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.fluent-icon-btn:hover { background: rgba(120,120,128,0.28) !important; }
+.oobe-next-button {
+  width: auto !important;
+  height: 40px !important;
+  padding: 0 26px !important;
+  border-radius: var(--mac-radius-pill) !important;
+  background: var(--mac-blue) !important;
+  color: #fff !important;
+  border: 0 !important;
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(10,132,255,0.35);
+}
+.oobe-next-button.is-disabled,
+.oobe-next-button[disabled] {
+  background: rgba(120,120,128,0.3) !important;
+  color: rgba(255,255,255,0.7) !important;
+  box-shadow: none;
+  cursor: default;
+}
+/* account picture grid (Create Account step) */
+.oobe-avatar-grid,
+.user-avatar-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin: 18px 0;
+}
+.oobe-avatar-choice,
+.user-avatar-choice {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+.oobe-avatar-choice:hover,
+.user-avatar-choice:hover { transform: scale(1.06); }
+.oobe-avatar-choice.selected,
+.user-avatar-choice.selected {
+  border-color: var(--mac-blue) !important;
+}
+/* text & password fields -> macOS rounded fields */
+.oobe-field,
+.oobe input[type="text"],
+.oobe input[type="password"],
+.oobe input[type="email"] {
+  width: 100%;
+  padding: 11px 14px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(0,0,0,0.14) !important;
+  background: rgba(255,255,255,0.85) !important;
+  font-size: 15px;
+  outline: none;
+}
+.oobe-field:focus,
+.oobe input:focus {
+  border-color: var(--mac-blue) !important;
+  box-shadow: 0 0 0 3px rgba(10,132,255,0.25);
+}
+
+/* ============================================================================
+ * 8. LOCK SCREEN — macOS 26 Tahoe
+ * ========================================================================== */
+.lock-screen {
+  /* full-bleed wallpaper is rendered by JS on .lock-wallpaper */
+}
+.lock-wallpaper {
+  filter: saturate(1.05);
+}
+/* subtle top + bottom scrim for legibility (Tahoe uses depth, not flat bars) */
+.lock-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% 38%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.18) 100%);
+  z-index: 1;
+}
+.lock-time-container {
+  position: absolute;
+  top: 14%;
+  left: 0;
+  right: 0;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+.lock-date {
+  order: -1;
+  font-size: 26px !important;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 12px rgba(0,0,0,0.35);
+  margin-bottom: 2px !important;
+  letter-spacing: 0.3px;
+}
+.lock-time {
+  font-size: 112px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  color: #fff;
+  letter-spacing: -2px;
+  text-shadow: 0 2px 24px rgba(0,0,0,0.35);
+  font-variant-numeric: tabular-nums;
+}
+.lock-user {
+  position: absolute;
+  top: calc(14% + 200px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(255,255,255,0.9);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+  z-index: 3;
+  cursor: pointer;
+  background: rgba(255,255,255,0.2);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.lock-user img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lock-hint {
+  position: absolute;
+  bottom: 26px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255,255,255,0.85);
+  text-shadow: 0 1px 8px rgba(0,0,0,0.4);
+  z-index: 3;
+}
+.lock-notifications {
+  z-index: 3;
+}
+.lock-notification-item {
+  border-radius: 16px !important;
+  background: var(--mac-glass-strong) !important;
+  -webkit-backdrop-filter: var(--mac-blur-strong);
+  backdrop-filter: var(--mac-blur-strong);
+  border: 0.5px solid var(--mac-glass-border) !important;
+  box-shadow: var(--mac-shadow-sm) !important;
+}
+
+/* macOS 风格锁屏：头像下方的认证区（用户名 + 密码 + 提示） */
+.lock-auth {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(14% + 308px);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(360px, 82vw);
+}
+.lock-username {
+  color: #fff;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
+}
+.lock-password {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 320px;
+  padding: 9px 10px 9px 16px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+.lock-password-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #fff;
+  font-size: 16px;
+  letter-spacing: 2px;
+  font-family: inherit;
+}
+.lock-password-input::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: normal;
+}
+.lock-password-input.error {
+  animation: lock-shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes lock-shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+.lock-password-toggle,
+.lock-password-submit {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+.lock-password-toggle:hover,
+.lock-password-submit:hover { background: rgba(255, 255, 255, 0.28); }
+.lock-password-toggle:active,
+.lock-password-submit:active { transform: scale(0.92); }
+.lock-password-toggle img,
+.lock-password-submit img {
+  width: 18px;
+  height: 18px;
+  filter: brightness(0) invert(1);
+}
+.lock-password-submit {
+  background: #0a84ff;
+}
+.lock-password-submit img {
+  filter: brightness(0) invert(1);
+}
+.lock-error {
+  color: #ffd7d7;
+  font-size: 14px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+/* 连续多次输错密码后的错误提示强调 */
+.lock-error-strong {
+  font-weight: 600;
+  animation: lock-error-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes lock-error-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+}
+/* 底部提示框（密码提示） */
+.lock-hint {
+  background: rgba(0, 0, 0, 0.28);
+  padding: 7px 16px;
+  border-radius: 999px;
+  width: max-content;
+  max-width: 82vw;
+  margin: 0 auto;
+  left: 0;
+  right: 0;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.lock-hint-strong {
+  background: rgba(120, 40, 40, 0.5);
+  font-weight: 600;
+}
+
+/* ============================================================================
+ * 9. Small polish: scrollbars + focus rings
+ * ========================================================================== */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120,120,128,0.5) transparent;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(120,120,128,0.45);
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+:focus-visible {
+  outline: 2px solid var(--mac-blue);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+ * 9. OOBE — 每个分步深度美化 (macOS 26 Setup Assistant 细节)
+ * ========================================================================== */
+
+/* 9.1 分步图标徽章：每个步骤顶部一枚 macOS 风格圆角图标 */
+.oobe-step-badge {
+  width: 66px;
+  height: 66px;
+  border-radius: 17px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, var(--mac-blue), #5e5ce6);
+  box-shadow: 0 10px 24px rgba(10, 132, 255, 0.32);
+}
+.oobe-step-badge img {
+  width: 36px;
+  height: 36px;
+  filter: brightness(0) invert(1);
+}
+.oobe-welcome-layout .oobe-step-badge { display: none; } /* 欢迎页已有大 logo */
+
+/* 9.2 开关 → macOS / iOS 风格药丸开关 */
+.oobe-screen .fluent-toggle-wrapper { gap: 12px; }
+.oobe-screen .fluent-toggle {
+  width: 51px;
+  height: 31px;
+  flex: 0 0 51px;
+}
+.oobe-screen .fluent-toggle-track {
+  width: 51px;
+  height: 31px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(120, 120, 128, 0.30);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.oobe-screen .fluent-toggle-thumb {
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+  transition: left 320ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.oobe-screen .fluent-toggle.active .fluent-toggle-track {
+  border: 0;
+  background: var(--mac-blue);
+  box-shadow: none;
+}
+.oobe-screen .fluent-toggle.active .fluent-toggle-thumb {
+  left: 22px;
+  background: #fff;
+}
+.oobe-screen .fluent-toggle-label { font-size: 14px; color: #1d1d1f; }
+
+/* 9.3 颜色模式分段控件 → macOS 浅灰胶囊 + 白色滑片 */
+.oobe-screen .oobe-theme-segmented {
+  background: rgba(120, 120, 128, 0.16);
+  border-radius: 9px;
+  padding: 4px;
+}
+.oobe-screen .oobe-theme-segmented .fluent-segmented-slider {
+  background: #fff;
+  border-radius: 7px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.oobe-screen .oobe-theme-segmented .fluent-segmented-item {
+  color: var(--mac-text-secondary-light);
+  font-weight: 600;
+}
+.oobe-screen .oobe-theme-segmented .fluent-segmented-item.active {
+  color: #1d1d1f;
+}
+
+/* 9.4 强调色网格 → 圆形色板 + macOS 双环选中 */
+.oobe-screen .oobe-accent-grid {
+  grid-template-columns: repeat(8, 38px);
+  gap: 14px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.oobe-screen .oobe-accent-swatch {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+.oobe-screen .oobe-accent-swatch.selected {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--swatch-color);
+}
+.oobe-screen .oobe-accent-swatch img { width: 16px; height: 16px; }
+.oobe-screen .oobe-custom-color-button {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* 当前强调色行 */
+.oobe-screen .oobe-accent-current {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  text-align: left;
+}
+.oobe-screen .oobe-accent-current strong { font-weight: 600; color: #1d1d1f; }
+.oobe-screen .oobe-accent-current small { color: var(--mac-text-secondary-light); }
+.oobe-screen #oobe-accent-current-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* 9.5 设置卡 / 分组行 → macOS 浅色圆角卡片 */
+.oobe-screen .oobe-setting-block { margin-bottom: 18px; }
+.oobe-screen .oobe-setting-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mac-text-secondary-light);
+  text-transform: none;
+  letter-spacing: 0;
+  margin-bottom: 8px;
+}
+.oobe-screen .oobe-setting-card,
+.oobe-screen .oobe-custom-color-row {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 12px;
+  box-shadow: none;
+  min-height: 60px;
+}
+.oobe-screen .oobe-setting-card strong { font-weight: 600; color: #1d1d1f; }
+.oobe-screen .oobe-setting-card span {
+  color: var(--mac-text-secondary-light);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* 9.6 输入框 / PIN → macOS 圆角字段 + 蓝色聚焦光晕 */
+.oobe-screen .oobe-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: none;
+  font-size: 15px;
+  color: #1d1d1f;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.oobe-screen .oobe-input:focus {
+  border-color: var(--mac-blue);
+  box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.18);
+}
+.oobe-screen .oobe-inline-status {
+  font-size: 13px;
+  color: var(--mac-text-secondary-light);
+}
+
+/* 9.7 壁纸缩略图 → 更大圆角 + 蓝色选中环 */
+.oobe-screen .oobe-wallpaper-grid { gap: 10px; }
+.oobe-screen .oobe-wallpaper-grid button {
+  border: 3px solid transparent;
+  border-radius: 12px;
+}
+.oobe-screen .oobe-wallpaper-grid button.selected {
+  border-color: var(--mac-blue);
+}
+.oobe-screen .oobe-wallpaper-grid button:hover { transform: translateY(-2px); }
+
+/* 9.8 头像网格 → 圆形 + 选中光环 */
+.oobe-screen .oobe-avatar-choice,
+.oobe-screen .user-avatar-choice {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+.oobe-screen .oobe-avatar-choice.selected,
+.oobe-screen .user-avatar-choice.selected {
+  border-color: var(--mac-blue) !important;
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.32);
+}
+
+/* 9.9 法律 / 仓库链接 → macOS 列表行 */
+.oobe-screen .oobe-setting-block a {
+  display: inline-block;
+  padding: 6px 0;
+  font-weight: 500;
+}
+
+/* 9.10 Daola AI 实时预览卡片更贴合玻璃风格 */
+.oobe-screen .oobe-live-fingo {
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.18);
+  border: 0.5px solid rgba(255, 255, 255, 0.5);
+}
+
+/* ============================================================================
+ * 7. DOCK 系统项（启动台 / 废纸篓）与分隔
+ * ========================================================================== */
+.dock-apps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dock-separator {
+  width: 1px;
+  height: 30px;
+  background: var(--mac-glass-border);
+  margin: 0 4px;
+}
+.dock-item {
+  width: 40px !important;
+  height: 40px !important;
+}
+.dock-item img {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 6px;
+  display: block !important;
+}
+body.dark-mode .dock-item img {
+  filter: invert(1);
+}
+/* 拖拽文件到废纸篓时高亮 */
+.dock-item.dock-trash-dragover {
+  background: rgba(120, 120, 128, 0.32) !important;
+  transform: scale(1.08);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+/* ============================================================================
+ * 8. 启动台 (Launchpad)
+ * ========================================================================== */
+.launchpad {
+  position: fixed;
+  inset: 0;
+  z-index: 8500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8vh 6vw 6vh;
+  background: rgba(18, 20, 26, 0.42);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  backdrop-filter: blur(30px) saturate(160%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.launchpad.launchpad-open { opacity: 1; }
+.launchpad-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(520px, 80vw);
+  padding: 10px 16px;
+  margin-bottom: 4vh;
+  border-radius: 14px;
+  background: var(--mac-glass-strong);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 0.5px solid var(--mac-glass-border);
+  box-shadow: var(--mac-shadow);
+}
+.launchpad-search img { width: 18px; height: 18px; opacity: 0.6; }
+.launchpad-search input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 16px;
+  color: var(--mac-text);
+}
+.launchpad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 96px);
+  gap: 22px 18px;
+  justify-content: center;
+  max-width: 1100px;
+  width: 100%;
+  overflow-y: auto;
+  padding: 10px;
+}
+.launchpad-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: #fff;
+  font-size: 12px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+.launchpad-app img {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  object-fit: contain;
+  transition: transform 0.15s ease;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+}
+.launchpad-app.svg-icon img { filter: brightness(0) invert(1) drop-shadow(0 4px 10px rgba(0,0,0,0.4)); }
+.launchpad-app:hover img { transform: scale(1.08); }
+.launchpad-app:active img { transform: scale(0.94); }
+.launchpad-empty { color: #fff; opacity: 0.7; padding: 40px; }
+
+/* ============================================================================
+ * 9. 菜单栏：按钮化菜单项 + 下拉菜单
+ * ========================================================================== */
+.mac-menubar-item {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 6px;
+  cursor: default;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+.mac-menubar-item:hover,
+.mac-menubar-item.mac-menubar-active {
+  background: rgba(120, 120, 128, 0.28);
+  opacity: 1;
+}
+.mac-menubar-daola {
+  padding: 0 7px !important;
+}
+body.dark-mode .mac-menubar-status img,
+body.dark-mode .mac-menubar-daola img {
+  filter: invert(1);
+}
+#mac-dropdown {
+  position: fixed;
+  z-index: 9500;
+  min-width: 210px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--mac-glass-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 0.5px solid var(--mac-glass-border);
+  box-shadow: var(--mac-shadow);
+  transform-origin: top left;
+  opacity: 0;
+  transform: scale(0.96) translateY(-4px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+#mac-dropdown.mac-dropdown-open {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+.mac-dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--mac-text);
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.mac-dropdown-item:hover { background: var(--mac-blue); color: #fff; }
+.mac-dropdown-item.disabled { opacity: 0.4; cursor: default; }
+.mac-dropdown-item.disabled:hover { background: none; color: var(--mac-text); }
+.mac-dropdown-sep { height: 1px; background: var(--mac-glass-border); margin: 5px 8px; }
+
+/* ============================================================================
+ * 10. 控制中心 (macOS 26 模块)
+ * ========================================================================== */
+.control-center {
+  width: 320px !important;
+  padding: 12px !important;
+  background: var(--mac-glass-strong) !important;
+  -webkit-backdrop-filter: var(--mac-blur-strong) !important;
+  backdrop-filter: var(--mac-blur-strong) !important;
+  border: 0.5px solid var(--mac-glass-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--mac-shadow) !important;
+}
+.cc-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cc-module {
+  background: rgba(120, 120, 128, 0.16);
+  border-radius: 16px;
+  padding: 12px;
+}
+body.dark-mode .cc-module { background: rgba(120, 120, 128, 0.22); }
+.cc-module-head { margin-bottom: 8px; }
+.cc-module-title { font-size: 13px; font-weight: 600; color: var(--mac-text); opacity: 0.85; }
+.cc-connectivity-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cc-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 0;
+  cursor: pointer;
+  background: var(--mac-glass);
+  color: var(--mac-text);
+  text-align: left;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+.cc-toggle img { width: 22px; height: 22px; }
+.cc-toggle-label { font-size: 13px; font-weight: 600; }
+.cc-toggle-sub { font-size: 11px; opacity: 0.6; }
+.cc-toggle[data-active="true"] { background: var(--mac-blue); color: #fff; }
+.cc-toggle[data-active="true"] .cc-toggle-sub { opacity: 0.85; }
+.cc-toggle[data-active="true"] img { filter: brightness(0) invert(1); }
+.cc-toggle[data-active="false"] { opacity: 0.92; }
+.cc-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cc-slider-row img { width: 20px; height: 20px; opacity: 0.8; }
+.cc-slider-row input[type="range"] { flex: 1; }
+.cc-slider-row span { min-width: 30px; text-align: right; font-size: 12px; opacity: 0.7; }
+.cc-toggles-row { display: flex; gap: 10px; }
+.cc-pill {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  border-radius: 14px;
+  border: 0;
+  cursor: pointer;
+  background: var(--mac-glass);
+  color: var(--mac-text);
+  font-size: 12px;
+}
+.cc-pill img { width: 22px; height: 22px; }
+.cc-pill[data-active="true"] { background: var(--mac-blue); color: #fff; }
+.cc-pill[data-active="true"] img { filter: brightness(0) invert(1); }

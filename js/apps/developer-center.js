@@ -24,14 +24,14 @@ const DeveloperCenterApp = {
             title: '开发者中心 (BETA)', home: '主页', build: '构建 App', apps: '我的 Apps', tools: '工具', settings: '设置',
             commonTools: '常用工具', recent: '最近的项目', buildMine: '构建我的 App',
             buildMineDesc: '尝试构建自己的第一个 App，完成后可添加到桌面、导出并分享。', startBuilding: '开始构建',
-            buildTitle: '构建 App', buildDesc: '从网站或代码创建属于你的 NyouOS App。', pwa: '构建 PWA App',
+            buildTitle: '构建 App', buildDesc: '从网站或代码创建属于你的 RynoOS App。', pwa: '构建 PWA App',
             pwaDesc: '将安全、支持嵌入的 HTTPS 网站封装为独立 App。', professional: '构建专业 App',
             professionalDesc: '使用 HTML、CSS、JavaScript 和安全系统 API 构建 App。', allProjects: '我的全部项目', noProjects: '还没有项目',
             noProjectsDesc: '选择上方的一种类型开始创建。', projectName: '项目名称', newPwa: '新建 PWA 项目', newProfessional: '新建专业 App 项目',
             namePlaceholder: '输入唯一的项目名称', invalidName: '名称不能为空，且不得与已有项目或 App 重复',
             appName: '应用名称', url: '链接地址 (URL)', icon: '图标', upload: '上传图标', windowTitle: '窗口标题',
             html: 'HTML 内容', css: 'CSS 样式（可选）', js: 'JavaScript 代码（可选）', preview: '预览',
-            forceFluent: '强制使用 FluentUI 组件库', forceFluentDesc: '用 NyouOS 内置样式接管按钮、输入框、选择框、勾选框、滑块和滚动条。',
+            forceFluent: '强制使用 FluentUI 组件库', forceFluentDesc: '用 RynoOS 内置样式接管按钮、输入框、选择框、勾选框、滑块和滚动条。',
             saveDraft: '暂存项目', package: '一键封装', apiDocs: 'API 参考文档', saved: '项目已暂存',
             downloadAiSkill: '下载 AI Skill',
             apiDocsReminder: '开始构建前建议先查看 API 参考文档，确认 Fluent 可以封装的能力。',
@@ -48,6 +48,10 @@ const DeveloperCenterApp = {
             browserLimit: '证书和 iframe 检测受浏览器跨域策略限制，结果仅表示当前浏览器能够验证的连接与加载状态。',
             confirmDelete: '确认删除', confirmDeleteText: '此操作将删除该 App、关闭其窗口并移除桌面快捷方式。', cancel: '取消', confirm: '确认',
             importSuccess: '安装包已导入', importFailed: '无法导入安装包', exportSuccess: '安装包已导出',
+            publishTitle: '想让全站用户都用上你的 App？', publishDesc: '把导出的 .fap 安装包上传到蓝奏云，然后把下载链接发到官方邮箱，通过人工审核后即可上架 RynoOS App Shop。',
+            publishSteps: '① 在上方「我的 Apps」中点击「导出」，得到 .fap 安装包；② 上传到蓝奏云并复制分享链接；③ 发邮件到 nyouos@163.com，邮件标题以 [发布App] 开头（例如：[发布App] 我的记账本）；④ 邮件正文附上 App 名称、简介、截图和蓝奏云链接。审核通过后我们会发邮件通知你，并将 App 上架到 RynoOS App Shop。',
+            publishEmail: '官方邮箱：nyouos@163.com　·　邮件标题开头：[发布App]',
+            publishExportTip: '安装包已导出。想上架 App Shop？请上传到蓝奏云后发邮件到 nyouos@163.com（标题以 [发布App] 开头）。',
             json: 'JSON 格式化', base64: 'Base64 编解码', urlTool: 'URL 编解码', timestamp: '时间戳转换', hash: '哈希/校验和', qrcode: '二维码生成',
             regex: '正则表达式测试', jwt: 'JWT 解码', uuid: 'UUID 生成器', color: '颜色转换', htmlEntities: 'HTML 实体编解码', lines: '文本行处理'
         },
@@ -55,14 +59,14 @@ const DeveloperCenterApp = {
             title: 'Developer Center (BETA)', home: 'Home', build: 'Build App', apps: 'My Apps', tools: 'Tools', settings: 'Settings',
             commonTools: 'Common tools', recent: 'Recent projects', buildMine: 'Build my App',
             buildMineDesc: 'Build your first App, add it to the desktop, export it, and share it.', startBuilding: 'Start building',
-            buildTitle: 'Build App', buildDesc: 'Create your own NyouOS App from a website or code.', pwa: 'Build PWA App',
+            buildTitle: 'Build App', buildDesc: 'Create your own RynoOS App from a website or code.', pwa: 'Build PWA App',
             pwaDesc: 'Package a secure, embeddable HTTPS website as an independent App.', professional: 'Build professional App',
             professionalDesc: 'Build with HTML, CSS, JavaScript, and safe system APIs.', allProjects: 'All my projects', noProjects: 'No projects yet',
             noProjectsDesc: 'Choose a project type above to get started.', projectName: 'Project name', newPwa: 'New PWA project', newProfessional: 'New professional App project',
             namePlaceholder: 'Enter a unique project name', invalidName: 'The name cannot be empty or duplicate an existing project or App',
             appName: 'App name', url: 'Link address (URL)', icon: 'Icon', upload: 'Upload icon', windowTitle: 'Window title',
             html: 'HTML content', css: 'CSS styles (optional)', js: 'JavaScript code (optional)', preview: 'Preview',
-            forceFluent: 'Force FluentUI components', forceFluentDesc: 'Use NyouOS controls for buttons, inputs, selects, checks, sliders, and scrollbars.',
+            forceFluent: 'Force FluentUI components', forceFluentDesc: 'Use RynoOS controls for buttons, inputs, selects, checks, sliders, and scrollbars.',
             saveDraft: 'Save draft', package: 'Package now', apiDocs: 'API reference', saved: 'Project saved',
             downloadAiSkill: 'Download AI Skill',
             apiDocsReminder: 'Review the API reference before building to confirm which capabilities Fluent can package.',
@@ -79,6 +83,10 @@ const DeveloperCenterApp = {
             browserLimit: 'Certificate and iframe checks are constrained by browser cross-origin policy. Results only represent connection and loading states the current browser can verify.',
             confirmDelete: 'Confirm deletion', confirmDeleteText: 'This removes the App, closes its windows, and removes its desktop shortcut.', cancel: 'Cancel', confirm: 'Confirm',
             importSuccess: 'Package imported', importFailed: 'Could not import package', exportSuccess: 'Package exported',
+            publishTitle: 'Want every RynoOS user to have your App?', publishDesc: 'Upload the exported .fap package to Lanzou Cloud, then email us the download link. After a manual review, your App will be listed on the RynoOS App Shop.',
+            publishSteps: '① Under "My Apps" above, click "Export" to get the .fap package; ② Upload it to Lanzou Cloud and copy the share link; ③ Email nyouos@163.com with a subject starting with [Publish App] (e.g. [Publish App] My Notebook); ④ Include the App name, description, screenshots, and the Lanzou link in the body. Once approved, we will email you and list the App on the RynoOS App Shop.',
+            publishEmail: 'Official email: nyouos@163.com  ·  Subject must start with: [Publish App]',
+            publishExportTip: 'Package exported. Want to list it on the App Shop? Upload to Lanzou Cloud and email nyouos@163.com (subject starting with [Publish App]).',
             json: 'JSON formatter', base64: 'Base64 encoder/decoder', urlTool: 'URL encoder/decoder', timestamp: 'Timestamp converter', hash: 'Hash/checksum', qrcode: 'QR code generator',
             regex: 'Regular expression tester', jwt: 'JWT decoder', uuid: 'UUID generator', color: 'Color converter', htmlEntities: 'HTML entity codec', lines: 'Text line tools'
         }
@@ -101,7 +109,7 @@ const DeveloperCenterApp = {
 
     PERMISSIONS: [
         { id: 'storage.local', titleZh: '读写浏览器本地存储', titleEn: 'Read and write browser local storage', descZh: '允许持久保存和读取此 App 自己的本地数据。', descEn: 'Persist and read browser-local data owned by this App.' },
-        { id: 'system.theme.write', titleZh: '修改系统主题', titleEn: 'Change system theme', descZh: '允许切换浅色、深色或自动主题。', descEn: 'Switch NyouOS between light, dark, and automatic themes.' },
+        { id: 'system.theme.write', titleZh: '修改系统主题', titleEn: 'Change system theme', descZh: '允许切换浅色、深色或自动主题。', descEn: 'Switch RynoOS between light, dark, and automatic themes.' },
         { id: 'window.manage', titleZh: '管理当前窗口', titleEn: 'Manage this window', descZh: '允许修改此 App 的窗口标题和尺寸。', descEn: 'Change this App window title and size.' },
         { id: 'files.readText', titleZh: '读取文本文件', titleEn: 'Read text files', descZh: '按文件 ID 读取不超过 512 KB 的本地文本文件。', descEn: 'Read local text files up to 512 KB by file ID.' },
         { id: 'files.writeText', titleZh: '写入文本文件', titleEn: 'Write text files', descZh: '修改文本文件，或在“文档”中创建安全的文本文件。', descEn: 'Update text files or create safe text files in Documents.' },
@@ -418,7 +426,7 @@ const DeveloperCenterApp = {
                 const project = await DeveloperCenterStore.saveProject({
                     name, type, title: name, url: type === 'pwa' ? 'https://' : '',
                     icon: 'Theme/Icon/App_icon/created_app.png',
-                    html: type === 'professional' ? '<main>\n  <h1>Hello, NyouOS!</h1>\n  <button id="hello">Try FluentOS API</button>\n</main>' : '',
+                    html: type === 'professional' ? '<main>\n  <h1>Hello, RynoOS!</h1>\n  <button id="hello">Try FluentOS API</button>\n</main>' : '',
                     css: type === 'professional' ? 'main { padding: 32px; }' : '',
                     js: type === 'professional' ? "document.querySelector('#hello')?.addEventListener('click', () => {\n  FluentOS.notify('Hello', 'Your App is running!', 'success');\n});" : '',
                     forceFluentUI: type === 'professional',
@@ -460,7 +468,7 @@ const DeveloperCenterApp = {
         FluentUI.Dialog({
             type: 'warning',
             title: this.text('confirmDelete'),
-            content: `${typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'The project source will be permanently deleted. Packaged Apps created from it are kept.' : '项目源码将被彻底删除；由它封装好的 App 会被保留。'}<br><strong>${this.esc(project.name)}</strong>`,
+            content: `${typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'The project source will be permanently deleted. Packaged Apps created from it are kept.' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('项目源码将被彻底删除；由它封装好的 App 会被保留。') : '项目源码将被彻底删除；由它封装好的 App 会被保留。')}<br><strong>${this.esc(project.name)}</strong>`,
             buttons: [
                 { text: this.text('cancel'), variant: 'secondary', value: false },
                 { text: this.text('delete'), variant: 'danger', value: true }
@@ -500,7 +508,7 @@ const DeveloperCenterApp = {
         this.renderPermissionPicker(form.querySelector('[data-permission-picker]'), project.permissions || [], DeveloperCenterStore.PWA_PERMISSIONS);
         this.appendFooter(page, [
             this.button(this.text('saveDraft'), 'secondary', () => this.saveEditorProject(page, project, false), 'Save Floppy'),
-            this.button(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Next' : '下一步', 'primary', () => this.saveEditorProject(page, project, true), 'Arrow Right')
+            this.button(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Next' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('下一步') : '下一步'), 'primary', () => this.saveEditorProject(page, project, true), 'Arrow Right')
         ]);
     },
 
@@ -519,8 +527,8 @@ const DeveloperCenterApp = {
                 <div class="dc-field"><span class="dc-field-label">${this.text('icon')}</span><div class="dc-icon-picker"><img class="dc-icon-preview" src="${this.esc(project.icon || 'Theme/Icon/App_icon/created_app.png')}" alt=""><button type="button" class="fluent-btn fluent-btn-secondary fluent-btn-medium" data-action="upload-icon"><span class="fluent-btn-text">${this.text('upload')}</span></button><input class="dc-hidden-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></div></div>
                 <div class="dc-toggle-host" data-toggle="force"></div>
                 <div class="dc-permission-picker" data-permission-picker></div>
-                <div class="dc-field"><label>${typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Allowed API domains' : '允许请求的 API 域名'}</label><input class="dc-input" data-network="connect" placeholder="api.example.com, api2.example.com" value="${this.esc((project.network?.connect || []).join(', '))}"><span class="dc-note">${typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Used only by network.request; exact HTTPS hostnames, separated by commas.' : '仅供 network.request 使用；填写精确 HTTPS 主机名，用逗号分隔。'}</span></div>
-                <div class="dc-field"><label>${typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Allowed image domains' : '允许加载图片的域名'}</label><input class="dc-input" data-network="image" placeholder="cdn.example.com" value="${this.esc((project.network?.image || []).join(', '))}"><span class="dc-note">${typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Used only by network.loadImage; exact HTTPS hostnames, separated by commas.' : '仅供 network.loadImage 使用；填写精确 HTTPS 主机名，用逗号分隔。'}</span></div>
+                <div class="dc-field"><label>${typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Allowed API domains' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('允许请求的 API 域名') : '允许请求的 API 域名')}</label><input class="dc-input" data-network="connect" placeholder="api.example.com, api2.example.com" value="${this.esc((project.network?.connect || []).join(', '))}"><span class="dc-note">${typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Used only by network.request; exact HTTPS hostnames, separated by commas.' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('仅供 network.request 使用；填写精确 HTTPS 主机名，用逗号分隔。') : '仅供 network.request 使用；填写精确 HTTPS 主机名，用逗号分隔。')}</span></div>
+                <div class="dc-field"><label>${typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Allowed image domains' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('允许加载图片的域名') : '允许加载图片的域名')}</label><input class="dc-input" data-network="image" placeholder="cdn.example.com" value="${this.esc((project.network?.image || []).join(', '))}"><span class="dc-note">${typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Used only by network.loadImage; exact HTTPS hostnames, separated by commas.' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('仅供 network.loadImage 使用；填写精确 HTTPS 主机名，用逗号分隔。') : '仅供 network.loadImage 使用；填写精确 HTTPS 主机名，用逗号分隔。')}</span></div>
             </div>
             <div class="dc-code-stack">
                 <div class="dc-code-field"><div class="dc-code-head"><label>${this.text('html')}</label></div><textarea class="dc-textarea dc-code-html" data-field="html" data-language="html" spellcheck="false"></textarea></div>
@@ -549,7 +557,7 @@ const DeveloperCenterApp = {
             apiDocsAction,
             this.button(this.text('preview'), 'secondary', () => this.previewProfessional(page, project), 'Eye'),
             this.button(this.text('saveDraft'), 'secondary', () => this.saveEditorProject(page, project, false), 'Save Floppy'),
-            this.button(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Next' : '下一步', 'primary', () => this.saveEditorProject(page, project, true), 'Arrow Right')
+            this.button(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Next' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('下一步') : '下一步'), 'primary', () => this.saveEditorProject(page, project, true), 'Arrow Right')
         ]);
     },
 
@@ -718,8 +726,24 @@ const DeveloperCenterApp = {
             <div class="dc-field"><label>${english ? 'App name' : 'App 名称'}</label><input class="dc-input" data-package-field="name" maxlength="60" value="${this.esc(project.name)}"></div>
             <div class="dc-field"><label>${english ? 'App description' : 'App 简介'}</label><textarea class="dc-textarea dc-package-description" data-package-field="description" maxlength="600" placeholder="${english ? 'Describe what this App does' : '简要说明该 App 的用途'}">${this.esc(project.description || '')}</textarea><span class="dc-note">${english ? '1–600 characters; this text is displayed by the installer.' : '1–600 个字符；安装工具会向用户显示此内容。'}</span></div>
             <div class="dc-field"><label>${english ? 'Developer' : '开发者'}</label><input class="dc-input" value="${this.esc(identity.displayName)}" readonly aria-readonly="true"><span class="dc-note">${english ? 'Generated from the current account and the last six characters of this device account hash.' : '由当前账户名称与本机账户 Hash 的最后 6 位自动生成。'}</span></div>
-            <label class="dc-package-unpack-row"><input type="checkbox" data-package-field="allow-unpack" ${project.allowUnpack === true ? 'checked' : ''}><span><strong>${english ? 'Allow other users to unpack this App' : '允许其他用户解包此 App'}</strong><small>${english ? 'When imported through Developer Center, the project source can be viewed and edited. Imports opened elsewhere never expose source in Developer Center.' : '勾选后，其他用户从开发者中心导入时可查看和编辑项目源码；从其他位置打开安装包时始终不会在开发者中心公开源码。'}</small></span></label>`;
+            <label class="dc-package-unpack-row"><input type="checkbox" data-package-field="allow-unpack" ${project.allowUnpack === true ? 'checked' : ''}><span><strong>${english ? 'Allow other users to unpack this App' : '允许其他用户解包此 App'}</strong><small>${english ? 'When imported through Developer Center, the project source can be viewed and edited. Imports opened elsewhere never expose source in Developer Center.' : '勾选后，其他用户从开发者中心导入时可查看和编辑项目源码；从其他位置打开安装包时始终不会在开发者中心公开源码。'}</small></span></label>
+            <div class="dc-field"><label>${english ? 'Supported devices' : '支持的设备'}</label><div class="dc-supported-devices" data-package-field="supported-devices"></div><span class="dc-note">${english ? 'Choose where this App can be installed. On devices it does not support, App Shop shows it as "cannot download".' : '选择该 App 支持安装的设备。在不支持的设备上，App Shop 会将其显示为"无法下载"。'}</span></div>`;
         page.appendChild(form);
+        const deviceHost = form.querySelector('[data-package-field="supported-devices"]');
+        if (deviceHost && typeof FluentUI !== 'undefined' && FluentUI.SegmentedControl) {
+            const initialDevice = (project.supportedDevices === 'phone' || project.supportedDevices === 'desktop') ? project.supportedDevices : 'all';
+            deviceHost.dataset.value = initialDevice;
+            deviceHost.appendChild(FluentUI.SegmentedControl({
+                segments: [
+                    { id: 'all', label: english ? 'All devices' : '全部端' },
+                    { id: 'phone', label: english ? 'Phone only' : '仅手机端' },
+                    { id: 'desktop', label: english ? 'Desktop only' : '仅电脑端' }
+                ],
+                activeSegment: initialDevice,
+                onChange: (value) => { deviceHost.dataset.value = String(value || 'all'); },
+                className: 'dc-supported-devices-seg'
+            }));
+        }
         this.appendFooter(page, [
             this.button(english ? 'Back' : '上一步', 'secondary', () => this.openProject(project.id), 'Arrow Left'),
             this.button(this.text('package'), 'primary', () => this.savePackageInfo(page, project, identity), 'Dashboard Check')
@@ -731,6 +755,8 @@ const DeveloperCenterApp = {
         const name = String(page.querySelector('[data-package-field="name"]')?.value || '').trim();
         const description = String(page.querySelector('[data-package-field="description"]')?.value || '').trim();
         const allowUnpack = !!page.querySelector('[data-package-field="allow-unpack"]:checked');
+        let supportedDevices = String(page.querySelector('[data-package-field="supported-devices"]')?.dataset?.value || 'all');
+        if (!['all', 'phone', 'desktop'].includes(supportedDevices)) supportedDevices = 'all';
         if (!this.isValidName(name, 60) || await DeveloperCenterStore.nameExists(name, project.id)) {
             this.toast(this.text('invalidName'), 'error');
             return;
@@ -747,7 +773,8 @@ const DeveloperCenterApp = {
             description,
             developer: identity.displayName,
             developerHash: identity.hash,
-            allowUnpack
+            allowUnpack,
+            supportedDevices
         });
         Object.assign(project, saved);
         this.startValidation(page, saved);
@@ -784,7 +811,7 @@ const DeveloperCenterApp = {
 
     bindApiDocs(root) {
         root.querySelectorAll('[data-copy-api]').forEach((button) => {
-            const copyLabel = typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Copy API' : '复制 API';
+            const copyLabel = typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Copy API' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('复制 API') : '复制 API');
             button.innerHTML = `<img src="${this.icon('Copy')}" alt="">`;
             button.title = copyLabel;
             button.setAttribute('aria-label', copyLabel);
@@ -801,7 +828,7 @@ const DeveloperCenterApp = {
                 document.execCommand?.('copy');
             }
             button.classList.add('is-copied');
-            button.title = typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Copied' : '已复制';
+            button.title = typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Copied' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('已复制') : '已复制');
             setTimeout(() => { button.classList.remove('is-copied'); button.title = copyLabel; }, 900);
             });
         });
@@ -929,13 +956,13 @@ const DeveloperCenterApp = {
         const passed = results.every(Boolean);
         const buttons = passed
             ? [this.button(importMode
-                ? (typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Finish import' : '完成导入')
+                ? (typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Finish import' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('完成导入') : '完成导入'))
                 : (project.type === 'pwa' ? this.text('finishDesktop') : this.text('finish')), 'primary', () => importMode
                     ? this.finishImportedApp(project)
                     : this.finishPackaging(project, project.type === 'pwa'), 'Check Circle')]
             : [
                 this.button(importMode
-                    ? (typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Back to My Apps' : '返回我的 Apps')
+                    ? (typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Back to My Apps' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('返回我的 Apps') : '返回我的 Apps'))
                     : this.text('backEdit'), 'secondary', () => importMode ? this.navigate('apps') : this.openProject(project.id), 'Arrow Left'),
                 this.button(this.text('retry'), 'primary', () => this.startValidation(page, project, options), 'Refresh')
             ];
@@ -1390,6 +1417,17 @@ const DeveloperCenterApp = {
         const renderToken = page.dataset.dcRenderToken;
         const importButton = this.button(this.text('import'), 'primary', () => page.querySelector('.dc-import-input')?.click(), 'Download');
         page.appendChild(this.heading(this.text('myAppsTitle'), this.text('myAppsDesc'), importButton));
+
+        // 发布到 App Shop 的投稿说明：导出后发蓝奏云链接到官方邮箱，审核通过后上架。
+        const publish = document.createElement('section');
+        publish.className = 'dc-section dc-publish-notice';
+        publish.innerHTML =
+            `<div class="dc-publish-head"><span class="dc-publish-icon">✦</span><h2>${this.esc(this.text('publishTitle'))}</h2></div>` +
+            `<p class="dc-publish-desc">${this.esc(this.text('publishDesc'))}</p>` +
+            `<p class="dc-publish-steps">${this.esc(this.text('publishSteps'))}</p>` +
+            `<p class="dc-publish-email">${this.esc(this.text('publishEmail'))}</p>`;
+        page.appendChild(publish);
+
         const input = document.createElement('input');
         input.type = 'file';
         input.accept = '.fap,application/vnd.fluent.app-package';
@@ -1456,7 +1494,7 @@ const DeveloperCenterApp = {
                 throw new Error('Exported package self-check failed');
             }
             DeveloperCenterStore.download(packageFile, filename);
-            this.toast(this.text('exportSuccess'));
+            this.toast(this.text('publishExportTip'));
         } catch (error) {
             console.warn('[DeveloperCenter] Package export failed self-check:', error);
             this.toast(error.message || this.text('importFailed'), 'error');
@@ -1507,21 +1545,21 @@ const DeveloperCenterApp = {
         const projectResults = projects.filter((project) => includes(`${project.name} ${project.type}`)).map((project) => ({
             id: `project:${project.id}`,
             title: project.name,
-            subtitle: typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Project' : '项目',
+            subtitle: typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Project' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('项目') : '项目'),
             iconSrc: project.icon || 'Theme/Icon/App_icon/created_app.png',
             data: { kind: 'project', id: project.id }
         }));
         const appResults = apps.filter((app) => includes(`${app.name} ${app.type}`)).map((app) => ({
             id: `app:${app.id}`,
             title: app.name,
-            subtitle: typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Packaged App' : '已封装 App',
+            subtitle: typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Packaged App' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('已封装 App') : '已封装 App'),
             iconSrc: app.icon || 'Theme/Icon/App_icon/created_app.png',
             data: { kind: 'app', id: app.id }
         }));
         const toolResults = this.TOOLS.filter((tool) => includes(`${tool.id} ${tool.title} ${this.TEXT.zh[tool.title] || ''} ${this.TEXT.en[tool.title] || ''} ${tool.descZh} ${tool.descEn}`)).map((tool) => ({
             id: `tool:${tool.id}`,
             title: this.text(tool.title),
-            subtitle: typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Tool' : '工具',
+            subtitle: typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Tool' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('工具') : '工具'),
             icon: tool.icon,
             data: { kind: 'tool', id: tool.id }
         }));
@@ -1643,7 +1681,7 @@ const DeveloperCenterApp = {
         const get = () => input.value;
         if (toolId === 'json') {
             add(this.text('run'), () => { try { set(JSON.stringify(JSON.parse(get()), null, 2)); } catch (e) { set(e.message); } }, 'primary');
-            add(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Minify' : '压缩', () => { try { set(JSON.stringify(JSON.parse(get()))); } catch (e) { set(e.message); } });
+            add(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Minify' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('压缩') : '压缩'), () => { try { set(JSON.stringify(JSON.parse(get()))); } catch (e) { set(e.message); } });
         } else if (toolId === 'base64') {
             add(this.text('encode'), () => { try { set(btoa(String.fromCharCode(...new TextEncoder().encode(get())))); } catch (e) { set(e.message); } }, 'primary');
             add(this.text('decode'), () => { try { set(new TextDecoder().decode(Uint8Array.from(atob(get().trim()), (c) => c.charCodeAt(0)))); } catch (e) { set(e.message); } });
@@ -1666,7 +1704,7 @@ const DeveloperCenterApp = {
                 set(`SHA-256\n${sha}\n\nCRC32\n${DeveloperCenterStore.crc32(bytes).toString(16).padStart(8,'0')}`);
             }, 'primary');
         } else if (toolId === 'qrcode') {
-            input.placeholder = typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Up to 17 UTF-8 bytes' : '最多 17 个 UTF-8 字节';
+            input.placeholder = typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Up to 17 UTF-8 bytes' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('最多 17 个 UTF-8 字节') : '最多 17 个 UTF-8 字节');
             add(this.text('generate'), () => { try { this.renderQr(output, get()); } catch (e) { output.textContent = e.message; } }, 'primary');
         } else if (toolId === 'regex') {
             input.placeholder = typeof I18n !== 'undefined' && I18n.currentLang === 'en'
@@ -1697,7 +1735,7 @@ const DeveloperCenterApp = {
                 } catch (error) { set(error.message); }
             }, 'primary');
         } else if (toolId === 'uuid') {
-            input.placeholder = typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Count (1–100), default 1' : '生成数量（1–100），默认 1';
+            input.placeholder = typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Count (1–100), default 1' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('生成数量（1–100），默认 1') : '生成数量（1–100），默认 1');
             add(this.text('generate'), () => {
                 const count = Math.max(1, Math.min(100, Number.parseInt(get(), 10) || 1));
                 const fallback = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
@@ -1707,7 +1745,7 @@ const DeveloperCenterApp = {
                 set(Array.from({ length: count }, () => crypto.randomUUID?.() || fallback()).join('\n'));
             }, 'primary');
         } else if (toolId === 'color') {
-            input.placeholder = '#0078d4 / rgb(0, 120, 212) / hsl(206, 100%, 42%)';
+            input.placeholder = '#6750a4 / rgb(103, 80, 164) / hsl(206, 100%, 42%)';
             add(this.text('run'), () => { try { set(this.convertColorValue(get())); } catch (error) { set(error.message); } }, 'primary');
         } else if (toolId === 'html-entities') {
             add(this.text('encode'), () => {
@@ -1721,9 +1759,9 @@ const DeveloperCenterApp = {
                 set(decoder.value);
             });
         } else if (toolId === 'lines') {
-            add(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Sort' : '排序', () => set(get().split(/\r?\n/).sort((a, b) => a.localeCompare(b)).join('\n')), 'primary');
-            add(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Deduplicate' : '去重', () => set([...new Set(get().split(/\r?\n/))].join('\n')));
-            add(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Remove blanks' : '移除空行', () => set(get().split(/\r?\n/).filter((line) => line.trim()).join('\n')));
+            add(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Sort' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('排序') : '排序'), () => set(get().split(/\r?\n/).sort((a, b) => a.localeCompare(b)).join('\n')), 'primary');
+            add(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Deduplicate' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('去重') : '去重'), () => set([...new Set(get().split(/\r?\n/))].join('\n')));
+            add(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Remove blanks' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('移除空行') : '移除空行'), () => set(get().split(/\r?\n/).filter((line) => line.trim()).join('\n')));
         }
         if (toolId !== 'qrcode') add(this.text('copy'), () => navigator.clipboard?.writeText(output.value || '').then(() => this.toast(this.text('copy'))));
         add(this.text('clear'), () => { input.value = ''; set(''); });
@@ -1751,7 +1789,7 @@ const DeveloperCenterApp = {
             const offset = lightness - chroma / 2;
             const parts = hue < 60 ? [chroma, x, 0] : hue < 120 ? [x, chroma, 0] : hue < 180 ? [0, chroma, x] : hue < 240 ? [0, x, chroma] : hue < 300 ? [x, 0, chroma] : [chroma, 0, x];
             [red, green, blue] = parts.map((part) => Math.round((part + offset) * 255));
-        } else throw new Error(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Unsupported color format' : '不支持的颜色格式');
+        } else throw new Error(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Unsupported color format' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('不支持的颜色格式') : '不支持的颜色格式'));
         [red, green, blue] = [red, green, blue].map((channel) => Math.max(0, Math.min(255, Math.round(channel))));
         const channels = [red, green, blue].map((channel) => channel / 255);
         const max = Math.max(...channels), min = Math.min(...channels), delta = max - min;
@@ -1770,8 +1808,8 @@ const DeveloperCenterApp = {
 
     renderQr(output, value) {
         const bytes = new TextEncoder().encode(String(value || ''));
-        if (!bytes.length) throw new Error(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Enter text first' : '请先输入内容');
-        if (bytes.length > 17) throw new Error(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Version 1-L supports up to 17 UTF-8 bytes' : '当前二维码支持最多 17 个 UTF-8 字节');
+        if (!bytes.length) throw new Error(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Enter text first' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('请先输入内容') : '请先输入内容'));
+        if (bytes.length > 17) throw new Error(typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Version 1-L supports up to 17 UTF-8 bytes' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('当前二维码支持最多 17 个 UTF-8 字节') : '当前二维码支持最多 17 个 UTF-8 字节'));
         const bits = [0,1,0,0];
         for (let i = 7; i >= 0; i--) bits.push((bytes.length >>> i) & 1);
         bytes.forEach((byte) => { for (let i = 7; i >= 0; i--) bits.push((byte >>> i) & 1); });
@@ -1934,12 +1972,12 @@ const DeveloperCenterApp = {
             actions.appendChild(row);
         };
         action(this.text('resetTools'), 'JSON, Base64, URL, timestamp, hash, and QR code', this.text('resetTools'), false, async () => { await DeveloperCenterStore.resetFavorites(); this.toast(this.text('resetTools')); });
-        action(this.text('clearProjects'), typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Only projects without a packaged App are removed.' : '只删除尚未封装为 App 的草稿项目。', this.text('clearProjects'), true, () => this.confirmAction(this.text('clearProjects'), async () => {
+        action(this.text('clearProjects'), typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Only projects without a packaged App are removed.' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('只删除尚未封装为 App 的草稿项目。') : '只删除尚未封装为 App 的草稿项目。'), this.text('clearProjects'), true, () => this.confirmAction(this.text('clearProjects'), async () => {
             const appProjectIds = new Set((await DeveloperCenterStore.getAll('apps')).map((app) => app.projectId));
             const all = await DeveloperCenterStore.getAll('projects');
             await Promise.all(all.filter((project) => !appProjectIds.has(project.id)).map((project) => DeveloperCenterStore.remove('projects', project.id)));
         }));
-        action(this.text('clearApps'), typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Closes and unregisters every created App. Projects are kept.' : '关闭并注销所有自建 App，但保留项目源码。', this.text('clearApps'), true, () => this.confirmAction(this.text('clearApps'), async () => {
+        action(this.text('clearApps'), typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'Closes and unregisters every created App. Projects are kept.' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('关闭并注销所有自建 App，但保留项目源码。') : '关闭并注销所有自建 App，但保留项目源码。'), this.text('clearApps'), true, () => this.confirmAction(this.text('clearApps'), async () => {
             const apps = (await DeveloperCenterStore.getAll('apps')).filter((app) => this.isDeveloperCenterApp(app));
             for (const app of apps) {
                 await DeveloperCreatedRuntime.unregister(app.id);
@@ -1955,7 +1993,7 @@ const DeveloperCenterApp = {
 
     confirmAction(title, callback) {
         FluentUI.Dialog({
-            type: 'warning', title, content: typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'This action cannot be undone.' : '此操作无法撤销。',
+            type: 'warning', title, content: typeof I18n !== 'undefined' && I18n.currentLang === 'en' ? 'This action cannot be undone.' : (I18n.currentLang === 'zh-TW' ? I18n.zhTw('此操作无法撤销。') : '此操作无法撤销。'),
             buttons: [{ text: this.text('cancel'), variant: 'secondary', value: false }, { text: this.text('confirm'), variant: 'danger', value: true }],
             onClose: (value) => { if (value) callback(); }
         });
@@ -1995,7 +2033,7 @@ const DeveloperCenterApiDocsApp = {
         if (!this.container) return;
         const english = typeof I18n !== 'undefined' && I18n.currentLang === 'en';
         const title = english ? 'API Reference' : 'API 参考文档';
-        const subtitle = english ? 'NyouOS APIs available to sandboxed professional Apps.' : '专业 App 在沙箱中可使用的 NyouOS API。';
+        const subtitle = english ? 'RynoOS APIs available to sandboxed professional Apps.' : '专业 App 在沙箱中可使用的 RynoOS API。';
         const titleElement = document.getElementById(this.windowId)?.querySelector('.window-title');
         if (titleElement) titleElement.textContent = title;
         const downloadButton = DeveloperCenterApp.button(DeveloperCenterApp.text('downloadAiSkill'), 'primary', () => DeveloperCenterApp.downloadAiSkill(), 'Download');
@@ -2029,13 +2067,10 @@ const DeveloperCenterController = {
     init() {
         if (this.initialized) return;
         this.initialized = true;
-        this.applyVisibility(State.settings.hideDeveloperCenter !== false, { addDesktop: State.settings.hideDeveloperCenter === false });
+        // 开发者中心已结束 BETA 隐藏测试：始终显示，并默认固定到桌面。
+        // 即使老用户本地仍存着 hideDeveloperCenter:true，也强制恢复显示。
+        this.applyVisibility(false, { addDesktop: true });
         DeveloperCreatedRuntime.restore().catch((error) => console.warn('[DeveloperCenter] Restore failed', error));
-        State.on('settingsChange', (updates) => {
-            if (updates && Object.prototype.hasOwnProperty.call(updates, 'hideDeveloperCenter')) {
-                this.applyVisibility(updates.hideDeveloperCenter !== false, { addDesktop: updates.hideDeveloperCenter === false });
-            }
-        });
         State.on('languageChange', () => {
             if (DeveloperCenterApp.frame) DeveloperCenterApp.mountFrame();
             const desktop = State.findNode('desktop');

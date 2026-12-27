@@ -1,0 +1,453 @@
+/* ============================================================
+ * RynoOS for Car (BETA) — 仿 Apple CarPlay 车机界面
+ * 风格：匹配 RynoOS 浅色 MD3（--accent 紫 / 半透明圆角卡片 / 现有图标）
+ * 分辨率自适应：car-shell 以 1920x1080 为设计基准，用 --car-scale 整体缩放，
+ *               dock/字号用 vmin/calc 弹性伸缩，超宽屏主区域限宽居中。
+ * ============================================================ */
+.car-overlay {
+    --car-scale: 1;
+    /* 车机专属语义色：浅色默认值（引用 RynoOS 主题变量，与系统浅色一致） */
+    --car-text: var(--text-primary, #1d1b20);
+    --car-text-2: var(--text-secondary, #49454f);
+    --car-text-3: var(--text-tertiary, #79747e);
+    --car-accent: var(--accent, #6750a4);
+    --car-accent-soft: var(--accent-soft, rgba(103,80,164,.14));
+    --car-accent-border: rgba(103,80,164,.3);
+    --car-surface: #fff;
+    --car-surface-1: rgba(255,255,255,.5);
+    --car-surface-2: rgba(255,255,255,.65);
+    --car-surface-3: rgba(255,255,255,.9);
+    --car-border: var(--border-color, rgba(29,27,32,.12));
+    --car-map-bg: #e8eef5;
+    --car-hover: var(--md3-state-hover, rgba(103,80,164,.08));
+    --car-icon-filter: none;
+    position: fixed; inset: 0; z-index: 2147483000;
+    opacity: 0; transition: opacity .26s ease;
+    color: var(--car-text);
+    font-family: var(--font-family, 'Google Sans', "Segoe UI", "Microsoft YaHei", sans-serif);
+    user-select: none; background: var(--bg-primary, #fdf8ff);
+    overflow: hidden;
+}
+/* 深色模式（车机独立控制，不影响桌面系统） */
+.car-overlay.car-dark {
+    --car-text: #f4f0fa;
+    --car-text-2: #cbc4d8;
+    --car-text-3: #9a92ab;
+    --car-accent: #a993e0;
+    --car-accent-soft: rgba(169,147,224,.18);
+    --car-accent-border: rgba(169,147,224,.42);
+    --car-surface: #2b2639;
+    --car-surface-1: rgba(43,38,57,.62);
+    --car-surface-2: rgba(38,34,51,.74);
+    --car-surface-3: rgba(52,47,68,.94);
+    --car-border: rgba(255,255,255,.13);
+    --car-map-bg: #1e2430;
+    --car-hover: rgba(169,147,224,.14);
+    --car-icon-filter: brightness(0) invert(1);
+    background: #14101c;
+}
+.car-overlay.car-visible { opacity: 1; }
+.car-overlay.car-hidden { display: none; }
+.car-overlay * { box-sizing: border-box; }
+.car-overlay button, .car-overlay input { font-family: inherit; }
+.car-overlay button { cursor: pointer; }
+.car-ico { width: 1.15em; height: 1.15em; display: inline-block; vertical-align: middle; object-fit: contain; flex: none; filter: var(--car-icon-filter); }
+/* 彩色应用图标（高德、Daola）在深色下不反白 */
+.car-ico.car-appico { filter: none; }
+.dark-mode .car-overlay .car-ico:not(.car-appico) { filter: brightness(0) invert(1); }
+
+/* 浅色车机背景：RynoOS MD3 渐变 */
+.car-bg {
+    position: absolute; inset: 0;
+    background:
+        radial-gradient(1000px 620px at 82% -8%, rgba(103,80,164,.16), transparent 58%),
+        radial-gradient(820px 560px at 4% 112%, rgba(120,140,220,.18), transparent 55%),
+        var(--md3-gradient-surface, linear-gradient(145deg,#fef7ff 0%,#f3e8fd 45%,#e8e0ff 100%));
+}
+.car-bg::after {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(103,80,164,.06) 1px, transparent 1px);
+    background-size: 34px 34px; opacity: .6;
+}
+.car-overlay.car-dark .car-bg {
+    background:
+        radial-gradient(1000px 620px at 82% -8%, rgba(150,110,240,.22), transparent 58%),
+        radial-gradient(820px 560px at 4% 112%, rgba(70,110,220,.18), transparent 55%),
+        linear-gradient(145deg,#1b1626 0%,#171326 45%,#100d18 100%);
+}
+.car-overlay.car-dark .car-bg::after {
+    background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
+}
+/* 深色下的绿/橙等状态色适配，避免浅底深字刺眼 */
+.car-overlay.car-dark .car-call-btn { background: rgba(46,158,91,.2); color: #79d6a0; }
+.car-overlay.car-dark .car-set-state.on { color: #79d6a0; }
+.car-overlay.car-dark .car-settings-beta { color: #ffc46b !important; }
+.car-overlay.car-dark .car-child-on .car-dock-home { color: #ffc46b; }
+/* 深色下地图 iframe 提亮一点，避免纯白刺眼 */
+.car-overlay.car-dark .car-map-frame iframe { filter: brightness(.82) invert(0); }
+
+/* 以 1920x1080 为设计基准整体缩放，任意分辨率等比适配 */
+.car-shell {
+    position: absolute;
+    width: 1920px; height: 1080px;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%) scale(var(--car-scale));
+    transform-origin: center center;
+    display: flex; flex-direction: column;
+    padding: 26px 34px 28px;
+}
+
+/* ---------- 顶部状态栏 ---------- */
+.car-statusbar {
+    height: 82px; flex: none;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+}
+.car-clock-time { font-size: 38px; font-weight: 700; letter-spacing: 1px; line-height: 1; font-variant-numeric: tabular-nums; }
+.car-clock-date { font-size: 14px; color: var(--car-text-2); margin-top: 5px; }
+.car-climate {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--car-surface-2);
+    border: 1px solid var(--car-border);
+    padding: 7px 14px; border-radius: 30px;
+    backdrop-filter: blur(14px); box-shadow: var(--shadow-sm);
+}
+.car-climate-temp { display: flex; align-items: baseline; min-width: 74px; justify-content: center; }
+.car-temp-num { font-size: 28px; font-weight: 700; color: var(--car-accent); font-variant-numeric: tabular-nums; }
+.car-temp-unit { font-size: 14px; color: var(--car-text-2); margin-left: 2px; }
+.car-climate-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: none;
+    background: var(--car-surface-3); color: var(--car-text-2);
+    display: grid; place-items: center; font-size: 22px; line-height: 1; transition: .18s;
+}
+.car-climate-btn:hover, .car-climate-btn.active { background: var(--accent, #6750a4); color: #fff; }
+.car-climate-btn .car-ico { width: 20px; height: 20px; }
+.car-status-right { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+.car-beta-tag {
+    font-size: 12px; font-weight: 800; letter-spacing: 1px;
+    padding: 5px 11px; border-radius: 8px;
+    background: linear-gradient(120deg,#ffcf6a,#ff9b45); color: #4a2a00;
+}
+.car-status-ico { color: var(--car-text-2); display: grid; place-items: center; position: relative; }
+.car-status-ico .car-ico { width: 22px; height: 22px; }
+.car-battery {
+    width: 30px; height: 16px; border: 2px solid var(--text-secondary); border-radius: 4px; position: relative; padding: 2px;
+}
+.car-battery::after { content:''; position:absolute; right:-5px; top:4px; width:3px; height:6px; background:var(--text-secondary); border-radius:0 2px 2px 0; }
+.car-battery i { display:block; height:100%; width:72%; background:#3ba55d; border-radius:2px; }
+.car-exit-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--car-surface-3); color: var(--car-text);
+    border: 1px solid var(--car-border); padding: 10px 18px; border-radius: 22px; font-size: 14px; font-weight: 600;
+    box-shadow: var(--shadow-sm); transition: .18s;
+}
+.car-exit-btn:hover { background: var(--md3-error, #b3261e); color: #fff; border-color: transparent; }
+.car-exit-btn .car-ico { width: 18px; height: 18px; }
+
+/* ---------- 主体 ---------- */
+.car-body { flex: 1; min-height: 0; display: flex; gap: 24px; margin-top: 18px; }
+
+/* 左侧 Dock */
+.car-dock {
+    width: 128px; flex: none;
+    background: var(--car-surface-2);
+    border: 1px solid var(--car-border); border-radius: 30px;
+    padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    backdrop-filter: blur(18px); box-shadow: var(--shadow-md);
+    overflow: hidden; scrollbar-width: none;
+}
+.car-dock::-webkit-scrollbar { display: none; }
+/* 所有 Dock 子项禁止 flex 收缩：否则内容超出可用高度时图标会被压成椭圆 */
+.car-dock-item {
+    position: relative; width: 106px; padding: 5px 4px 4px; flex: none;
+    background: transparent; border: none; border-radius: 18px;
+    color: var(--car-text-2); display: flex; flex-direction: column; align-items: center; gap: 4px; transition: .18s;
+}
+.car-dock-item:hover { background: var(--car-hover); color: var(--car-text); }
+.car-dock-item.active {
+    background: var(--accent-soft, rgba(103,80,164,.14)); color: var(--car-accent);
+    box-shadow: inset 0 0 0 1px rgba(103,80,164,.28);
+}
+.car-dock-ico {
+    width: 44px; height: 44px; border-radius: 14px; flex: none; aspect-ratio: 1 / 1;
+    display: grid; place-items: center; background: var(--car-surface-3);
+    box-shadow: var(--shadow-sm); color: inherit; overflow: hidden;
+}
+.car-dock-ico .car-ico { width: 26px; height: 26px; }
+.car-dock-item.active .car-dock-ico { background: var(--car-surface); }
+.car-dock-label { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.car-dock-src {
+    position: absolute; top: 3px; right: 4px; font-size: 9px; padding: 1px 5px; border-radius: 5px;
+    background: #3ba55d; color: #fff;
+}
+.car-dock-home {
+    margin-top: auto; width: 56px; height: 56px; border-radius: 50%;
+    border: 2px solid var(--car-border); background: var(--car-surface-3); color: var(--accent);
+    display: grid; place-items: center; transition: .18s; flex: none; box-shadow: var(--shadow-sm);
+}
+.car-dock-home .car-ico { width: 26px; height: 26px; }
+.car-dock-home:hover { background: var(--accent); color: #fff; }
+.car-child-on .car-dock-home { border-color: #ff9b45; color: #d97706; }
+
+/* 主内容区 */
+.car-main {
+    flex: 1; min-width: 0;
+    background: var(--car-surface-2);
+    border: 1px solid var(--car-border); border-radius: 32px;
+    padding: 26px 30px; backdrop-filter: blur(16px); box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+.car-fade { animation: carFade .3s ease; }
+@keyframes carFade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.car-view-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 16px; }
+.car-view-head h2 { margin: 0; font-size: 28px; font-weight: 700; }
+.car-view-head > span { font-size: 14px; color: var(--car-text-2); }
+.car-settings-beta { color: #d97706 !important; font-weight: 700; }
+.car-mini-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--car-accent-soft); color: var(--accent); border: none;
+    padding: 9px 15px; border-radius: 12px; font-size: 13px; font-weight: 600; transition: .18s;
+}
+.car-mini-btn:hover { background: var(--accent); color: #fff; }
+.car-mini-btn .car-ico { width: 17px; height: 17px; }
+
+/* 空状态 —— 无真实数据时不造假，明确提示 */
+.car-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 260px; color: var(--car-text-3); text-align: center; }
+.car-empty .car-ico { width: 52px; height: 52px; opacity: .5; }
+.car-empty p { margin: 4px 0 0; font-size: 18px; font-weight: 600; color: var(--car-text-2); }
+.car-empty span { font-size: 13px; }
+.car-empty.small { min-height: 120px; }
+.car-empty.small .car-ico { width: 36px; height: 36px; }
+.car-empty.small p { font-size: 15px; }
+
+/* 地图 */
+.car-map-view { display: flex; flex-direction: column; height: 100%; gap: 16px; }
+.car-searchbar {
+    display: flex; align-items: center; gap: 12px; flex: none;
+    background: var(--car-surface); border: 1px solid var(--car-border); border-radius: 16px; padding: 6px 8px 6px 16px; color: var(--car-text-2);
+    box-shadow: var(--shadow-sm);
+}
+.car-searchbar input { flex: 1; background: transparent; border: none; outline: none; color: var(--car-text); font-size: 16px; padding: 10px 0; }
+.car-searchbar input::placeholder { color: var(--car-text-3); }
+.car-search-go { border: none; border-radius: 12px; padding: 11px 24px; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; }
+.car-search-go:hover { background: var(--accent-hover); }
+.car-map-frame { position: relative; flex: 1; min-height: 0; border-radius: 20px; overflow: hidden; background: var(--car-map-bg); border: 1px solid var(--car-border); }
+.car-map-frame iframe { width: 100%; height: 100%; border: none; display: block; }
+.car-map-quick {
+    position: absolute; right: 20px; bottom: 20px; display: flex; align-items: center; gap: 9px; text-decoration: none;
+    background: var(--accent); color: #fff; padding: 14px 24px; border-radius: 28px; font-weight: 700; font-size: 15px;
+    box-shadow: 0 10px 28px rgba(103,80,164,.45);
+}
+.car-map-quick .car-ico { width: 20px; height: 20px; }
+.car-map-store-tag {
+    position: absolute; left: 16px; top: 14px; display: flex; align-items: center; gap: 7px;
+    background: var(--car-surface-3); color: var(--car-text-2); font-size: 12px; padding: 7px 12px; border-radius: 10px; backdrop-filter: blur(8px);
+}
+.car-map-store-tag .car-ico { width: 18px; height: 18px; border-radius: 4px; }
+.car-map-footer { display: flex; align-items: center; gap: 16px; flex: none; }
+.car-route-card { display: flex; flex-direction: column; gap: 3px; color: var(--car-text-2); font-size: 13px; }
+.car-route-card b { color: var(--car-text); font-size: 15px; }
+.car-primary-btn {
+    margin-left: auto; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    background: var(--car-accent-soft); border: 1px solid var(--car-accent-border); color: var(--accent);
+    padding: 12px 22px; border-radius: 14px; font-weight: 600; font-size: 14px; transition: .18s;
+}
+.car-primary-btn:hover { background: var(--accent); color: #fff; }
+.car-primary-btn .car-ico { width: 18px; height: 18px; }
+
+/* 音乐（真实曲库列表） */
+.car-music-view { height: 100%; display: flex; flex-direction: column; }
+.car-music-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.car-music-head h2 { margin: 0; font-size: 28px; }
+.car-music-body { flex: 1; min-height: 0; overflow-y: auto; }
+.car-track-list { display: flex; flex-direction: column; gap: 8px; }
+.car-track-row {
+    display: flex; align-items: center; gap: 16px; width: 100%; text-align: left;
+    background: var(--car-surface); border: 1px solid var(--car-border); border-radius: 16px; padding: 12px 16px; transition: .18s;
+}
+.car-track-row:hover { box-shadow: var(--shadow-sm); }
+.car-track-row.playing { border-color: var(--accent); background: var(--car-accent-soft); }
+.car-track-cover { width: 54px; height: 54px; border-radius: 12px; background: var(--car-accent-soft); display: grid; place-items: center; overflow: hidden; flex: none; color: var(--accent); }
+.car-track-cover img { width: 100%; height: 100%; object-fit: cover; }
+.car-track-cover .car-ico { width: 26px; height: 26px; }
+.car-track-meta { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.car-track-meta b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.car-track-meta span { font-size: 13px; color: var(--car-text-2); }
+.car-track-play { color: var(--accent); }
+.car-track-play .car-ico { width: 24px; height: 24px; }
+
+/* 电话 */
+.car-phone-view, .car-message-view, .car-podcast-view, .car-weather-view, .car-calendar-view, .car-settings-view { height: 100%; display: flex; flex-direction: column; overflow-y: auto; }
+.car-dialpad-row { display: flex; gap: 12px; margin-bottom: 20px; flex: none; }
+.car-dial-input-wrap {
+    flex: 1; display: flex; align-items: center; gap: 10px; background: var(--car-surface);
+    border: 1px solid var(--car-border); border-radius: 16px; padding: 0 16px; color: var(--car-text-2);
+}
+.car-dial-input-wrap input { flex: 1; background: transparent; border: none; outline: none; font-size: 18px; color: var(--car-text); padding: 14px 0; }
+.car-dial-btn {
+    display: inline-flex; align-items: center; gap: 8px; background: #2e9e5b; color: #fff; border: none;
+    padding: 0 26px; border-radius: 16px; font-size: 15px; font-weight: 700;
+}
+.car-dial-btn .car-ico { width: 20px; height: 20px; }
+.car-phone-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+.car-phone-col { background: var(--car-surface-1); border: 1px solid var(--car-border); border-radius: 20px; padding: 16px; min-width: 0; }
+.car-col-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.car-col-head b { font-size: 16px; }
+.car-col-head button { background: none; border: none; color: var(--accent); font-size: 13px; font-weight: 600; }
+.car-list { display: flex; flex-direction: column; gap: 8px; }
+.car-list-row {
+    display: flex; align-items: center; gap: 14px; text-align: left;
+    background: var(--car-surface); border: 1px solid var(--car-border); border-radius: 16px; padding: 12px 16px; width: 100%;
+}
+.car-list-row > div, .car-thread-meta { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.car-list-row b { font-size: 16px; }
+.car-list-row span, .car-list-row time { font-size: 13px; color: var(--car-text-2); }
+.car-list-row > span:not(.car-avatar):not(.car-thread-meta) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.car-avatar {
+    width: 46px; height: 46px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    font-size: 19px; font-weight: 700; color: #fff; background: var(--accent);
+}
+.car-call-btn { width: 42px; height: 42px; border-radius: 50%; border: none; flex: none; background: #e7f6ed; color: #2e9e5b; display: grid; place-items: center; }
+.car-call-btn .car-ico { width: 20px; height: 20px; }
+.car-row-del { background: none; border: none; color: var(--car-text-3); flex: none; padding: 6px; border-radius: 8px; }
+.car-row-del .car-ico { width: 18px; height: 18px; }
+.car-row-del:hover { color: var(--md3-error, #b3261e); background: rgba(179,38,30,.08); }
+
+/* 信息 */
+.car-thread-row { border: 1px solid var(--car-border); cursor: pointer; }
+.car-thread-row:hover { border-color: var(--accent); }
+.car-thread-head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; flex: none; }
+.car-thread-head button { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; color: var(--accent); font-size: 14px; font-weight: 600; }
+.car-thread-head .car-ico { width: 20px; height: 20px; }
+.car-thread-head b { font-size: 20px; }
+.car-thread-head span { font-size: 13px; color: var(--car-text-2); }
+.car-thread-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 8px 4px; }
+.car-bubble { max-width: 72%; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 18px; font-size: 15px; }
+.car-bubble.them { align-self: flex-start; background: var(--car-surface); border: 1px solid var(--car-border); border-bottom-left-radius: 5px; }
+.car-bubble.me { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 5px; }
+.car-bubble time { font-size: 11px; opacity: .6; align-self: flex-end; }
+.car-msg-compose { display: flex; gap: 10px; flex: none; margin-top: 12px; }
+.car-msg-compose input { flex: 1; background: var(--car-surface); border: 1px solid var(--car-border); border-radius: 16px; padding: 14px 18px; font-size: 15px; outline: none; }
+.car-msg-compose input:focus { border-color: var(--accent); }
+.car-msg-compose button { display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: #fff; border: none; border-radius: 16px; padding: 0 22px; font-weight: 600; }
+.car-msg-compose button .car-ico { width: 18px; height: 18px; }
+
+/* 播客 */
+.car-pod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; overflow-y: auto; }
+.car-pod-card {
+    position: relative; background: var(--car-surface); border: 1px solid var(--car-border); border-radius: 18px;
+    padding: 16px; display: flex; flex-direction: column; gap: 8px; text-align: center; align-items: center; transition: .18s;
+}
+.car-pod-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+.car-pod-cover { width: 100%; height: 110px; border-radius: 14px; background: var(--car-accent-soft); color: var(--accent); display: grid; place-items: center; }
+.car-pod-cover .car-ico { width: 44px; height: 44px; }
+.car-pod-card b { font-size: 15px; }
+.car-pod-card > span { font-size: 12px; color: var(--car-text-3); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.car-pod-del { color: var(--md3-error, #b3261e) !important; font-size: 12px !important; }
+
+/* 天气 */
+.car-weather-loc { margin: -10px 0 6px; font-size: 14px; color: var(--car-text-2); }
+#car-weather-content { flex: 1; display: flex; flex-direction: column; }
+.car-weather-now { text-align: center; padding: 10px 0 26px; display: flex; flex-direction: column; align-items: center; }
+.car-weather-bigico { width: 78px !important; height: 78px !important; color: #e0a300; }
+.car-weather-temp { font-size: 82px; font-weight: 300; line-height: 1.05; }
+.car-weather-desc { font-size: 20px; margin-top: 6px; }
+.car-weather-sub { color: var(--car-text-2); font-size: 13px; margin-top: 10px; }
+.car-weather-week { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.car-wday { background: var(--car-surface); border: 1px solid var(--car-border); border-radius: 16px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.car-wday span { font-size: 13px; color: var(--car-text-2); }
+.car-wday .car-ico { width: 30px; height: 30px; color: #e0a300; }
+.car-wday b { font-size: 15px; }
+
+/* 日历 */
+.car-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; margin-bottom: 20px; }
+.car-cal-head { font-size: 13px; color: var(--car-text-2); padding-bottom: 6px; }
+.car-cal-day, .car-cal-empty { height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 15px; }
+.car-cal-day { background: var(--car-surface); border: 1px solid var(--car-border); }
+.car-cal-day.today { background: var(--accent); font-weight: 700; color: #fff; border-color: transparent; }
+.car-agenda-head { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+.car-agenda { display: flex; flex-direction: column; gap: 10px; }
+.car-agenda > div { display: flex; gap: 18px; align-items: center; background: var(--car-surface); border: 1px solid var(--car-border); border-radius: 14px; padding: 14px 18px; }
+.car-agenda b { color: var(--accent); min-width: 56px; }
+.car-agenda span { flex: 1; }
+.car-agenda .car-empty { border: none; }
+
+/* Daola AI（本机知识库离线问答） */
+.car-daola-view { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.car-daola-titlelogo { width: 30px; height: 30px; vertical-align: middle; }
+.car-daola-badge { font-size: 12px; color: #2e9e5b; background: #e7f6ed; padding: 6px 12px; border-radius: 20px; font-weight: 600; }
+.car-overlay.car-dark .car-daola-badge { color: #79d6a0; background: rgba(46,158,91,.18); }
+.car-daola-stage { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 8px 4px; }
+.car-daola-welcome { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--car-text-2); text-align: center; }
+.car-daola-welcome img { width: 88px; height: 88px; }
+.car-daola-welcome b { font-size: 22px; color: var(--car-text); }
+.car-daola-welcome span { font-size: 13px; }
+.car-daola-logo { width: 52px; height: 52px; }
+.car-daola-row { display: flex; align-items: flex-end; gap: 12px; }
+.car-daola-row.me { justify-content: flex-end; }
+.car-daola-ava { width: 40px; height: 40px; border-radius: 50%; flex: none; object-fit: cover; }
+.car-daola-bubble { max-width: 72%; padding: 13px 18px; border-radius: 18px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.car-daola-row.them .car-daola-bubble { background: var(--car-surface); border: 1px solid var(--car-border); border-bottom-left-radius: 5px; }
+.car-daola-row.me .car-daola-bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 5px; }
+.car-daola-typing { display: flex; gap: 5px; align-items: center; }
+.car-daola-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-tertiary); animation: carDaolaDot 1s infinite ease-in-out; }
+.car-daola-typing i:nth-child(2) { animation-delay: .15s; }
+.car-daola-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes carDaolaDot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
+.car-daola-quick { display: flex; gap: 10px; flex: none; margin: 10px 0; }
+.car-daola-quick button { background: var(--car-accent-soft); color: var(--accent); border: none; border-radius: 18px; padding: 8px 16px; font-size: 13px; font-weight: 600; transition: .18s; }
+.car-daola-quick button:hover { background: var(--accent); color: #fff; }
+.car-daola-compose { display: flex; gap: 10px; flex: none; }
+.car-daola-compose input { flex: 1; min-width: 0; background: var(--car-surface); border: 1px solid var(--car-border); border-radius: 16px; padding: 14px 18px; font-size: 15px; outline: none; }
+.car-daola-compose input:focus { border-color: var(--accent); }
+.car-daola-send { display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: #fff; border: none; border-radius: 16px; padding: 0 22px; font-weight: 600; }
+.car-daola-send .car-ico { width: 18px; height: 18px; }
+
+/* 车机设置 */
+.car-set-block { display: flex; flex-direction: column; gap: 10px; }
+.car-set-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    background: var(--car-surface); border: 1px solid var(--car-border); border-radius: 16px; padding: 18px 22px;
+}
+.car-set-row > div { display: flex; flex-direction: column; gap: 6px; }
+.car-set-row b { font-size: 16px; }
+.car-set-row span { font-size: 13px; color: var(--car-text-2); }
+.car-set-state { font-size: 13px; color: var(--car-text-2); white-space: nowrap; }
+.car-set-state.on { color: #2e9e5b; font-weight: 600; }
+.car-switch { width: 54px; height: 32px; border-radius: 16px; border: none; flex: none; background: #ccc; position: relative; transition: .2s; }
+.car-switch i { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: .2s; box-shadow: var(--shadow-sm); }
+.car-switch.on { background: var(--accent); }
+.car-switch.on i { left: 25px; }
+.car-set-note { color: var(--car-text-3); font-size: 13px; margin: 18px 2px; }
+.car-exit-large { margin: 8px 0 0; }
+
+/* ---------- 底部媒体条 ---------- */
+.car-mediabar {
+    height: 88px; flex: none; margin-top: 18px;
+    background: var(--car-surface-2); border: 1px solid var(--car-border);
+    border-radius: 24px; backdrop-filter: blur(18px); box-shadow: var(--shadow-md);
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 26px;
+}
+.car-media-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.car-media-art { width: 54px; height: 54px; border-radius: 12px; display: grid; place-items: center; background: var(--car-accent-soft); color: var(--accent); overflow: hidden; flex: none; }
+.car-media-art img { width: 100%; height: 100%; object-fit: cover; }
+.car-media-art .car-ico { width: 26px; height: 26px; }
+.car-media-left > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.car-media-left b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.car-media-left span { font-size: 12px; color: var(--car-text-2); }
+.car-media-ctrls { display: flex; align-items: center; gap: 22px; }
+.car-media-ctrls button { background: none; border: none; color: var(--car-text); }
+.car-media-ctrls button .car-ico { width: 24px; height: 24px; }
+.car-media-main { width: 52px; height: 52px; border-radius: 50% !important; background: var(--accent) !important; color: #fff !important; display: grid !important; place-items: center; }
+.car-media-main .car-ico { width: 24px; height: 24px; }
+.car-media-right { display: flex; justify-content: flex-end; }
+.car-media-right span { color: var(--accent); cursor: pointer; }
+.car-media-right span:hover { opacity: .7; }
+.car-media-right .car-ico { width: 26px; height: 26px; }
+
+/* ---------- 分辨率自适应补充（超宽屏 / 小屏微调） ---------- */
+/* 车机设计基准已是 1920x1080 整体缩放，此处仅针对极端比例优化间距 */
+@media (max-aspect-ratio: 4/3) {
+    .car-shell { padding: 18px 20px 20px; }
+    .car-statusbar { height: 70px; }
+}

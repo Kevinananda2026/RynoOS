@@ -1,0 +1,357 @@
+/* ============================================================
+   RynoOS 27.1 · Material Design 3 Expressive UI 覆盖层
+   按 gets460 参考图重做：大圆角/胶囊、柔和渐变、圆形元素、
+   分段按钮、motion 动效、多彩强调色、大号 Display 排版
+   说明：保留原组件类名结构（功能依赖），覆盖层改写全部视觉。
+   所有规则均以 body 前缀提升特异性，确保压过 Fluent V2 层。
+   ============================================================ */
+
+/* ---------- MD3 Expressive 设计令牌 ---------- */
+:root {
+  --md3-radius-xs: 10px;
+  --md3-radius-sm: 16px;
+  --md3-radius-md: 20px;
+  --md3-radius-lg: 28px;
+  --md3-radius-xl: 36px;
+  --md3-radius-pill: 999px;
+
+  /* Motion：Material 3 Expressive 曲线 */
+  --md3-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md3-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md3-ease-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md3-ease-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --md3-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --md3-duration-short: 160ms;
+  --md3-duration-medium: 280ms;
+  --md3-duration-long: 500ms;
+
+  /* 状态层 */
+  --md3-state-hover: rgba(var(--accent-rgb), 0.08);
+  --md3-state-focus: rgba(var(--accent-rgb), 0.12);
+  --md3-state-pressed: rgba(var(--accent-rgb), 0.16);
+  --md3-state-dragged: rgba(var(--accent-rgb), 0.2);
+
+  /* 多彩强调色（Material You 动态色扩展） */
+  --md3-secondary: #625b71;
+  --md3-secondary-rgb: 98, 91, 113;
+  --md3-tertiary: #7d5260;
+  --md3-tertiary-rgb: 125, 82, 96;
+  --md3-error: #b3261e;
+  --md3-error-rgb: 179, 38, 30;
+
+  /* 柔和渐变（浅色） */
+  --md3-gradient-surface: linear-gradient(145deg, #fef7ff 0%, #f3e8fd 40%, #e8e0ff 100%);
+  --md3-gradient-accent: linear-gradient(135deg, #d0bcff 0%, #e8def8 50%, #b8c4ff 100%);
+  --md3-gradient-hero: linear-gradient(135deg, #ffd8e4 0%, #e8def8 30%, #d0bcff 60%, #a8c7ff 100%);
+
+  /* 表面色阶 */
+  --md3-surface-1: rgba(255, 255, 255, 0.5);
+  --md3-surface-2: rgba(255, 255, 255, 0.65);
+  --md3-surface-3: rgba(255, 255, 255, 0.8);
+}
+
+.dark-mode {
+  --md3-secondary: #cbc2db;
+  --md3-secondary-rgb: 203, 194, 219;
+  --md3-tertiary: #efb8c8;
+  --md3-tertiary-rgb: 239, 184, 200;
+  --md3-error: #f2b8b5;
+  --md3-error-rgb: 242, 184, 181;
+
+  --md3-gradient-surface: linear-gradient(145deg, #141218 0%, #1d1a26 40%, #211d33 100%);
+  --md3-gradient-accent: linear-gradient(135deg, #4f378b 0%, #7a5fc0 50%, #4355b9 100%);
+  --md3-gradient-hero: linear-gradient(135deg, #8a2a4a 0%, #4f378b 30%, #6750a4 60%, #4355b9 100%);
+
+  --md3-surface-1: rgba(29, 27, 32, 0.5);
+  --md3-surface-2: rgba(29, 27, 32, 0.65);
+  --md3-surface-3: rgba(29, 27, 32, 0.8);
+}
+
+/* ============================================================
+   按钮：MD3 Filled / Tonal / Outlined / Text（胶囊形）
+   ============================================================ */
+body .fluent-btn {
+  border-radius: var(--md3-radius-pill) !important;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  transition: box-shadow var(--md3-duration-medium) var(--md3-ease-emphasized),
+              background var(--md3-duration-short) var(--md3-ease-standard),
+              transform var(--md3-duration-short) var(--md3-ease-emphasized),
+              opacity var(--md3-duration-short) var(--md3-ease-standard);
+}
+body .fluent-btn:hover:not(:disabled) { transition-duration: var(--md3-duration-short); }
+body .fluent-btn:active:not(:disabled) { transform: scale(0.96); }
+body .fluent-btn-primary {
+  box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.3);
+}
+body .fluent-btn-primary:hover:not(:disabled) {
+  box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.4);
+  transform: translateY(-1px);
+}
+body .fluent-btn-secondary {
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--accent);
+}
+body .fluent-btn-secondary:hover:not(:disabled) { background: rgba(var(--accent-rgb), 0.2); }
+body .fluent-btn-outline { border-width: 1px; border-color: var(--text-tertiary); }
+body .fluent-btn-outline:hover:not(:disabled) { background: var(--md3-state-hover); }
+body .fluent-btn-text:hover:not(:disabled) { background: var(--md3-state-hover); }
+body .fluent-btn-danger { box-shadow: 0 2px 8px rgba(179, 38, 30, 0.3); }
+
+/* 图标按钮：圆形 + MD3 状态层 */
+body .fluent-icon-btn {
+  border-radius: var(--md3-radius-pill) !important;
+  transition: background var(--md3-duration-short) var(--md3-ease-standard),
+              transform var(--md3-duration-short) var(--md3-spring);
+}
+body .fluent-icon-btn:hover:not(:disabled) { background: var(--md3-state-hover); }
+body .fluent-icon-btn:active:not(:disabled) { background: var(--md3-state-pressed); transform: scale(0.9); }
+
+/* ---------- 输入框：MD3 Tonal（大圆角） ---------- */
+body .fluent-input-wrapper {
+  border-radius: var(--md3-radius-sm) !important;
+  border-color: transparent;
+  background: rgba(var(--accent-rgb), 0.06);
+  transition: background var(--md3-duration-short) var(--md3-ease-standard),
+              box-shadow var(--md3-duration-short) var(--md3-ease-standard);
+}
+body .fluent-input-wrapper:hover { background: rgba(var(--accent-rgb), 0.1); }
+body .fluent-input-wrapper:focus-within {
+  background: rgba(var(--accent-rgb), 0.1);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+body .fluent-input { caret-color: var(--accent); }
+body .fluent-searchbox { border-radius: var(--md3-radius-pill) !important; }
+
+/* ---------- 对话框：MD3 超大圆角 + 渐变表面 ---------- */
+body .fluent-dialog {
+  border-radius: var(--md3-radius-lg) !important;
+  background: var(--md3-surface-3);
+  backdrop-filter: blur(40px) saturate(160%);
+  -webkit-backdrop-filter: blur(40px) saturate(160%);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.24);
+}
+
+/* ---------- 卡片：MD3 大圆角 ---------- */
+body .fluent-card { border-radius: var(--md3-radius-md) !important; }
+
+/* ---------- 滑块 / 开关：MD3 强调色 ---------- */
+body .fluent-slider,
+body input[type="range"] {
+  accent-color: var(--accent);
+}
+body input[type="checkbox"],
+body input[type="radio"] { accent-color: var(--accent); }
+
+/* ---------- 标签页：MD3 Secondary Tab（胶囊） ---------- */
+body .fluent-tab { border-radius: var(--md3-radius-pill) !important; }
+body .fluent-tabbar-pills .fluent-tab.active {
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--accent);
+  font-weight: 600;
+}
+body .fluent-tab.active { color: var(--accent); }
+
+/* ---------- 分段按钮：MD3 Segmented Button（Going/Not going 风格） ---------- */
+body .fluent-segmented {
+  border-radius: var(--md3-radius-md) !important;
+  background: rgba(0, 0, 0, 0.04);
+  padding: 3px;
+}
+body.dark-mode .fluent-segmented { background: rgba(255, 255, 255, 0.06); }
+body .fluent-segmented-slider {
+  border-radius: var(--md3-radius-md) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  transition: transform var(--md3-duration-medium) var(--md3-ease-emphasized),
+              width var(--md3-duration-medium) var(--md3-ease-emphasized);
+}
+body .fluent-segmented-item {
+  border-radius: var(--md3-radius-md) !important;
+  font-weight: 500;
+  transition: color var(--md3-duration-short) var(--md3-ease-standard);
+}
+body .fluent-segmented-item:hover { background: rgba(0, 0, 0, 0.04); }
+body.dark-mode .fluent-segmented-item:hover { background: rgba(255, 255, 255, 0.06); }
+
+/* ---------- 窗口：MD3 Expressive 大圆角（28px） ---------- */
+body.window-blur-enabled .window.fw-host:not(.maximized),
+body.window-blur-disabled .window.fw-host:not(.maximized),
+body .window.fw-host:not(.maximized) {
+  --fw-window-radius: var(--md3-radius-lg) !important;
+  border-radius: var(--md3-radius-lg) !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* 窗口控制按钮：圆形 */
+body .window-control-btn { border-radius: var(--md3-radius-pill) !important; }
+
+/* ---------- 开始菜单：MD3 Expressive 大圆角 + 渐变 ---------- */
+body .start-menu {
+  border-radius: var(--md3-radius-xl) !important;
+  background: var(--md3-surface-2) !important;
+  backdrop-filter: blur(48px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(48px) saturate(180%) !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* ---------- 任务栏：MD3 表面 + 圆形按钮 ---------- */
+body .taskbar {
+  background: color-mix(in srgb, var(--bg-secondary) 72%, transparent) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+}
+body .taskbar-btn {
+  border-radius: var(--md3-radius-md) !important;
+  transition: background var(--md3-duration-short) var(--md3-ease-standard),
+              transform var(--md3-duration-short) var(--md3-spring);
+}
+body .taskbar-btn:hover { background: var(--md3-state-hover); }
+body .taskbar-btn:active { transform: scale(0.92); }
+body .taskbar-btn.active {
+  background: rgba(var(--accent-rgb), 0.18);
+  color: var(--accent);
+}
+
+/* ---------- 控制中心：MD3 快捷设置面板 ---------- */
+body .control-center {
+  border-radius: var(--md3-radius-xl) !important;
+  background: var(--md3-surface-2) !important;
+  backdrop-filter: blur(48px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(48px) saturate(180%) !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28) !important;
+}
+body .control-center-grid { gap: 10px; }
+body .control-tile {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: var(--md3-radius-md) !important;
+  border: none;
+  transition: background var(--md3-duration-short) var(--md3-ease-standard),
+              transform var(--md3-duration-short) var(--md3-spring),
+              box-shadow var(--md3-duration-short) var(--md3-ease-standard);
+}
+body.dark-mode .control-tile { background: rgba(255, 255, 255, 0.08); }
+body .control-tile:hover {
+  background: rgba(0, 0, 0, 0.09);
+  transform: translateY(-2px);
+}
+body.dark-mode .control-tile:hover { background: rgba(255, 255, 255, 0.14); }
+body .control-tile[data-active="true"] {
+  background: var(--accent);
+  box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.35);
+}
+
+/* ---------- 通知中心 / 通知卡片：圆角卡片 + 头像时间戳 ---------- */
+body .notification-center {
+  border-radius: var(--md3-radius-xl) !important;
+  background: var(--md3-surface-2) !important;
+  backdrop-filter: blur(48px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(48px) saturate(180%) !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28) !important;
+}
+body .notification-card,
+body .notification-toast,
+body .toast-item,
+body .ntf-card,
+body .notification-item { border-radius: var(--md3-radius-md) !important; }
+
+/* 锁屏通知卡片 */
+body .lock-notification-item {
+  border-radius: var(--md3-radius-md) !important;
+  background: rgba(24, 24, 28, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* ---------- 锁屏：超大号双层时间 + 渐变 ---------- */
+body .lock-time {
+  font-size: 128px;
+  font-weight: 600;
+  letter-spacing: -4px;
+  line-height: 0.95;
+  background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.86) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+body .lock-date {
+  font-size: 28px;
+  font-weight: 500;
+  opacity: 0.96;
+}
+
+/* ---------- 桌面图标：MD3 圆角容器 ---------- */
+body .desktop-icon img {
+  border-radius: var(--md3-radius-md);
+  transition: transform var(--md3-duration-short) var(--md3-spring),
+              filter var(--md3-duration-short) var(--md3-ease-standard);
+}
+body .desktop-icon:hover img { transform: scale(1.08); }
+
+/* ---------- 滚动条：MD3 圆滑 ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--text-tertiary);
+  border-radius: var(--md3-radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); background-clip: padding-box; border: 2px solid transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--text-tertiary) transparent; }
+
+/* ---------- 菜单 / 弹层：MD3 大圆角 ---------- */
+body .fluent-menu,
+body .context-menu,
+body .dropdown-menu { border-radius: var(--md3-radius-sm) !important; }
+
+/* ---------- 侧栏 ---------- */
+body .fw-sidebar { border-radius: var(--md3-radius-lg) 0 0 var(--md3-radius-lg) !important; }
+
+/* ---------- 圆形元素：头像 / 图标容器（参考图圆形表盘） ---------- */
+.md3-round, .round-icon, .avatar-round {
+  border-radius: 50%;
+}
+
+/* ---------- 大号 Display 排版（参考图大号时间/标题） ---------- */
+.md3-display-large {
+  font-size: 57px;
+  font-weight: 400;
+  line-height: 64px;
+  letter-spacing: -0.25px;
+}
+.md3-display-medium {
+  font-size: 45px;
+  font-weight: 400;
+  line-height: 52px;
+}
+.md3-display-small {
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 44px;
+}
+.md3-headline-large { font-size: 32px; font-weight: 400; line-height: 40px; }
+
+/* ---------- 深色模式：Material You Dark 状态层 ---------- */
+body.dark-mode .fluent-btn-secondary { background: rgba(var(--accent-rgb), 0.16); color: var(--accent); }
+body.dark-mode .fluent-btn-secondary:hover:not(:disabled) { background: rgba(var(--accent-rgb), 0.24); }
+body.dark-mode .fluent-input-wrapper { background: rgba(var(--accent-rgb), 0.1); }
+body.dark-mode .fluent-input-wrapper:hover { background: rgba(var(--accent-rgb), 0.16); }
+body.dark-mode .fluent-input-wrapper:focus-within { background: rgba(var(--accent-rgb), 0.16); border-color: var(--accent); }
+
+/* ---------- 灵动大陆 / 手机模式：MD3 大圆角 ---------- */
+.dynamic-island {
+  border-radius: var(--md3-radius-pill);
+}
+
+/* ---------- 应用商店卡片：大圆角 ---------- */
+body .appshop-app-card {
+  border-radius: var(--md3-radius-md) !important;
+  transition: transform var(--md3-duration-short) var(--md3-spring),
+              box-shadow var(--md3-duration-medium) var(--md3-ease-emphasized),
+              background var(--md3-duration-short) var(--md3-ease-standard);
+}
+body .appshop-app-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+}
